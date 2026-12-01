@@ -7,12 +7,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>개인 연차 계산기 | 회사생활패키지</title>
 <meta name="description" content="입사일을 넣으면 내 연차 일수와 잔여일수, 다음 연차 발생일을 확인할 수 있습니다. 계산 공식과 근로기준법 근거, 예시, FAQ를 함께 제공합니다.">
-<link rel="canonical" href="https://easyhr.co.kr/office/leave/">
-<link rel="stylesheet" href="../style.css">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://easyhr.co.kr/leave/">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="wrap">
-  <a class="back" href="../index.html">← 홈으로</a>
+  <a class="back" href="/">← 홈으로</a>
   <h1>개인 연차 계산기</h1>
   <p class="upd">최종 업데이트: 2026-11-28 · 만든이: 어잌후</p>
 
@@ -78,11 +79,19 @@
 
 <h2>자주 묻는 질문</h2>
 <details><summary>입사 1년이 되면 연차가 어떻게 바뀌나요</summary><p>입사 1주년이 되는 날 이후 1년간 쓸 수 있는 연차 15일이 새로 발생합니다. 1년 미만 기간에 생긴 연차는 별도로 소멸 시기를 따집니다.</p></details>
-<details><summary>쓰지 못한 연차는 돈으로 받을 수 있나요</summary><p>소멸 전에 쓰지 못한 연차는 회사가 사용 촉진 절차를 지키지 않았다면 수당을 청구할 수 있는지 따져 볼 수 있고, 퇴사할 때는 남은 연차를 정산하는 것이 일반적입니다. 자세한 내용은 <a href="../guide/leave-expiry/index.html">연차 소멸과 수당, 개인 관점</a> 글을 확인하세요.</p></details>
+<details><summary>쓰지 못한 연차는 돈으로 받을 수 있나요</summary><p>소멸 전에 쓰지 못한 연차는 회사가 사용 촉진 절차를 지키지 않았다면 수당을 청구할 수 있는지 따져 볼 수 있고, 퇴사할 때는 남은 연차를 정산하는 것이 일반적입니다. 자세한 내용은 <a href="guide-allowance.html">미사용 연차수당 계산법</a> 글을 확인하세요.</p></details>
 <details><summary>반차를 두 번 쓰면 하루인가요</summary><p>네. 반차는 0.5일로 계산하므로 두 번이면 1일입니다.</p></details>
 <details><summary>계산 결과가 회사 안내와 다릅니다</summary><p>회사가 회계연도 기준으로 운영하거나 취업규칙에 더 유리한 규정이 있을 수 있습니다. 인사팀에 연차 산정 기준일을 확인해 보세요.</p></details>
 </div>
-<div class="box"><h2>함께 보면 좋은 글·도구</h2><ul><li><a href="../guide/leave-expiry/index.html">연차 소멸과 수당, 개인 관점</a></li><li><a href="../guide/before-resign/index.html">퇴사 전 챙길 것</a></li><li><a href="../overtime/index.html">연장근로수당 계산기</a></li></ul></div>
+
+<div class="box">
+<h2>함께 보면 좋은 글·도구</h2>
+<ul>
+<li><a href="guide-promotion.html">연차 사용촉진 제도 실무 가이드</a></li>
+<li><a href="guide-hire-vs-fiscal.html">입사일 기준 vs 회계연도 기준 연차</a></li>
+<li><a href="guide-allowance.html">미사용 연차수당 계산법</a></li>
+</ul>
+</div>
 </div>
 
 <script>
@@ -131,7 +140,6 @@ function calc() {
   var remain = total - used;
   var fmt = function (n) { return (Math.round(n * 10) / 10).toLocaleString('ko-KR') + '일'; };
 
-  // 다음 연차 발생 기준일 (다음 입사 기념일 또는 다음 개월 수)
   var nextTxt;
   if (months < 11) {
     var nd = new Date(start.getFullYear(), start.getMonth() + months + 1, start.getDate());
@@ -152,8 +160,9 @@ function calc() {
     '<div class="basis">' + basis + '</div>' + warn);
 }
 </script>
+
 <footer class="foot">
-<nav><a href="../index.html">홈</a> | <a href="../about/index.html">소개</a> | <a href="../privacy/index.html">개인정보처리방침</a> | <a href="../contact/index.html">문의</a></nav>
+<nav><a href="/">홈</a> | <a href="about.html">소개</a> | <a href="privacy.html">개인정보처리방침</a> | <a href="contact.html">문의</a></nav>
 <p class="disc">이 사이트의 계산 도구와 글은 참고용 정보이며 법적 효력이 없습니다. 실제 지급액과 권리 판단은 근로계약서·취업규칙·급여명세서와 최신 법령을 확인하고, 필요하면 고용노동부(1350)나 노무사와 상담하세요.</p>
 <p>문의: <a href="mailto:gmlsql2023@gmail.com">gmlsql2023@gmail.com</a></p>
 <div class="maker">만든이: 어잌후</div>
