@@ -1,0 +1,26 @@
+{
+ "name": "근무기록지",
+ "short_name": "근무기록",
+ "description": "내 출퇴근 시간을 직접 기록하는 근무기록지",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#f4f1ea",
+ "theme_color": "#14213d",
+ "lang": "ko",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}

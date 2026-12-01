@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://resonant-sopapillas-1fcf85.netlify.app/sitemap.xml
