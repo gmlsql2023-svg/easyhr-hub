@@ -1,4 +1,3 @@
 User-agent: *
 Allow: /
-
-Sitemap: https://resonant-sopapillas-1fcf85.netlify.app/sitemap.xml
+Sitemap: https://easyhr.co.kr/office/sitemap.xml

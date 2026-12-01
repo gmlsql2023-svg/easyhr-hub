@@ -1,1383 +1,163 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>연차계산기 2026 | 입사일·회계연도 기준 연차 + 미사용 연차수당 무료 계산</title>
-<meta name="description" content="기업 인사 실무자가 만든 무료 연차계산기. 입사일 기준과 회계연도 기준 연차를 동시에 산정하고, 직원 명부 관리, 평균임금·통상임금 기준 미사용 연차수당까지 브라우저에서 바로 계산합니다."/>
-<meta name="keywords" content="연차계산기, 연차 계산, 연차수당 계산기, 회계연도 기준 연차, 입사일 기준 연차, 미사용 연차수당, 통상임금 계산"/>
-<meta name="robots" content="index,follow"/>
-<meta property="og:type" content="website"/>
-<meta property="og:title" content="연차계산기 | 입사일·회계연도 기준 + 연차수당 무료 계산"/>
-<meta property="og:description" content="입력 정보는 서버로 전송되지 않습니다. 인사 실무자를 위한 무료 연차·연차수당 계산기."/>
-<link rel="canonical" href="https://easyhr.co.kr/leave/"/>
-<!-- GOOGLE ADSENSE 사이트 연결 코드 -->
+<meta charset="UTF-8">
+<meta name="google-adsense-account" content="ca-pub-9140742139277136">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9140742139277136" crossorigin="anonymous"></script>
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"연차계산기","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"ko","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"입사일 기준과 회계연도 기준 연차를 동시에 산정하고 미사용 연차수당을 계산하는 무료 웹 계산기"}
-</script>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --bg:#f1f5f9;--white:#ffffff;--border:#e2e8f0;--border2:#cbd5e1;
-  --text:#1e293b;--text2:#475569;--text3:#94a3b8;
-  --blue:#2563eb;--blue-light:#eff6ff;--blue-border:#bfdbfe;
-  --green:#16a34a;--green-light:#f0fdf4;--green-border:#bbf7d0;
-  --yellow:#d97706;--yellow-light:#fffbeb;--yellow-border:#fde68a;
-  --red:#dc2626;--red-light:#fef2f2;--red-border:#fecaca;
-  --orange:#ea580c;
-  --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06);
-  --shadow-md:0 4px 6px rgba(0,0,0,.07),0 2px 4px rgba(0,0,0,.06);
-  --radius:12px;--radius-sm:8px;
-}
-body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;min-height:100vh}
-.app{max-width:1440px;margin:0 auto;padding:16px}
-
-/* 헤더 */
-.app-header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:16px;padding:20px 24px;background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow)}
-.app-header h1{font-size:22px;font-weight:700;color:var(--text);letter-spacing:-.5px}
-.app-header .sub{font-size:12px;color:var(--text2);margin-top:3px}
-.principle-chip{background:var(--blue-light);border:1px solid var(--blue-border);color:var(--blue);font-size:11px;font-weight:600;padding:5px 12px;border-radius:999px;white-space:nowrap}
-
-/* 탭 */
-.tab-bar{display:flex;gap:4px;padding:4px;background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:16px;width:fit-content}
-.tab-btn{border:none;border-radius:var(--radius-sm);padding:9px 20px;font-size:13px;font-weight:600;cursor:pointer;background:transparent;color:var(--text2);font-family:inherit;transition:all .15s}
-.tab-btn:hover{background:var(--bg);color:var(--text)}
-.tab-btn.active{background:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.3)}
-
-/* 카드 */
-.card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
-.card+.card{margin-top:12px}
-.card-title{font-size:13px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px;display:flex;align-items:center;gap:6px}
-.card-title::before{content:'';display:block;width:3px;height:14px;background:var(--blue);border-radius:2px}
-
-/* 폼 요소 */
-.field{display:flex;flex-direction:column;gap:4px}
-.field label{font-size:12px;font-weight:600;color:var(--text2)}
-.field .hint{font-size:11px;color:var(--text3)}
-input[type=text],input[type=date],input[type=number],select{
-  width:100%;padding:9px 12px;border:1.5px solid var(--border2);border-radius:var(--radius-sm);
-  font-size:13px;font-family:inherit;color:var(--text);background:#fff;
-  transition:border-color .15s,box-shadow .15s}
-input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
-input::placeholder{color:var(--text3)}
-
-/* 버튼 */
-.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;border:none;transition:all .15s}
-.btn-primary{background:var(--blue);color:#fff;box-shadow:0 2px 6px rgba(37,99,235,.3)}
-.btn-primary:hover{background:#1d4ed8;box-shadow:0 4px 12px rgba(37,99,235,.4)}
-.btn-outline{background:#fff;color:var(--text);border:1.5px solid var(--border2)}
-.btn-outline:hover{border-color:var(--blue);color:var(--blue)}
-.btn-danger{background:var(--red-light);color:var(--red);border:1px solid var(--red-border);padding:5px 10px;font-size:12px}
-.btn-danger:hover{background:var(--red);color:#fff}
-.btn-green{background:var(--green);color:#fff}
-.btn-green:hover{background:#15803d}
-.btn-sm{padding:6px 12px;font-size:12px}
-
-/* 그리드 */
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
-.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-@media(max-width:900px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr 1fr}}
-@media(max-width:600px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}}
-
-/* 결과 카드 */
-.result-card{border-radius:var(--radius);padding:16px;border:1.5px solid var(--border)}
-.result-card.blue{border-color:var(--blue-border);background:var(--blue-light)}
-.result-card.green{border-color:var(--green-border);background:var(--green-light)}
-.result-card .rc-label{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:4px}
-.result-card .rc-value{font-size:24px;font-weight:700;color:var(--blue)}
-.result-card.green .rc-value{color:var(--green)}
-.result-card .rc-sub{font-size:12px;color:var(--text2);margin-top:4px}
-.result-card .rc-meta{font-size:11px;color:var(--text3);margin-top:2px}
-
-/* 비교 배너 */
-.compare-banner{padding:12px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;margin-top:12px}
-.compare-banner.info{background:var(--blue-light);border:1px solid var(--blue-border);color:#1e40af}
-.compare-banner.warn{background:var(--yellow-light);border:1px solid var(--yellow-border);color:#92400e}
-.compare-banner.ok{background:var(--green-light);border:1px solid var(--green-border);color:#14532d}
-
-/* 테이블 */
-.table-wrap{overflow-x:auto;border-radius:var(--radius-sm);border:1px solid var(--border)}
-table{width:100%;border-collapse:collapse;font-size:13px;min-width:600px}
-thead{background:#f8fafc}
-th{padding:10px 12px;text-align:left;font-weight:600;color:var(--text2);font-size:12px;border-bottom:1.5px solid var(--border);white-space:nowrap}
-td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text);white-space:nowrap}
-tbody tr:last-child td{border-bottom:none}
-tbody tr:hover{background:#f8fafc}
-.row-warn1{background:#fffbeb!important}
-.row-warn2{background:#fef2f2!important}
-.row-expired{background:#f8fafc!important;color:var(--text3)!important}
-
-/* 섹션 구분선 */
-.divider{height:1px;background:var(--border);margin:16px 0}
-
-/* 안내 박스 */
-.info-box{padding:14px 16px;border-radius:var(--radius-sm);border:1px solid}
-.info-box.blue{background:var(--blue-light);border-color:var(--blue-border)}
-.info-box.yellow{background:var(--yellow-light);border-color:var(--yellow-border)}
-.info-box.green{background:var(--green-light);border-color:var(--green-border)}
-.info-box-title{font-size:13px;font-weight:700;margin-bottom:8px}
-.info-box.blue .info-box-title{color:#1e40af}
-.info-box.yellow .info-box-title{color:#92400e}
-.info-box.green .info-box-title{color:#14532d}
-.info-box p,.info-box li{font-size:12px;color:var(--text2);line-height:1.7}
-.info-box ul{padding-left:16px}
-.info-box section{margin-bottom:12px}
-.info-box section:last-child{margin-bottom:0}
-.info-box .section-title{font-size:12px;font-weight:700;color:var(--text);margin-bottom:4px}
-
-/* 수당 결과 강조 */
-.allowance-card{border-radius:var(--radius-sm);padding:14px 16px;border:2px solid}
-.allowance-card.blue{border-color:var(--blue-border);background:var(--blue-light)}
-.allowance-card.green{border-color:var(--green-border);background:var(--green-light)}
-.allowance-card .al-label{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:4px}
-.allowance-card .al-amount{font-size:22px;font-weight:700}
-.allowance-card.blue .al-amount{color:var(--blue)}
-.allowance-card.green .al-amount{color:var(--green)}
-
-/* 법적안내 */
-.legal-box{background:#fff;border:1.5px solid var(--blue-border);border-radius:var(--radius-sm);padding:16px;margin-top:12px}
-.legal-title{font-size:13px;font-weight:700;color:var(--yellow);margin-bottom:10px}
-.legal-item{font-size:12px;line-height:1.8;padding:6px 0;border-bottom:1px solid var(--border)}
-.legal-item:last-child{border-bottom:none;padding-bottom:0}
-.legal-1{color:var(--text)}
-.legal-2{color:var(--orange);font-weight:600}
-.legal-3{color:var(--red);font-weight:600}
-
-/* 탭 콘텐츠 */
-.tab-content{display:none}
-.tab-content.active{display:block}
-
-/* 수당계산기 3단 */
-.wage-layout{display:grid;grid-template-columns:1fr 320px 320px;gap:16px;align-items:start}
-@media(max-width:1200px){.wage-layout{grid-template-columns:1fr 1fr}}
-@media(max-width:800px){.wage-layout{grid-template-columns:1fr}}
-
-/* 인사관리 레이아웃 */
-.hr-layout{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start}
-@media(max-width:900px){.hr-layout{grid-template-columns:1fr}}
-
-/* 월별 입력 테이블 */
-.month-table{width:100%;border-collapse:collapse;font-size:12px}
-.month-table th{background:#f8fafc;padding:7px 10px;text-align:left;font-weight:600;color:var(--text2);border:1px solid var(--border)}
-.month-table td{padding:6px 8px;border:1px solid var(--border)}
-.month-table input{border:none;background:transparent;font-size:12px;width:100%;font-family:inherit;color:var(--text);text-align:right}
-.month-table input:focus{outline:none;background:var(--blue-light)}
-
-/* 결과 수치 행 */
-.calc-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}
-.calc-row:last-child{border-bottom:none}
-.calc-row .cr-label{color:var(--text2)}
-.calc-row .cr-value{font-weight:600;color:var(--text)}
-.calc-row .cr-value.big{font-size:16px;font-weight:700;color:var(--blue)}
-.calc-row .cr-value.green{color:var(--green)}
-
-/* 알림 */
-.alert{padding:10px 14px;border-radius:var(--radius-sm);font-size:12px;margin-top:8px}
-.alert.warn{background:var(--yellow-light);border:1px solid var(--yellow-border);color:#92400e}
-.alert.err{background:var(--red-light);border:1px solid var(--red-border);color:var(--red)}
-.alert.ok{background:var(--green-light);border:1px solid var(--green-border);color:#14532d}
-
-/* 미사용 input */
-.unused-input{width:70px;text-align:center;padding:5px 8px;font-size:12px}
-.unused-input.over{border-color:var(--red)!important;background:var(--red-light)}
-
-/* toggle */
-.toggle-btn{background:none;border:1.5px solid var(--border2);border-radius:var(--radius-sm);padding:6px 14px;font-size:12px;cursor:pointer;font-family:inherit;color:var(--text2);font-weight:600}
-.toggle-btn:hover{border-color:var(--blue);color:var(--blue)}
-
-/* ═══ 수익화·신뢰도 영역 ═══ */
-.author-bar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.author-chip{flex:1 1 320px;display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border-radius:var(--radius-sm);font-size:12.5px;line-height:1.6}
-.author-chip.profile{background:var(--blue-light);border:1px solid var(--blue-border);color:#1e3a8a}
-.author-chip.secure{background:var(--green-light);border:1px solid var(--green-border);color:#14532d}
-.author-chip .ico{font-size:18px;line-height:1.3}
-/* 애드센스 광고 자리 (실제 광고 코드로 교체 시 이 박스 안의 내용만 바꾸면 됩니다) */
-.ad-slot{border: 1px dashed #d1d5db; background: #f9fafb; padding: 20px; text-align: center; color: #6b7280;margin:12px 0;border-radius:var(--radius-sm);font-size:12px;min-height:100px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;overflow:hidden}
-.ad-slot .ad-label{font-size:10px;letter-spacing:1px;color:#9ca3af}
-.ad-leaderboard{min-height:100px}
-.ad-inline{min-height:120px}
-/* 가이드·푸터 */
-.guide{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px 32px;max-width:920px;margin:0 auto}
-.guide h2{font-size:20px;font-weight:700;margin-bottom:6px;letter-spacing:-.4px}
-.guide .lead{font-size:13px;color:var(--text2);margin-bottom:20px}
-.guide h3{font-size:16px;font-weight:700;margin:26px 0 10px;padding-top:6px;border-top:1px solid var(--border);color:var(--text)}
-.guide h4{font-size:13.5px;font-weight:700;margin:14px 0 6px;color:var(--blue)}
-.guide p,.guide li{font-size:13.5px;line-height:1.85;color:var(--text2)}
-.guide p{margin-bottom:10px}
-.guide ul,.guide ol{padding-left:20px;margin-bottom:10px}
-.guide table{min-width:0;margin:6px 0 14px}
-.guide .note{background:var(--yellow-light);border:1px solid var(--yellow-border);color:#92400e;padding:10px 14px;border-radius:var(--radius-sm);font-size:12.5px;margin:10px 0}
-.guide details{border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:8px}
-.guide summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(--text)}
-.guide details p{margin:8px 0 0}
-.site-footer{margin-top:20px;padding:22px 24px;background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);font-size:12px;color:var(--text2);line-height:1.8}
-.site-footer h5{font-size:12.5px;font-weight:700;color:var(--text);margin:14px 0 4px}
-.site-footer h5:first-child{margin-top:0}
-.site-footer .disclaimer{background:var(--yellow-light);border:1px solid var(--yellow-border);color:#92400e;padding:10px 14px;border-radius:var(--radius-sm);font-weight:600}
-.site-footer .copy{margin-top:14px;color:var(--text3);font-size:11px}
-@media(max-width:600px){.guide{padding:20px 16px}}
-/* ▼ 애드센스 승인 전: 광고 자리 박스 숨김. 승인 후 광고 코드를 넣을 때 아래 한 줄을 삭제하세요 */
-.ad-slot{display:none!important}
-.site-footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border)}
-.site-footer nav a,.guide a{color:var(--blue);text-decoration:none;font-weight:600}
-.site-footer nav a:hover,.guide a:hover{text-decoration:underline}
-
-.top-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;padding:10px 14px;background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);font-size:12.5px}
-.top-nav a{color:var(--text2);text-decoration:none;padding:5px 11px;border-radius:6px;background:#f8fafc;border:1px solid var(--border);font-weight:600;transition:all .15s}
-.top-nav a:hover,.top-nav a.active-nav{color:var(--blue);border-color:var(--blue-border);background:var(--blue-light)}
-.main-guide-wrap{margin-top:24px}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개인 연차 계산기 | 회사생활패키지</title>
+<meta name="description" content="입사일을 넣으면 내 연차 일수와 잔여일수, 다음 연차 발생일을 확인할 수 있습니다. 계산 공식과 근로기준법 근거, 예시, FAQ를 함께 제공합니다.">
+<link rel="canonical" href="https://easyhr.co.kr/office/leave/">
+<link rel="stylesheet" href="../style.css">
 </head>
 <body>
-<div class="app">
+<div class="wrap">
+  <a class="back" href="../index.html">← 홈으로</a>
+  <h1>개인 연차 계산기</h1>
+  <p class="upd">최종 업데이트: 2026-11-28 · 만든이: 어잌후</p>
 
-  <!-- 헤더 -->
-  <div class="app-header">
-    <div>
-      <h1>🗓 연차유급휴가계산기</h1>
-      <div class="sub">근로기준법 제60조 및 고용노동부 행정해석 기준 · 입사일기준 vs 회계연도기준 동시 산정</div>
-    </div>
-    <div class="principle-chip">원칙: 주기별 계산 · 이월 없음 · 상한 25일</div>
-  </div>
+<div class="box">
+    <label for="start">입사일</label>
+    <input id="start" type="date">
 
+    <label for="ref">기준일</label>
+    <input id="ref" type="date">
+    <div class="hint">기본값은 오늘입니다. 다른 날짜 기준으로 보고 싶을 때 바꾸세요.</div>
 
-  <!-- 주요 가이드 및 사이트 안내 내비게이션 -->
-  <nav class="top-nav" aria-label="주요 가이드 및 안내">
-    <a href="index.html" class="active-nav">🗓 연차·수당 계산기</a>
-    <a href="guide-promotion.html">📋 연차 사용촉진 가이드</a>
-    <a href="guide-hire-vs-fiscal.html">⚖️ 입사일 vs 회계연도 기준</a>
-    <a href="guide-allowance.html">💰 미사용 연차수당 계산법</a>
-    <a href="about.html">ℹ️ 사이트 소개</a>
-    <a href="privacy.html">🔒 개인정보처리방침</a>
-    <a href="contact.html">✉️ 문의</a>
-  </nav>
+    <label for="used">지금까지 사용한 연차 (일)</label>
+    <input id="used" type="number" value="0" min="0" step="0.5">
+    <div class="hint">반차는 0.5일로 입력합니다.</div>
 
-  <!-- 제작자 프로필 & 보안 배지 -->
-  <div class="author-bar">
-    <div class="author-chip profile"><span class="ico">👤</span><span><b>기업 인사 실무자가 매년 헷갈려서 직접 만든 무료 실무 계산기</b><br>매년 바뀌는 연차 기준, 입사일 vs 회계연도 불일치, 깨지는 엑셀 수식 때문에 겪은 불편함에서 만들었습니다.</span></div>
-    <div class="author-chip secure"><span class="ico">🔒</span><span><b>개인정보 보호</b><br>입력하신 근로자 정보는 외부 서버로 전송되지 않고 사용 중인 브라우저에만 안전하게 저장됩니다.</span></div>
-  </div>
+    <button type="button" onclick="calc()">계산하기</button>
 
-  <!-- GOOGLE ADSENSE: 상단 리더보드 (타이틀/소개 바로 아래) -->
-  <div class="ad-slot ad-leaderboard" id="ad-top-leaderboard"></div>
+    <div class="result" id="result" aria-live="polite"></div>
+    <div class="notice">근로기준법 기준의 일반적인 계산입니다. 회사 규정이 더 유리하게 정해져 있으면 그 기준을 따릅니다.</div>
+</div>
 
-  <!-- 탭 -->
-  <div class="tab-bar">
-    <button class="tab-btn active" data-tab="tab1">🗓 연차 계산기</button>
-    <button class="tab-btn" data-tab="tab2">👥 인사관리</button>
-    <button class="tab-btn" data-tab="tab3">💰 수당 계산기</button>
-    <button class="tab-btn" data-tab="tab4">📖 실무 가이드</button>
-  </div>
+<div class="box">
+<h2>이 계산기 사용법</h2>
+<ol>
+<li>입사일을 입력합니다. 기준일은 오늘로 자동 입력되어 있으며 다른 날짜로 바꿀 수 있습니다.</li>
+<li>현재 연차 주기에 지금까지 쓴 연차를 입력합니다. 반차는 0.5일입니다.</li>
+<li><b>계산하기</b>를 누르면 근속기간, 발생 연차, 잔여 연차, 다음 연차가 생기는 날이 나옵니다.</li>
+</ol>
 
-  <!-- ══════════════════════════════════════════
-       탭1: 연차 계산기
-  ══════════════════════════════════════════ -->
-  <div class="tab-content active" id="tab1">
-    <div style="display:grid;grid-template-columns:360px 1fr;gap:16px;align-items:start">
+<h2>계산 방식과 공식</h2>
+<table>
+<tr><th>구분</th><th>공식</th><th>근거</th></tr>
+<tr><td>입사 1년 미만</td><td>만근한 개월 수 × 1일 (최대 11일)</td><td>제60조 제2항</td></tr>
+<tr><td>입사 1년 이상</td><td>15일 + 가산 휴가</td><td>제60조 제1항</td></tr>
+<tr><td>가산 휴가</td><td>(근속연수 − 1) ÷ 2 의 몫 (최대 총 25일)</td><td>제60조 제4항</td></tr>
+<tr><td>잔여 연차</td><td>발생 연차 − 사용 연차</td><td>-</td></tr>
+<tr><td>연차수당(참고)</td><td>통상일급 × 미사용 일수</td><td>제60조, 제61조</td></tr>
+</table>
 
-      <!-- 입력 -->
-      <div class="card">
-        <div class="card-title">입력</div>
-        <div style="display:flex;flex-direction:column;gap:14px">
-          <div class="field">
-            <label>입사일 <span style="font-weight:400;color:var(--text3)">(근로계약상 최초 입사일)</span></label>
-            <input type="date" id="t1HireDate"/>
-          </div>
-          <div class="field">
-            <label>기준일 <span id="t1RefYearLabel" style="font-weight:400;color:var(--text3)"></span></label>
-            <input type="date" id="t1RefDate"/>
-          </div>
-          <div class="field">
-            <label>사용 연차 <span style="font-weight:400;color:var(--text3)">(현재 주기 사용일수)</span></label>
-            <input type="number" id="t1UsedDays" min="0" step="0.5" placeholder="예: 3.5"/>
-            <div class="hint">잔여일수 = 당해 주기 발생일수 − 사용연차<br>이전 주기 미사용분은 모두 수당 정산·소멸 간주</div>
-          </div>
-          <button class="btn btn-primary" id="t1CalcBtn" style="width:100%">▶ 연차 계산하기</button>
-          <div class="alert err" id="t1Error" style="display:none"></div>
-        </div>
-      </div>
+<h2>계산 예시</h2>
+<div class="ex"><b>예시 1.</b> 2023년 3월 2일 입사, 2026년 11월 24일 기준 → 근속 3년 8개월 → 15일 + 가산 1일 = <b>16일</b>. 10일을 썼다면 잔여 <b>6일</b>.</div>
+<div class="ex"><b>예시 2.</b> 2025년 8월 1일 입사, 2026년 3월 15일 기준 → 7개월 근무 → 1년 미만이므로 <b>7일</b>(개근 가정). 3일을 썼다면 잔여 <b>4일</b>.</div>
+<div class="ex"><b>예시 3.</b> 2016년 1월 4일 입사, 2026년 11월 24일 기준 → 근속 10년 10개월 → 15일 + 가산 4일 = <b>19일</b>.</div>
 
-      <!-- 결과 -->
-      <div class="card">
-        <div class="card-title">계산 결과</div>
-        <div id="t1Results" style="display:none">
-          <div class="grid-2" style="gap:14px">
-            <div class="result-card blue">
-              <div class="rc-label">📌 입사일 기준 (법정기준)</div>
-              <div class="rc-value" id="t1HireAccrual">-</div>
-              <div class="rc-sub" id="t1HireRemain"></div>
-              <div class="rc-meta" id="t1HirePeriod"></div>
-              <div class="rc-meta" id="t1HireExpire"></div>
-            </div>
-            <div class="result-card green">
-              <div class="rc-label">📌 회계연도 기준 (1/1~12/31)</div>
-              <div class="rc-value" id="t1FiscalAccrual">-</div>
-              <div class="rc-sub" id="t1FiscalRemain"></div>
-              <div class="rc-meta" id="t1FiscalPeriod"></div>
-              <div class="rc-meta" id="t1FiscalExpire"></div>
-            </div>
-          </div>
-          <div id="t1CompareBanner" class="compare-banner info" style="margin-top:12px"></div>
-        </div>
-        <div id="t1Empty" style="color:var(--text3);font-size:13px;padding:30px 0;text-align:center">입사일을 입력하고 계산 버튼을 누르세요.</div>
+<h2>근로기준법 근거 조항</h2>
+<ul>
+<li><b>제2조</b>: 근로자, 소정근로일 등 용어의 정의</li>
+<li><b>제11조</b>: 상시 5명 미만 사업장에는 연차휴가 규정이 적용되지 않음</li>
+<li><b>제60조</b>: 연차 유급휴가의 발생 일수와 가산, 25일 한도, 출근율 계산, 소멸</li>
+<li><b>제61조</b>: 사용자가 사용 시기를 서면으로 알리는 연차 사용 촉진 제도</li>
+<li><b>제49조</b>: 임금채권의 소멸시효 3년</li>
+</ul>
 
-        <!-- GOOGLE ADSENSE: 결과 인라인 (연차 계산 결과 표 바로 위 - 시선이 가장 오래 머무는 최고 수익 자리) -->
-        <div class="ad-slot ad-inline" id="ad-result-inline" style="margin-top:20px"></div>
+<h2>알아두세요</h2>
+<ul>
+<li>이 계산기는 <b>입사일 기준의 일반적인 계산</b>입니다. 회사가 1월 1일 등 회계연도 기준으로 연차를 운영하면 일수가 다를 수 있습니다.</li>
+<li>1년 이상 근속한 경우 표시되는 연차는 현재 기준 시점에 발생하는 일수입니다. 지난 연차 주기에 쓰지 못해 소멸한 연차는 포함하지 않으니, 사용 연차에는 <b>현재 주기에 쓴 일수</b>를 넣으세요.</li>
+<li>1년간 출근율이 80% 미만이면 발생 일수가 달라질 수 있습니다. 이 계산기는 출근율 80% 이상(1년 미만은 매월 개근)을 가정합니다.</li>
+<li>상시 근로자 5인 미만 사업장에는 연차휴가 규정이 적용되지 않습니다.</li>
+<li>휴직이나 육아휴직 기간은 출근한 것으로 보거나 근속에서 제외하는 방식이 사안마다 달라 결과가 다를 수 있습니다.</li>
+<li>회사 취업규칙이 법정보다 유리하면 그 기준을 따릅니다.</li>
+</ul>
 
-        <!-- 발생 내역 테이블 -->
-        <div id="t1HistorySection" style="display:none;margin-top:20px">
-          <div class="divider"></div>
-          <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px">연도·주기별 발생 내역</div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>연도/주기</th><th>기준</th><th>발생일수</th><th>소멸일</th><th>비고</th></tr></thead>
-              <tbody id="t1HistoryBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ══════════════════════════════════════════
-       탭2: 인사관리
-  ══════════════════════════════════════════ -->
-  <div class="tab-content" id="tab2">
-
-    <!-- 설정 바 -->
-    <div class="card" style="margin-bottom:12px">
-      <div style="display:grid;grid-template-columns:200px 1fr 200px auto;gap:16px;align-items:end;flex-wrap:wrap">
-        <div class="field">
-          <label>회사명</label>
-          <input type="text" id="hrCompany" placeholder="예: ㈜ABC"/>
-        </div>
-        <div class="field">
-          <label>기준 선택</label>
-          <div style="display:flex;gap:16px;align-items:center;height:38px">
-            <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;font-weight:600">
-              <input type="radio" name="hrBasis" value="hire" checked/> 입사일 기준
-            </label>
-            <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;font-weight:600">
-              <input type="radio" name="hrBasis" value="fiscal"/> 회계연도 기준
-            </label>
-          </div>
-        </div>
-        <div class="field">
-          <label>기준일</label>
-          <input type="date" id="hrRefDate"/>
-        </div>
-        <button class="btn btn-outline" id="hrExportCsv">📥 엑셀 저장 (CSV)</button>
-      </div>
-      <div style="font-size:12px;color:var(--text3);margin-top:8px">직원별 연차는 선택한 기준과 기준일을 기준으로 일괄 산정됩니다.</div>
-    </div>
-
-    <div class="hr-layout">
-      <!-- 직원 추가 폼 -->
-      <div class="card">
-        <div class="card-title">직원 추가</div>
-        <div style="display:flex;flex-direction:column;gap:10px">
-          <div class="field"><label>성명</label><input type="text" id="hrEmpName" placeholder="성명"/></div>
-          <div class="field"><label>부서</label><input type="text" id="hrEmpDept" placeholder="부서"/></div>
-          <div class="field"><label>직위</label><input type="text" id="hrEmpTitle" placeholder="직위"/></div>
-          <div class="field"><label>입사일</label><input type="date" id="hrEmpHire"/></div>
-          <button class="btn btn-primary" id="hrAddEmp" style="width:100%">+ 직원 추가</button>
-          <div class="alert err" id="hrAddError" style="display:none"></div>
-        </div>
-        <div class="divider"></div>
-        <div class="field">
-          <label>이름 검색</label>
-          <input type="text" id="hrSearch" placeholder="이름 입력"/>
-        </div>
-        <div style="font-size:11px;color:var(--text3);margin-top:8px">최대 50명, 브라우저에 자동 저장</div>
-      </div>
-
-      <!-- 직원 목록 -->
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-          <div class="card-title" style="margin-bottom:0">직원 목록</div>
-          <button class="toggle-btn" id="hrToggleTable">목록 접기 ▲</button>
-        </div>
-        <div id="hrTableWrap" class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>성명</th><th>부서</th><th>직위</th><th>입사일</th>
-                <th>기준연도</th><th>산정연차</th><th>사용(일)</th><th>잔여일수</th>
-                <th>소멸일</th>
-                <th>촉진1차</th><th>촉진2차</th><th>삭제</th>
-              </tr>
-            </thead>
-            <tbody id="hrTableBody"></tbody>
-          </table>
-        </div>
-        <div style="margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-          <span style="font-size:11px;color:var(--text3)">
-            <span style="display:inline-block;width:10px;height:10px;background:#fffbeb;border:1px solid #fde68a;border-radius:2px"></span> 촉진1차
-            <span style="display:inline-block;width:10px;height:10px;background:#fef2f2;border:1px solid #fecaca;border-radius:2px;margin-left:6px"></span> 촉진2차
-            <span style="display:inline-block;width:10px;height:10px;background:#f8fafc;border:1px solid var(--border);border-radius:2px;margin-left:6px"></span> 소멸
-          </span>
-        </div>
-
-        <!-- GOOGLE ADSENSE: 엑셀 명부 업로드 결과 표 하단 (직원 명부 표 바로 아래) -->
-        <div class="ad-slot ad-inline" id="ad-roster-bottom"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ══════════════════════════════════════════
-       탭3: 수당 계산기
-  ══════════════════════════════════════════ -->
-  <div class="tab-content" id="tab3">
-    <div class="wage-layout">
-
-      <!-- 1단: 입력 -->
-      <div>
-        <!-- 직원 불러오기 -->
-        <div class="card" style="margin-bottom:12px">
-          <div class="card-title">직원 불러오기</div>
-          <div class="grid-2">
-            <div class="field">
-              <label>직원 선택</label>
-              <select id="wgEmpSelect"><option value="">-- 직원 선택 --</option></select>
-            </div>
-            <div class="field">
-              <label>사유 발생일 <span style="font-weight:400;font-size:11px;color:var(--text3)">(퇴직일 등)</span></label>
-              <input type="date" id="wgEventDate"/>
-            </div>
-            <div class="field">
-              <label>미사용 연차일수 (일)</label>
-              <input type="number" id="wgUnusedDays" min="0" step="0.5" placeholder="예: 10"/>
-            </div>
-            <div class="field">
-              <label>산정 제외 기간 일수</label>
-              <input type="number" id="wgExcludeDays" min="0" value="0" placeholder="기본 0"/>
-              <div class="hint">수습·휴업·산전후휴가·육아휴직·업무상 부상 기간</div>
-            </div>
-          </div>
-          <button class="btn btn-green btn-sm" id="wgSaveEmp" style="margin-top:10px">💾 선택 직원별 저장</button>
-        </div>
-
-        <!-- 평균임금 -->
-        <div class="card" style="margin-bottom:12px">
-          <div class="card-title">평균임금 입력 (근로기준법 제2조)</div>
-          <div id="wgPeriodInfo" style="font-size:12px;color:var(--text2);background:var(--blue-light);border:1px solid var(--blue-border);border-radius:var(--radius-sm);padding:8px 12px;margin-bottom:10px">
-            사유 발생일을 입력하면 산정 기간이 자동 계산됩니다.
-          </div>
-          <div style="overflow-x:auto;margin-bottom:12px">
-            <table class="month-table">
-              <thead><tr><th>구간</th><th>기간(일)</th><th>기본급 (원)</th><th>기타수당 (원)</th></tr></thead>
-              <tbody id="wgMonthBody"></tbody>
-            </table>
-          </div>
-          <div class="grid-2" style="gap:10px">
-            <div class="field">
-              <label>연장·야간·휴일수당 3개월 합계 (원)</label>
-              <input type="text" id="wgOvertimePay" placeholder="예: 650,000" class="comma-input"/>
-            </div>
-            <div class="field">
-              <label>3개월 내 실제 지급 상여금 (원)</label>
-              <input type="text" id="wgBonus3" placeholder="예: 1,000,000" class="comma-input"/>
-              <div class="hint">⚠️ 산정기간(3개월) 중 실제로 지급된 금액만 입력</div>
-            </div>
-            <div class="field">
-              <label>연간 실지급 상여금 (원) <span style="font-size:11px;color:var(--text3)">÷12×3 반영</span></label>
-              <input type="text" id="wgAnnualBonus" placeholder="예: 4,000,000" class="comma-input"/>
-              <div class="hint">3개월 내 상여금 입력 시 이 항목은 무시됩니다</div>
-            </div>
-            <div class="field">
-              <label>기지급 연차수당 (원) <span style="font-size:11px;color:var(--text3)">퇴직발생분 제외</span></label>
-              <input type="text" id="wgVacPay" placeholder="예: 200,000" class="comma-input"/>
-            </div>
-          </div>
-          <div class="alert warn" style="margin-top:8px">
-            ⚠️ <b>평균임금 상여금</b>은 산정기간 중 <b>실제 지급된 금액</b>만 포함합니다. 약정만 된 미지급 상여금은 포함하지 않습니다. (근로기준법 시행령 제2조)
-          </div>
-        </div>
-
-        <!-- 통상임금 -->
-        <div class="card">
-          <div class="card-title">통상임금 입력 (고용노동부 기준)</div>
-          <div class="grid-2" style="gap:10px">
-            <div class="field">
-              <label>월 기본급 (원)</label>
-              <input type="text" id="wgMonthBasic" placeholder="예: 2,100,000" class="comma-input"/>
-            </div>
-            <div class="field">
-              <label>월 고정수당 (원)</label>
-              <input type="text" id="wgMonthFixed" placeholder="예: 200,000" class="comma-input"/>
-            </div>
-            <div class="field">
-              <label>연간 <b>약정</b> 상여금 (원) <span style="font-size:11px;color:var(--text3)">÷12 반영</span></label>
-              <input type="text" id="wgOrdinaryBonus" placeholder="예: 3,000,000" class="comma-input"/>
-              <div class="hint">회사가 지급하기로 약정한 연간 상여 총액</div>
-            </div>
-          </div>
-          <div style="font-size:11px;color:var(--text3);margin-top:8px">시간급 = (월기본급+고정수당+월환산상여) ÷ 209시간 / 일급 = 시간급 × 8시간</div>
-          <button class="btn btn-outline btn-sm" id="wgExportCsv" style="margin-top:12px">📥 수당 CSV 저장</button>
-        </div>
-      </div>
-
-      <!-- 2단: 결과 -->
-      <div class="card">
-        <div class="card-title">계산 결과</div>
-        <div id="wgResults">
-          <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px">📊 평균임금 산정</div>
-          <div class="calc-row"><span class="cr-label">3개월 총일수</span><span class="cr-value" id="wgTotalDays">-</span></div>
-          <div class="calc-row"><span class="cr-label">임금 총액</span><span class="cr-value" id="wgTotalWage">-</span></div>
-          <div class="calc-row"><span class="cr-label">평균임금 (일)</span><span class="cr-value" id="wgAvgWage">-</span></div>
-          <div class="calc-row"><span class="cr-label">적용 평균임금 (일)</span><span class="cr-value big" id="wgAppliedAvg">-</span></div>
-
-          <div class="divider"></div>
-          <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px">📊 통상임금 산정</div>
-          <div class="calc-row"><span class="cr-label">통상임금 시간급</span><span class="cr-value" id="wgOrdHourly">-</span></div>
-          <div class="calc-row"><span class="cr-label">통상임금 일급</span><span class="cr-value big" id="wgOrdDaily">-</span></div>
-
-          <div class="divider"></div>
-          <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:10px">💰 미사용 연차휴가수당</div>
-          <div class="allowance-card blue" style="margin-bottom:8px">
-            <div class="al-label">통상임금 기준 미사용연차휴가수당</div>
-            <div class="al-amount" id="wgOrdAllowance">-</div>
-            <div style="font-size:11px;color:var(--text2);margin-top:4px" id="wgOrdFormula"></div>
-          </div>
-          <div class="allowance-card green" style="margin-bottom:12px">
-            <div class="al-label">평균임금 기준 미사용연차휴가수당</div>
-            <div class="al-amount" id="wgAvgAllowance">-</div>
-            <div style="font-size:11px;color:var(--text2);margin-top:4px" id="wgAvgFormula"></div>
-          </div>
-          <div id="wgFavorBanner" class="compare-banner info"></div>
-        </div>
-      </div>
-
-      <!-- 3단: 안내 -->
-      <div>
-        <div class="info-box blue" style="margin-bottom:12px">
-          <div class="info-box-title">📋 사용 안내</div>
-          <div class="info-box">
-            <section>
-              <div class="section-title">▶ 평균임금이란?</div>
-              <p>사유 발생일(퇴직일 등) 이전 3개월간 지급된 임금 총액을 그 기간의 총 일수(89~92일)로 나눈 금액 (근로기준법 제2조)</p>
-            </section>
-            <section>
-              <div class="section-title">▶ 산정 기간 계산 방법</div>
-              <ul>
-                <li>기준: 사유발생일 <b>전날</b>까지 역산 3개월</li>
-                <li>예시: 사유발생일 2026-03-11<br>→ 산정기간: 2025-12-11 ~ 2026-03-10 (90일)</li>
-                <li>2월 포함 시 총일수 89일도 가능</li>
-                <li><b>[주의]</b> 임금 지급일이 아닌 퇴직일(사유발생일) 기준으로 역산</li>
-              </ul>
-            </section>
-            <section>
-              <div class="section-title">▶ 산정 제외 기간 (총일수에서 차감)</div>
-              <ul>
-                <li>수습 사용 기간</li>
-                <li>사용자 귀책사유로 인한 휴업 기간</li>
-                <li>산전후휴가 / 육아휴직 기간</li>
-                <li>업무상 부상·질병으로 인한 휴업 기간</li>
-              </ul>
-              <p style="margin-top:4px">※ 위 기간은 일수와 해당 임금 모두 제외</p>
-            </section>
-            <section>
-              <div class="section-title">▶ 임금 총액 포함 항목</div>
-              <ul>
-                <li>기본급, 연장·야간·휴일수당</li>
-                <li>가족수당·직책수당 등 고정수당</li>
-                <li>상여금: <b>산정기간 중 실제 지급된 금액</b>만 포함<br><span style="color:var(--red)">※ 약정만 된 미지급 상여금 제외</span></li>
-                <li>기지급 연차수당 (퇴직으로 인한 발생분 제외)</li>
-              </ul>
-            </section>
-            <section>
-              <div class="section-title">▶ 평균임금 vs 통상임금 상여금 차이</div>
-              <ul>
-                <li><b>평균임금:</b> 실제 지급된 상여금만 포함<br>(근로기준법 시행령 제2조)</li>
-                <li><b>통상임금:</b> 약정된 연간 상여금 ÷12 포함<br>(대법원 2013다11226 전합)</li>
-              </ul>
-              <p style="margin-top:4px;color:var(--orange)">※ 이 차이로 통상임금 &gt; 평균임금이 될 수 있으며, 이 경우 통상임금을 평균임금으로 적용합니다.</p>
-            </section>
-            <section>
-              <div class="section-title">▶ 통상임금이란?</div>
-              <p>정기적·일률적·고정적으로 지급되는 기본급+고정수당+월환산상여금<br>시간급 = 합계 ÷ 209시간 / 일급 = 시간급 × 8시간</p>
-            </section>
-            <section>
-              <div class="section-title">▶ 통상임금 보장 원칙</div>
-              <p>평균임금 &lt; 통상임금이면 → 통상임금을 평균임금으로 적용</p>
-            </section>
-          </div>
-        </div>
-
-        <div class="legal-box">
-          <div class="legal-title">⚖️ 연차수당 지급 기준 안내</div>
-          <div class="legal-item legal-1">1. 연차수당 지급 기준은 취업규칙·단체협약에 따라 통상임금 또는 평균임금으로 정할 수 있습니다.</div>
-          <div class="legal-item legal-2">2. 별도 규정이 없는 경우, 통상임금 지급이 행정해석상 원칙입니다.</div>
-          <div class="legal-item legal-3">3. 평균임금이 통상임금보다 낮은 경우, 근로기준법 제2조에 따라 통상임금을 평균임금으로 적용합니다.</div>
-        </div>
-      </div>
-
-    </div>
-  </div><!-- /tab3 -->
-
-  <!-- ══════════════════════════════════════════
-       탭4: 실무 가이드 (애드센스 '가치 있는 콘텐츠' 확보용 설명서)
-  ══════════════════════════════════════════ -->
-  <section class="main-guide-wrap" id="tab4">
-    <article class="guide">
-      <h2>연차휴가·연차수당 실무 가이드</h2>
-      <p class="lead">총무·인사 담당자가 매년 다시 찾아보게 되는 연차 계산 기준을 한 곳에 정리했습니다. (근로기준법 제60조·제61조 및 고용노동부 행정해석 기준 / 실제 적용 전 최신 법령과 회사 취업규칙을 함께 확인하세요.)</p>
-
-      <h3>1. 연차휴가는 어떻게 발생하나요?</h3>
-      <ul>
-        <li><b>입사 1년 미만:</b> 1개월 개근할 때마다 1일씩 발생합니다. 최대 11일입니다.</li>
-        <li><b>1년간 80% 이상 출근:</b> 15일이 발생합니다.</li>
-        <li><b>계속 근로 3년 이상:</b> 최초 1년을 초과하는 계속 근로연수 매 2년마다 1일을 가산합니다. 총 한도는 25일입니다.</li>
-      </ul>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>계속 근로연수</th><th>1년</th><th>3년</th><th>5년</th><th>7년</th><th>9년</th><th>11년</th><th>13년</th><th>15년</th><th>17년</th><th>19년</th><th>21년 이상</th></tr></thead>
-          <tbody><tr><td>연차일수</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td><td>21</td><td>22</td><td>23</td><td>24</td><td>25</td></tr></tbody>
-        </table>
-      </div>
-      <div class="note">⚠️ 상시 근로자 5인 미만 사업장에는 연차휴가 규정(제60조)이 적용되지 않습니다. 소규모 사업장이라면 먼저 상시 근로자 수를 확인하세요.</div>
-
-      <h3>2. 입사일 기준 vs 회계연도 기준, 무엇이 다른가요?</h3>
-      <p><b>입사일 기준</b>은 개인별 입사일을 기준으로 연차를 산정하는 법정 원칙입니다. <b>회계연도 기준</b>은 전 직원의 연차 산정 시점을 1월 1일로 통일해 관리 부담을 줄이는 방식으로, 직원이 많은 회사에서 널리 쓰입니다.</p>
-      <p>행정해석상 회계연도 기준 운영도 가능하지만, 어떤 경우에도 <b>입사일 기준으로 계산한 결과보다 근로자에게 불리해서는 안 됩니다.</b> 이 계산기는 두 기준을 동시에 산정해 차이를 보여주므로, 회계연도 기준으로 운영하는 회사가 퇴사 시점에 어느 쪽이 유리한지 바로 비교할 수 있습니다.</p>
-      <h4>실무에서 자주 놓치는 포인트</h4>
-      <ul>
-        <li>회계연도 기준으로 운영하다 중간에 퇴사하면 입사일 기준과의 차액을 정산해야 할 수 있습니다.</li>
-        <li>입사 첫해는 비례 방식으로 부여하더라도, 입사일 기준 결과보다 적지 않도록 확인해야 합니다.</li>
-        <li>연차 주기마다 별도로 계산하며, 한 주기의 미사용분은 다음 주기로 자동 이월되는 것이 아닙니다(회사가 별도로 정한 경우는 예외).</li>
-      </ul>
-
-      <h3>3. 연차는 언제 소멸하고, 미사용 연차는 어떻게 되나요?</h3>
-      <p>연차휴가는 발생한 날부터 1년간 사용하지 않으면 소멸합니다. 다만 사용자의 귀책사유로 쓰지 못한 경우는 예외입니다. 소멸된 연차에 대해서는 원칙적으로 <b>미사용 연차휴가수당</b>을 청구할 수 있습니다.</p>
-      <h4>연차 사용촉진 제도 (제61조)</h4>
-      <p>회사가 아래 절차를 서면으로 정확히 밟으면 소멸하는 연차에 대한 수당 지급 의무를 면할 수 있습니다.</p>
-      <ol>
-        <li>연차 소멸 6개월 전 기준 10일 이내에 근로자별로 남은 연차일수를 알리고 사용 시기를 정해 통보하도록 서면 촉구</li>
-        <li>근로자가 시기를 정해 알리지 않으면, 소멸 2개월 전까지 회사가 사용 시기를 지정해 서면 통보</li>
-      </ol>
-      <p>구두 안내나 단체 메일만으로는 인정받기 어려우므로, 근로자별 서면(또는 전자문서) 기록을 남기는 것이 분쟁 예방의 핵심입니다. 입사 1년 미만 근로자의 연차에는 별도의 촉진 기한이 적용됩니다.</p>
-
-      <h3>4. 미사용 연차수당, 이렇게 계산합니다</h3>
-      <p><b>연차수당 = 1일 임금 × 미사용 연차일수</b></p>
-      <ul>
-        <li><b>통상임금 기준:</b> 월 통상임금 ÷ 209시간 = 시간급, 시간급 × 8시간 = 일급</li>
-        <li><b>평균임금 기준:</b> 사유 발생일 이전 3개월간 임금 총액 ÷ 그 기간의 총 일수</li>
-      </ul>
-      <p>취업규칙·단체협약에 별도 정함이 없으면 통상임금으로 지급하는 것이 행정해석상 원칙입니다. 평균임금이 통상임금보다 낮게 나오면 통상임금을 평균임금으로 봅니다(근로기준법 제2조).</p>
-      <h4>계산 예시</h4>
-      <p>월 통상임금(기본급+고정수당+월환산 상여)이 2,500,000원인 직원이 미사용 연차 5일을 남기고 퇴사하는 경우:</p>
-      <ul>
-        <li>시간급 = 2,500,000 ÷ 209 ≈ 11,962원</li>
-        <li>일급 = 11,962 × 8 ≈ 95,694원</li>
-        <li>연차수당 ≈ 95,694 × 5일 = <b>약 478,469원</b></li>
-      </ul>
-      <p>이 사이트의 「수당 계산기」 탭에서 직원 정보와 임금 항목을 입력하면 통상임금 기준과 평균임금 기준 수당을 한 번에 비교할 수 있습니다.</p>
-
-      <h3>5. 이 계산기 사용법</h3>
-      <ol>
-        <li><b>연차 계산기:</b> 입사일·기준일·사용 연차를 입력하면 입사일 기준과 회계연도 기준 연차, 잔여일수, 소멸일, 주기별 발생 내역을 보여줍니다.</li>
-        <li><b>인사관리:</b> 최대 50명의 직원을 등록하고 기준일에 맞춰 전체 직원의 연차 현황과 사용촉진 시기를 확인합니다. 결과는 CSV로 저장해 엑셀에서 열 수 있습니다.</li>
-        <li><b>수당 계산기:</b> 퇴직 등 사유 발생일, 미사용 연차, 평균임금·통상임금 항목을 입력해 연차수당을 비교 산정합니다.</li>
-      </ol>
-
-      <h3>6. 자주 묻는 질문</h3>
-      <details><summary>Q. 입사 1년 차에 사용한 연차는 2년 차 연차에서 빼나요?</summary><p>2020년 3월 31일 개정 근로기준법 시행 이후에는 입사 1년 미만 기간에 발생한 연차(최대 11일)를 사용하더라도 1년 근속 후 발생하는 15일에서 차감하지 않습니다.</p></details>
-      <details><summary>Q. 휴직·결근 기간이 있으면 80% 출근율은 어떻게 보나요?</summary><p>출근율은 소정근로일수 대비 출근일수로 판단합니다. 업무상 부상·질병, 산전후휴가, 육아휴직 등 법에서 출근한 것으로 보는 기간이 있으므로 해당 기간은 출근으로 처리해 계산합니다. 사안별로 판단이 달라질 수 있어 확인이 필요합니다.</p></details>
-      <details><summary>Q. 연차수당을 안 주고 싶어서 연차 소멸을 기다려도 되나요?</summary><p>사용촉진 절차를 법에서 정한 방식과 기한대로 이행하지 않았다면 소멸 후에도 수당 지급 의무가 남을 수 있습니다. 촉진 서면 기록을 반드시 보관하세요.</p></details>
-      <details><summary>Q. 회사가 회계연도 기준으로 운영하면 퇴사 때 문제가 없나요?</summary><p>퇴사 시점에 입사일 기준 연차가 더 많다면 그 차액을 정산해야 할 수 있습니다. 「연차 계산기」 탭의 비교 배너가 이 차이를 보여줍니다.</p></details>
-      <details><summary>Q. 입력한 직원 정보는 어디에 저장되나요?</summary><p>외부 서버로 전송되지 않고 현재 사용 중인 브라우저의 로컬 저장소에만 보관됩니다. 공용 PC에서 사용했다면 직원 정보를 삭제한 뒤 종료하세요.</p></details>
-
-      <h3>7. 더 읽어보기</h3>
-      <ul>
-        <li><a href="guide-promotion.html">연차 사용촉진 제도 실무 가이드 (서면 촉구 절차·기한·사례)</a></li>
-        <li><a href="guide-hire-vs-fiscal.html">입사일 기준 vs 회계연도 기준 연차, 무엇이 유리할까</a></li>
-        <li><a href="guide-allowance.html">미사용 연차수당 계산법 (통상임금·평균임금 비교)</a></li>
-      </ul>
-
-      <div class="note">본 가이드는 일반적인 실무 참고 자료이며 개별 사업장의 특수 규정, 최신 개정 사항, 판례 변경에 따라 달라질 수 있습니다. 분쟁이 예상되거나 판단이 어려운 경우 공인노무사의 자문을 받으시기 바랍니다.</div>
-    </article>
-  </section><!-- /tab4 -->
-
-  <!-- GOOGLE ADSENSE: 하단 푸터 배너 (설명서 및 면책 조항 바로 위) -->
-  <div class="ad-slot ad-leaderboard" id="ad-footer-banner" style="margin-top:20px"></div>
-
-  <footer class="site-footer">
-    <nav aria-label="사이트 메뉴">
-      <a href="about.html">사이트 소개</a><a href="privacy.html">개인정보처리방침</a><a href="contact.html">문의</a>
-      <a href="guide-promotion.html">연차 사용촉진 가이드</a><a href="guide-hire-vs-fiscal.html">입사일 vs 회계연도 기준</a><a href="guide-allowance.html">연차수당 계산법</a>
-    </nav>
-    <h5>설명서 요약</h5>
-    <p>① 「연차 계산기」에서 입사일 기준과 회계연도 기준 연차를 비교하고, ② 「인사관리」에서 직원 명부를 등록해 일괄 산정하며, ③ 「수당 계산기」에서 통상임금·평균임금 기준 미사용 연차수당을 계산합니다. 더 자세한 법령 설명과 계산 예시는 「실무 가이드」 탭을 참고하세요.</p>
-
-    <h5>제작자 소개</h5>
-    <p>매년 연차와 급여 정산을 직접 해 온 기업 인사 실무자가, 같은 고민을 하는 총무·인사 담당자와 소규모 사업장 사장님을 위해 만든 무료 계산기입니다. 비싼 노무 프로그램 없이도 브라우저에서 바로 쓸 수 있도록 설계했습니다.</p>
-
-    <h5>개인정보 처리 안내</h5>
-    <p>이 사이트는 회원가입을 받지 않으며, 입력하신 근로자 정보는 외부 서버로 전송되지 않고 사용 중인 브라우저의 로컬 저장소에만 저장됩니다. 저장 정보는 브라우저 설정에서 삭제하거나 인사관리 탭에서 직접 지울 수 있습니다. 다만 사이트 운영을 위해 Google 애드센스 등 제3자 광고 서비스가 쿠키를 사용해 광고를 게재할 수 있으며, Google의 광고 쿠키 사용 방식과 맞춤 광고 해제 방법은 Google 광고 설정에서 확인하실 수 있습니다. 글꼴 제공을 위해 Google Fonts가 사용됩니다.</p>
-
-    <h5>문의</h5>
-    <p>오류 제보·개선 요청: <a href="mailto:gmlsql2023@gmail.com">gmlsql2023@gmail.com</a></p>
-
-    <h5>면책 조항</h5>
-    <div class="disclaimer">본 도구는 인사 실무자의 업무 편의를 위한 참고용 계산기이며 법적 효력이 없습니다. 특수 규정 적용이나 분쟁 시에는 공인노무사의 자문을 권장합니다.</div>
-
-    <div class="copy">© 2026 연차계산기. All rights reserved.</div>
-  </footer>
-
-</div><!-- /app -->
+<h2>자주 묻는 질문</h2>
+<details><summary>입사 1년이 되면 연차가 어떻게 바뀌나요</summary><p>입사 1주년이 되는 날 이후 1년간 쓸 수 있는 연차 15일이 새로 발생합니다. 1년 미만 기간에 생긴 연차는 별도로 소멸 시기를 따집니다.</p></details>
+<details><summary>쓰지 못한 연차는 돈으로 받을 수 있나요</summary><p>소멸 전에 쓰지 못한 연차는 회사가 사용 촉진 절차를 지키지 않았다면 수당을 청구할 수 있는지 따져 볼 수 있고, 퇴사할 때는 남은 연차를 정산하는 것이 일반적입니다. 자세한 내용은 <a href="../guide/leave-expiry/index.html">연차 소멸과 수당, 개인 관점</a> 글을 확인하세요.</p></details>
+<details><summary>반차를 두 번 쓰면 하루인가요</summary><p>네. 반차는 0.5일로 계산하므로 두 번이면 1일입니다.</p></details>
+<details><summary>계산 결과가 회사 안내와 다릅니다</summary><p>회사가 회계연도 기준으로 운영하거나 취업규칙에 더 유리한 규정이 있을 수 있습니다. 인사팀에 연차 산정 기준일을 확인해 보세요.</p></details>
+</div>
+<div class="box"><h2>함께 보면 좋은 글·도구</h2><ul><li><a href="../guide/leave-expiry/index.html">연차 소멸과 수당, 개인 관점</a></li><li><a href="../guide/before-resign/index.html">퇴사 전 챙길 것</a></li><li><a href="../overtime/index.html">연장근로수당 계산기</a></li></ul></div>
+</div>
 
 <script>
-// ════════════════════════════════════════
-// 공통 유틸
-// ════════════════════════════════════════
-const toDate = v => v ? new Date(v + 'T00:00:00') : null;
-const fmt = d => {
-  if (!d || isNaN(d)) return '-';
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-};
-const daysBetween = (a,b) => (b-a)/(1000*60*60*24);
-const clamp = (v,mn,mx) => Math.max(mn,Math.min(mx,v));
-const round1 = v => Math.round(v*10)/10;
-const addYears = (d,y) => { const n=new Date(d); n.setFullYear(n.getFullYear()+y); return n; };
-const addDays = (d,n) => { const r=new Date(d); r.setDate(r.getDate()+n); return r; };
-const accrualCap = d => clamp(d,0,25);
-const commaNum = n => isNaN(n) ? '-' : Math.round(n).toLocaleString('ko-KR');
-const wonFmt = n => isNaN(n)||n===0 ? '₩0' : '₩' + Math.round(n).toLocaleString('ko-KR');
+function pad(n) { return String(n).padStart(2, '0'); }
+function todayStr() {
+  var d = new Date();
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+}
+function parseLocal(s) {
+  var a = s.split('-');
+  return new Date(Number(a[0]), Number(a[1]) - 1, Number(a[2]));
+}
+function fmtDate(d) { return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
 
-// 천단위 콤마 입력
-document.querySelectorAll('.comma-input').forEach(el => {
-  el.addEventListener('input', () => {
-    const raw = el.value.replace(/[^0-9]/g,'');
-    el.value = raw ? Number(raw).toLocaleString('ko-KR') : '';
-  });
-});
-const parseComma = v => parseInt((v||'').replace(/,/g,''),10)||0;
-
-// ════════════════════════════════════════
-// 탭 전환
-// ════════════════════════════════════════
-document.querySelectorAll('.tab-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    if(btn.dataset.tab === 'tab4') {
-      const target = document.getElementById('tab4');
-      if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
-      return;
-    }
-    document.querySelectorAll('.tab-btn').forEach(b => {
-      if(b.dataset.tab !== 'tab4') b.classList.remove('active');
-    });
-    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById(btn.dataset.tab).classList.add('active');
-    if(btn.dataset.tab==='tab3') wgRefreshEmpSelect();
-  });
+window.addEventListener('load', function () {
+  document.getElementById('ref').value = todayStr();
 });
 
-// ════════════════════════════════════════
-// 연차 계산 로직
-// ════════════════════════════════════════
-function calcHireBasis(hireDate, refDate) {
-  const history = [];
-  const oneYearLater = addYears(hireDate, 1);
-  if (refDate >= hireDate) {
-    const firstExpire = addDays(oneYearLater, -1);
-    const sy=hireDate.getFullYear(), sm=hireDate.getMonth();
-    const ey=oneYearLater.getFullYear(), em=oneYearLater.getMonth();
-    const monthsTotal = (ey-sy)*12+(em-sm);
-    const firstAccrual = accrualCap(clamp(monthsTotal,0,11));
-    history.push({start:hireDate, yearLabel:`${sy}~${ey}`, basis:'입사일', days:firstAccrual, expire:firstExpire, note:'1년 미만 월차 (매월 1일, 최대 11일)', tag:'firstyear'});
-  }
-  if (refDate < oneYearLater) {
-    return {current:{start:hireDate,expire:addDays(oneYearLater,-1),days:history[0]?history[0].days:0,label:'1년 미만 주기'}, history};
-  }
-  let periodStart = oneYearLater;
-  let current = null;
-  while (periodStart <= refDate) {
-    const periodEnd = addYears(periodStart,1);
-    const expire = addDays(periodEnd,-1);
-    const serviceYears = Math.floor(daysBetween(hireDate, periodStart)/365);
-    let base = 15;
-    if (serviceYears >= 3) base = accrualCap(15 + Math.floor((serviceYears-1)/2));
-    const accrual = accrualCap(base);
-    const label = `${serviceYears}~${serviceYears+1}년차 주기`;
-    history.push({start:periodStart, yearLabel:`${fmt(periodStart)}~${fmt(expire)}`, basis:'입사일', days:accrual, expire, note:serviceYears<2?'전년도 80% 이상 출근 시 15일':'3년차부터 2년마다 1일 가산, 최대 25일', tag:'annual'});
-    if (refDate >= periodStart && refDate <= expire) current = {start:periodStart, expire, days:accrual, label};
-    periodStart = periodEnd;
-  }
-  return {current, history};
+function show(html) { document.getElementById('result').innerHTML = html; }
+
+function leaveDays(months) {
+  if (months < 12) return Math.min(11, months);
+  var years = Math.floor(months / 12);
+  return Math.min(25, 15 + Math.floor((years - 1) / 2));
 }
 
-function calcFiscalBasis(hireDate, refDate) {
-  const history = [];
-  const currentYear = refDate.getFullYear();
-  const hireYear = hireDate.getFullYear();
-  let current = null;
-  for (let year=hireYear; year<=currentYear; year++) {
-    const fiscalStart = new Date(year,0,1);
-    const fiscalEnd = new Date(year+1,0,1);
-    const expire = addDays(fiscalEnd,-1);
-    let accrual=0, note='', tag='';
-    if (year===hireYear) {
-      const months = 12-hireDate.getMonth();
-      accrual = accrualCap(clamp(months,0,11));
-      note='입사 첫해: 입사월~12/31 매월 1일, 최대 11일'; tag='firstyear';
-    } else if (year===hireYear+1) {
-      const pStart=new Date(year-1,0,1), pEnd=new Date(year,0,1);
-      const empStart = hireDate<pStart?pStart:hireDate;
-      const daysWorked = empStart<pEnd ? daysBetween(empStart,pEnd) : 0;
-      accrual = accrualCap(round1(15*daysWorked/365));
-      note=`전년도 재직 ${Math.round(daysWorked)}일 비례 (15×재직일수/365)`; tag='proportional';
-    } else if (year>hireYear+1) {
-      const svcYrs = Math.floor(daysBetween(hireDate,fiscalStart)/365);
-      let base=15;
-      if (svcYrs>=3) base=accrualCap(15+Math.floor((svcYrs-1)/2));
-      accrual=accrualCap(base); note='15일+근속 가산, 상한 25일'; tag='annual';
-    } else continue;
-    if (!accrual) continue;
-    history.push({start:fiscalStart, yearLabel:`${year}년`, basis:'회계연도', days:accrual, expire, note, tag});
-    if (year===currentYear) current={start:fiscalStart,expire,days:accrual,label:`${year}년 연도 주기`};
+function calc() {
+  var startVal = document.getElementById('start').value;
+  var refVal = document.getElementById('ref').value;
+  var used = Number(document.getElementById('used').value);
+  if (!isFinite(used) || used < 0) used = 0;
+  if (!startVal || !refVal) { show('<p>입사일과 기준일을 입력해 주세요.</p>'); return; }
+  var start = parseLocal(startVal), ref = parseLocal(refVal);
+  if (ref < start) { show('<p>기준일이 입사일보다 빠릅니다. 날짜를 다시 확인해 주세요.</p>'); return; }
+
+  var months = (ref.getFullYear() - start.getFullYear()) * 12 + (ref.getMonth() - start.getMonth());
+  if (ref.getDate() < start.getDate()) months--;
+  var years = Math.floor(months / 12);
+  var total = leaveDays(months);
+  var basis;
+  if (months < 12) {
+    basis = '1년 미만: 만근 1개월마다 1일 (' + months + '개월 근무) · 매월 개근했다고 가정한 계산입니다';
+  } else {
+    basis = years + '년 근속: 기본 15일 + 2년마다 1일 가산 (최대 25일) · 1년간 출근율 80% 이상을 가정한 계산입니다';
   }
-  return {current, history};
+  var remain = total - used;
+  var fmt = function (n) { return (Math.round(n * 10) / 10).toLocaleString('ko-KR') + '일'; };
+
+  // 다음 연차 발생 기준일 (다음 입사 기념일 또는 다음 개월 수)
+  var nextTxt;
+  if (months < 11) {
+    var nd = new Date(start.getFullYear(), start.getMonth() + months + 1, start.getDate());
+    nextTxt = fmtDate(nd) + ' (1일 추가, 개근 시)';
+  } else {
+    var ny = new Date(start.getFullYear() + years + 1, start.getMonth(), start.getDate());
+    var nextTotal = leaveDays((years + 1) * 12);
+    nextTxt = fmtDate(ny) + ' (' + fmt(nextTotal) + ' 발생)';
+  }
+  var warn = remain < 0 ? '<div class="basis">사용한 연차가 발생 연차보다 많습니다. 입력한 숫자와 회사 기준을 다시 확인해 보세요.</div>' : '';
+
+  show('<table>' +
+    '<tr><td>근속기간</td><td>' + years + '년 ' + (months % 12) + '개월</td></tr>' +
+    '<tr><td>발생 연차</td><td>' + fmt(total) + '</td></tr>' +
+    '<tr><td>사용한 연차</td><td>' + fmt(used) + '</td></tr>' +
+    '<tr><td class="total">잔여 연차</td><td class="total">' + fmt(remain) + '</td></tr>' +
+    '<tr><td>다음 연차 발생일</td><td>' + nextTxt + '</td></tr></table>' +
+    '<div class="basis">' + basis + '</div>' + warn);
 }
-
-// ════════════════════════════════════════
-// 탭1: 연차 계산기
-// ════════════════════════════════════════
-(function initTab1(){
-  const today = new Date();
-  const todayStr = fmt(today);
-  const hireEl = document.getElementById('t1HireDate');
-  const refEl = document.getElementById('t1RefDate');
-  const usedEl = document.getElementById('t1UsedDays');
-  const refLbl = document.getElementById('t1RefYearLabel');
-  const errEl = document.getElementById('t1Error');
-  const resultsEl = document.getElementById('t1Results');
-  const emptyEl = document.getElementById('t1Empty');
-  const histSecEl = document.getElementById('t1HistorySection');
-  const histBody = document.getElementById('t1HistoryBody');
-
-  hireEl.value = todayStr;
-  refEl.value = todayStr;
-  refLbl.textContent = `${today.getFullYear()}년 기준일`;
-
-  refEl.addEventListener('change',()=>{
-    const d=toDate(refEl.value);
-    refLbl.textContent = d ? `${d.getFullYear()}년 기준일` : '';
-  });
-
-  document.getElementById('t1CalcBtn').addEventListener('click',()=>{
-    errEl.style.display='none';
-    const hd=toDate(hireEl.value), rd=toDate(refEl.value);
-    const used=parseFloat(usedEl.value)||0;
-    if(!hd||!rd){errEl.textContent='입사일과 기준일을 입력하세요.';errEl.style.display='block';return;}
-    if(hd>rd){errEl.textContent='입사일이 기준일보다 이후입니다.';errEl.style.display='block';return;}
-
-    const hr=calcHireBasis(hd,rd), fr=calcFiscalBasis(hd,rd);
-    if(!hr.current||!fr.current){errEl.textContent='계산 가능한 주기가 없습니다.';errEl.style.display='block';return;}
-
-    const hAcc=accrualCap(hr.current.days), fAcc=accrualCap(fr.current.days);
-    const hRem=round1(hAcc-used), fRem=round1(fAcc-used);
-
-    document.getElementById('t1HireAccrual').textContent=`${hAcc.toFixed(1).replace(/\.0$/,'')}일`;
-    document.getElementById('t1HireRemain').textContent=`잔여: ${hRem.toFixed(1).replace(/\.0$/,'')}일 (사용 ${used}일)`;
-    document.getElementById('t1HirePeriod').textContent=`주기: ${fmt(hr.current.start)} ~ ${fmt(hr.current.expire)}`;
-    document.getElementById('t1HireExpire').textContent=`소멸일: ${fmt(hr.current.expire)}`;
-
-    document.getElementById('t1FiscalAccrual').textContent=`${fAcc.toFixed(1).replace(/\.0$/,'')}일`;
-    document.getElementById('t1FiscalRemain').textContent=`잔여: ${fRem.toFixed(1).replace(/\.0$/,'')}일 (사용 ${used}일)`;
-    document.getElementById('t1FiscalPeriod').textContent=`주기: ${fmt(fr.current.start)} ~ ${fmt(fr.current.expire)}`;
-    document.getElementById('t1FiscalExpire').textContent=`소멸일: ${fmt(fr.current.expire)}`;
-
-    const banner=document.getElementById('t1CompareBanner');
-    const diff=round1(hAcc-fAcc);
-    if(diff>0){
-      banner.className='compare-banner warn';
-      banner.innerHTML=`⚠️ 입사일 기준(${hAcc}일)이 회계연도 기준(${fAcc}일)보다 <b>${diff}일 유리</b>합니다. 불이익 금지 원칙 적용, 퇴사 시 차액 수당 발생 가능.`;
-    } else if(diff<0){
-      banner.className='compare-banner ok';
-      banner.innerHTML=`✅ 회계연도 기준(${fAcc}일)이 입사일 기준(${hAcc}일)보다 <b>${Math.abs(diff)}일 유리</b>합니다.`;
-    } else {
-      banner.className='compare-banner info';
-      banner.textContent=`두 기준의 발생일수가 동일합니다 (${hAcc}일).`;
-    }
-
-    // 히스토리
-    histBody.innerHTML='';
-    const rows=[...hr.history.map(r=>({...r,bl:'입사일'})),...fr.history.map(r=>({...r,bl:'회계연도'}))];
-    rows.filter(r=>r.start<=rd).sort((a,b)=>a.start-b.start).slice(-8).forEach(row=>{
-      const tr=document.createElement('tr');
-      const isCurH=row.bl==='입사일'&&hr.current&&fmt(hr.current.start)===fmt(row.start);
-      const isCurF=row.bl==='회계연도'&&fr.current&&row.yearLabel===`${rd.getFullYear()}년`;
-      const cur=isCurH||isCurF;
-      tr.innerHTML=`<td>${row.yearLabel}</td><td>${row.bl}</td><td><b>${row.days.toFixed(1)}일</b></td><td>${fmt(row.expire)}</td>
-        <td><span style="font-size:11px;padding:2px 8px;border-radius:999px;background:${cur?'#dbeafe':'#f1f5f9'};color:${cur?'#1e40af':'#64748b'}">${cur?'◉ 현재 주기':row.tag==='firstyear'?'1년 미만':row.tag==='proportional'?'비례 산정':'정기 연차'}</span></td>`;
-      histBody.appendChild(tr);
-    });
-
-    resultsEl.style.display='block';
-    emptyEl.style.display='none';
-    histSecEl.style.display='block';
-  });
-})();
-
-// ════════════════════════════════════════
-// LocalStorage 관리
-// ════════════════════════════════════════
-const EMP_KEY='alc_employees_v2', SET_KEY='alc_settings_v2', WAGE_KEY='alc_wages_v2';
-const loadEmployees=()=>{try{return JSON.parse(localStorage.getItem(EMP_KEY)||'[]');}catch{return [];}};
-const saveEmployees=list=>localStorage.setItem(EMP_KEY,JSON.stringify(list.slice(0,50)));
-const loadWages=()=>{try{return JSON.parse(localStorage.getItem(WAGE_KEY)||'{}');}catch{return {};}};
-const saveWages=w=>localStorage.setItem(WAGE_KEY,JSON.stringify(w));
-const loadSettings=()=>{try{return JSON.parse(localStorage.getItem(SET_KEY)||'null');}catch{return null;}};
-const saveSettings=s=>localStorage.setItem(SET_KEY,JSON.stringify(s));
-
-// ════════════════════════════════════════
-// 탭2: 인사관리
-// ════════════════════════════════════════
-(function initTab2(){
-  let employees=loadEmployees();
-  const today=fmt(new Date());
-  const refEl=document.getElementById('hrRefDate');
-  const compEl=document.getElementById('hrCompany');
-  const searchEl=document.getElementById('hrSearch');
-  const nameEl=document.getElementById('hrEmpName');
-  const deptEl=document.getElementById('hrEmpDept');
-  const titleEl=document.getElementById('hrEmpTitle');
-  const hireEl=document.getElementById('hrEmpHire');
-  const errEl=document.getElementById('hrAddError');
-  const tableBody=document.getElementById('hrTableBody');
-  let tableVisible=true;
-
-  refEl.value=today;
-  const s=loadSettings();
-  if(s){
-    if(s.company) compEl.value=s.company;
-    if(s.refDate) refEl.value=s.refDate;
-    if(s.basis) document.querySelectorAll('[name=hrBasis]').forEach(r=>r.checked=r.value===s.basis);
-  }
-
-  const getBasis=()=>{let v='hire';document.querySelectorAll('[name=hrBasis]').forEach(r=>{if(r.checked)v=r.value});return v;};
-  const sanitize=t=>t.replace(/[\\/:*?"<>|]/g,'_');
-
-  function computeEmp(emp, refDate, basis){
-    const h=toDate(emp.hireDate);
-    if(!h||h>refDate) return null;
-    const res=basis==='hire'?calcHireBasis(h,refDate):calcFiscalBasis(h,refDate);
-    if(!res.current) return null;
-    const acc=accrualCap(res.current.days);
-    const exp=res.current.expire;
-    const n1=new Date(exp); n1.setMonth(n1.getMonth()-6);
-    const n2=new Date(exp); n2.setMonth(n2.getMonth()-2);
-    // 당해연도 입사자 판별: 입사 1주년 미만이면 firstYear
-    const oneYearLater=addYears(h,1);
-    const isFirstYear=refDate<oneYearLater;
-    return {
-      accrual:acc, remaining:acc, expire:exp, notice1:n1, notice2:n2,
-      isFirstYear,
-      yearLabel:basis==='hire'?`${fmt(res.current.start)}~${fmt(exp)}`:`${refDate.getFullYear()}년`
-    };
-  }
-
-  function classifyRow(s){
-    const now=new Date();
-    if(now>s.expire) return 'expired';
-    if(now>=s.notice2) return '2';
-    if(now>=s.notice1) return '1';
-    return '0';
-  }
-
-  function renderTable(){
-    const rd=toDate(refEl.value); if(!rd) return;
-    const basis=getBasis();
-    const kw=(searchEl.value||'').toLowerCase();
-    const wages=loadWages();
-    tableBody.innerHTML='';
-    employees.filter(e=>kw?(e.name||'').toLowerCase().includes(kw):true).forEach((emp,idx)=>{
-      const st=computeEmp(emp,rd,basis);
-      const wg=wages[emp.id]||{};
-      const unusedVal=wg.unusedDays!=null?wg.unusedDays:'';
-      const tr=document.createElement('tr');
-      const cls=st?classifyRow(st):'0';
-      if(cls==='1') tr.classList.add('row-warn1');
-      if(cls==='2') tr.classList.add('row-warn2');
-      if(cls==='expired') tr.classList.add('row-expired');
-
-      const maxAccrual=st?st.accrual:999;
-      const usedVal=wg.usedDays!=null?wg.usedDays:'';
-      const remainVal=st&&wg.usedDays!=null ? round1(st.accrual-(wg.usedDays||0)) : (st?st.accrual:'');
-      tr.innerHTML=`
-        <td><b>${emp.name||''}</b></td>
-        <td>${emp.dept||''}</td>
-        <td>${emp.title||''}</td>
-        <td>${emp.hireDate||''}</td>
-        ${st?`<td>${st.yearLabel}</td><td><b>${st.accrual.toFixed(1).replace(/\.0$/,'')}일</b>${st.isFirstYear?` <span title="입사 첫해 매월 1일씩 최대 11일 사전부여. 사용 시 차감되며 잔여분만 수당 지급. 다음 연도로 이월·적치되지 않습니다." style="cursor:help;display:inline-block;font-size:10px;padding:1px 6px;border-radius:999px;background:#fef9c3;border:1px solid #fde047;color:#854d0e;margin-left:4px">🔔 사전부여</span>`:''}</td>`:'<td>-</td><td>-</td>'}
-        <td><input type="number" class="used-input" value="${usedVal}" min="0" max="${maxAccrual}" step="0.5" data-empid="${emp.id}" data-max="${maxAccrual}" placeholder="0"/></td>
-        <td class="remain-cell" data-empid="${emp.id}" style="font-weight:600;color:${remainVal<0?'var(--red)':'var(--green)'}">${remainVal!==''?remainVal+'일':'-'}</td>
-        ${st?`<td>${fmt(st.expire)}</td><td>${fmt(st.notice1)}</td><td>${fmt(st.notice2)}</td>`:'<td>-</td><td>-</td><td>-</td>'}
-        <td><button class="btn btn-danger" data-del="${emp.id}">삭제</button></td>`;
-      tableBody.appendChild(tr);
-    });
-
-    // 사용일수 입력 이벤트 → 잔여일수 실시간 반영
-    tableBody.querySelectorAll('.used-input').forEach(inp=>{
-      inp.addEventListener('input',()=>{
-        const id=inp.dataset.empid;
-        const max=parseFloat(inp.dataset.max)||999;
-        const v=parseFloat(inp.value)||0;
-        // 초과 경고
-        if(v>max){inp.style.borderColor='var(--red)';inp.style.background='var(--red-light)';}
-        else{inp.style.borderColor='';inp.style.background='';}
-        // 잔여일수 즉시 업데이트
-        const rem=round1(max-v);
-        const remCell=tableBody.querySelector(`.remain-cell[data-empid="${id}"]`);
-        if(remCell){
-          remCell.textContent=rem+'일';
-          remCell.style.color=rem<0?'var(--red)':'var(--green)';
-        }
-        // localStorage 저장
-        const wages=loadWages();
-        wages[id]=wages[id]||{};
-        wages[id].usedDays=v;
-        wages[id].unusedDays=rem; // 잔여=미사용으로 수당계산에 연동
-        saveWages(wages);
-      });
-    });
-
-    // 삭제 버튼
-    tableBody.querySelectorAll('[data-del]').forEach(btn=>{
-      btn.addEventListener('click',()=>{
-        const id=btn.dataset.del;
-        const emp=employees.find(e=>e.id===id);
-        if(!emp) return;
-        if(!confirm(`${emp.name} 직원을 삭제하시겠습니까?`)) return;
-        employees=employees.filter(e=>e.id!==id);
-        saveEmployees(employees);
-        renderTable();
-      });
-    });
-
-    saveSettings({company:compEl.value||'',basis,refDate:refEl.value||''});
-  }
-
-  document.getElementById('hrAddEmp').addEventListener('click',()=>{
-    errEl.style.display='none';
-    const name=nameEl.value.trim(), hire=hireEl.value;
-    if(!name||!hire){errEl.textContent='성명과 입사일은 필수입니다.';errEl.style.display='block';return;}
-    if(employees.length>=50){errEl.textContent='최대 50명까지 등록 가능합니다.';errEl.style.display='block';return;}
-    employees.push({id:Date.now()+Math.random().toString(16).slice(2),name,dept:deptEl.value.trim(),title:titleEl.value.trim(),hireDate:hire});
-    saveEmployees(employees);
-    nameEl.value='';deptEl.value='';titleEl.value='';hireEl.value='';
-    renderTable();
-  });
-
-  document.getElementById('hrToggleTable').addEventListener('click',function(){
-    tableVisible=!tableVisible;
-    document.getElementById('hrTableWrap').style.display=tableVisible?'':'none';
-    this.textContent=tableVisible?'목록 접기 ▲':'목록 펼치기 ▼';
-  });
-
-  searchEl.addEventListener('input',renderTable);
-  document.querySelectorAll('[name=hrBasis]').forEach(r=>r.addEventListener('change',renderTable));
-  refEl.addEventListener('change',renderTable);
-
-  document.getElementById('hrExportCsv').addEventListener('click',()=>{
-    const rd=toDate(refEl.value); if(!rd) return;
-    const basis=getBasis();
-    const wages=loadWages();
-    const hdr=['\uFEFF성명','입사일','부서','직위','기준연도','산정연차일수','사용연차일수','잔여연차일수','소멸일','사용촉진1차','사용촉진2차'];
-    const lines=[hdr.join(',')];
-    employees.forEach(emp=>{
-      const st=computeEmp(emp,rd,basis);
-      const wg=wages[emp.id]||{};
-      const usedDays=wg.usedDays!=null?wg.usedDays:'';
-      const remainDays=st&&wg.usedDays!=null?round1(st.accrual-(wg.usedDays||0)):(st?st.accrual:'');
-      const row=[
-        emp.name||'',emp.hireDate||'',emp.dept||'',emp.title||'',
-        st?st.yearLabel:'',st?st.accrual.toFixed(1).replace(/\.0$/,''):'',
-        usedDays, remainDays,
-        st?fmt(st.expire):'',st?fmt(st.notice1):'',st?fmt(st.notice2):''
-      ];
-      lines.push(row.map(v=>{const s=String(v||'');return s.includes(',')?`"${s}"`:s;}).join(','));
-    });
-    const blob=new Blob([lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});
-    const a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);
-    a.download=`${sanitize(compEl.value||'회사')}_연차현황_${fmt(rd)}.csv`;
-    a.click();
-  });
-
-  renderTable();
-})();
-
-// ════════════════════════════════════════
-// 탭3: 수당 계산기
-// ════════════════════════════════════════
-function wgRefreshEmpSelect(){
-  const sel=document.getElementById('wgEmpSelect');
-  const emps=loadEmployees();
-  const cur=sel.value;
-  sel.innerHTML='<option value="">-- 직원 선택 --</option>';
-  emps.forEach(e=>{
-    const opt=document.createElement('option');
-    opt.value=e.id;
-    opt.textContent=`${e.name||''}${e.dept?' / '+e.dept:''}`;
-    sel.appendChild(opt);
-  });
-  if(cur) sel.value=cur;
-}
-
-(function initTab3(){
-  const today=fmt(new Date());
-  const selEl=document.getElementById('wgEmpSelect');
-  const eventEl=document.getElementById('wgEventDate');
-  const unusedEl=document.getElementById('wgUnusedDays');
-  const excludeEl=document.getElementById('wgExcludeDays');
-  const monthBody=document.getElementById('wgMonthBody');
-  const periodInfo=document.getElementById('wgPeriodInfo');
-
-  eventEl.value=today;
-
-  // 직원 선택 시 데이터 로드
-  selEl.addEventListener('change',()=>{
-    const id=selEl.value; if(!id) return;
-    const wages=loadWages();
-    const wg=wages[id]||{};
-    if(wg.unusedDays!=null) unusedEl.value=wg.unusedDays;
-    if(wg.eventDate) eventEl.value=wg.eventDate;
-    if(wg.excludeDays!=null) excludeEl.value=wg.excludeDays;
-    if(wg.monthBasic) document.getElementById('wgMonthBasic').value=Number(wg.monthBasic).toLocaleString('ko-KR');
-    if(wg.monthFixed) document.getElementById('wgMonthFixed').value=Number(wg.monthFixed).toLocaleString('ko-KR');
-    if(wg.ordinaryBonus) document.getElementById('wgOrdinaryBonus').value=Number(wg.ordinaryBonus).toLocaleString('ko-KR');
-    if(wg.overtimePay) document.getElementById('wgOvertimePay').value=Number(wg.overtimePay).toLocaleString('ko-KR');
-    if(wg.bonus3) document.getElementById('wgBonus3').value=Number(wg.bonus3).toLocaleString('ko-KR');
-    if(wg.annualBonus) document.getElementById('wgAnnualBonus').value=Number(wg.annualBonus).toLocaleString('ko-KR');
-    if(wg.vacPay) document.getElementById('wgVacPay').value=Number(wg.vacPay).toLocaleString('ko-KR');
-    buildMonthTable();
-    calcWage();
-  });
-
-  // 평균임금 산정 기간 역산 및 월별 테이블 생성
-  function buildMonthTable(){
-    const evtDate=toDate(eventEl.value);
-    if(!evtDate){periodInfo.textContent='사유 발생일을 입력하면 산정 기간이 자동 계산됩니다.';monthBody.innerHTML='';return;}
-
-    // 산정 종료일 = 사유발생일 전날
-    const endDate=addDays(evtDate,-1);
-    // 산정 시작일 = 종료일에서 3개월 전
-    const startDate=new Date(endDate);
-    startDate.setMonth(startDate.getMonth()-3);
-    startDate.setDate(startDate.getDate()+1);
-
-    const totalDays=Math.round(daysBetween(startDate,addDays(endDate,1)));
-    periodInfo.innerHTML=`산정기간: <b>${fmt(startDate)} ~ ${fmt(endDate)}</b> (달력 ${totalDays}일)${totalDays<89||totalDays>92?` <span style="color:var(--orange)">⚠️ 정상범위(89~92일) 벗어남</span>`:''}`;
-
-    // 월별 구간 분리
-    monthBody.innerHTML='';
-    const segments=[];
-    let cur=new Date(startDate);
-    while(cur<=endDate){
-      const segStart=new Date(cur);
-      const nextMonth=new Date(cur.getFullYear(),cur.getMonth()+1,1);
-      const segEnd=nextMonth>endDate?endDate:addDays(nextMonth,-1);
-      const days=Math.round(daysBetween(segStart,addDays(segEnd,1)));
-      const label=`${cur.getFullYear()}-${String(cur.getMonth()+1).padStart(2,'0')} (${fmt(segStart)}~${fmt(segEnd)})`;
-      segments.push({label,days,key:`seg_${segments.length}`});
-      cur=nextMonth;
-    }
-
-    segments.forEach(seg=>{
-      const tr=document.createElement('tr');
-      tr.innerHTML=`<td>${seg.label}</td><td style="text-align:center"><b>${seg.days}</b></td>
-        <td><input type="text" class="comma-input avg-basic" data-key="${seg.key}" placeholder="0" style="width:100%;text-align:right"/></td>
-        <td><input type="text" class="comma-input avg-other" data-key="${seg.key}" placeholder="0" style="width:100%;text-align:right"/></td>`;
-      monthBody.appendChild(tr);
-    });
-
-    // 천단위 콤마 재적용
-    monthBody.querySelectorAll('.comma-input').forEach(el=>{
-      el.addEventListener('input',()=>{
-        const raw=el.value.replace(/[^0-9]/g,'');
-        el.value=raw?Number(raw).toLocaleString('ko-KR'):'';
-        calcWage();
-      });
-    });
-  }
-
-  eventEl.addEventListener('change',()=>{buildMonthTable();calcWage();});
-  excludeEl.addEventListener('input',calcWage);
-  unusedEl.addEventListener('input',calcWage);
-  ['wgOvertimePay','wgBonus3','wgAnnualBonus','wgVacPay','wgMonthBasic','wgMonthFixed','wgOrdinaryBonus'].forEach(id=>{
-    document.getElementById(id).addEventListener('input',calcWage);
-  });
-
-  function calcWage(){
-    const evtDate=toDate(eventEl.value); if(!evtDate) return;
-    const endDate=addDays(evtDate,-1);
-    const startDate=new Date(endDate);
-    startDate.setMonth(startDate.getMonth()-3);
-    startDate.setDate(startDate.getDate()+1);
-    const calDays=Math.round(daysBetween(startDate,addDays(endDate,1)));
-    const excDays=parseInt(excludeEl.value)||0;
-    const totalDays=Math.max(calDays-excDays,1);
-
-    // 월별 기본급/기타수당 합산
-    let basicSum=0, otherSum=0;
-    monthBody.querySelectorAll('.avg-basic').forEach(el=>basicSum+=parseComma(el.value));
-    monthBody.querySelectorAll('.avg-other').forEach(el=>otherSum+=parseComma(el.value));
-
-    const overtime=parseComma(document.getElementById('wgOvertimePay').value);
-    const bonus3=parseComma(document.getElementById('wgBonus3').value);
-    const annualBonus=parseComma(document.getElementById('wgAnnualBonus').value);
-    const vacPay=parseComma(document.getElementById('wgVacPay').value);
-
-    // 상여금: 3개월내 or 연간÷12×3 중 입력된 것 사용 (중복 방지)
-    const bonusAmt=bonus3>0?bonus3:Math.round(annualBonus/12*3);
-
-    const totalWage=basicSum+otherSum+overtime+bonusAmt+vacPay;
-    const avgDaily=totalDays>0?totalWage/totalDays:0;
-
-    // 통상임금
-    const mBasic=parseComma(document.getElementById('wgMonthBasic').value);
-    const mFixed=parseComma(document.getElementById('wgMonthFixed').value);
-    const ordBonus=parseComma(document.getElementById('wgOrdinaryBonus').value);
-    const ordMonthly=mBasic+mFixed+Math.round(ordBonus/12);
-    const ordHourly=ordMonthly/209;
-    const ordDaily=ordHourly*8;
-
-    // 적용 평균임금 = max(평균임금, 통상임금일급)
-    const appliedAvg=Math.max(avgDaily,ordDaily);
-
-    // 미사용 연차 수당
-    const unused=parseFloat(unusedEl.value)||0;
-    const ordAllowance=ordDaily*unused;
-    const avgAllowance=appliedAvg*unused;
-
-    // 평균임금이 통상임금에 의해 대체됐는지 여부
-    const avgOverridden = ordDaily>0 && avgDaily>0 && avgDaily<ordDaily;
-
-    // 결과 표시
-    document.getElementById('wgTotalDays').textContent=`${totalDays}일 (달력 ${calDays}일 - 제외 ${excDays}일)`;
-    document.getElementById('wgTotalWage').textContent=wonFmt(totalWage);
-
-    // 평균임금(일) - 대체 여부 표시
-    const avgWageEl=document.getElementById('wgAvgWage');
-    avgWageEl.textContent=wonFmt(avgDaily)+'/일';
-    avgWageEl.style.color=avgOverridden?'var(--orange)':'var(--text)';
-
-    // 적용 평균임금 - 대체 안내
-    const appliedEl=document.getElementById('wgAppliedAvg');
-    appliedEl.textContent=wonFmt(appliedAvg)+'/일';
-
-    // 통상임금 대체 안내 박스
-    let overrideNotice=document.getElementById('wgOverrideNotice');
-    if(!overrideNotice){
-      overrideNotice=document.createElement('div');
-      overrideNotice.id='wgOverrideNotice';
-      appliedEl.parentElement.after(overrideNotice);
-    }
-    if(avgOverridden){
-      overrideNotice.className='alert warn';
-      overrideNotice.innerHTML=`⚠️ <b>평균임금(${wonFmt(avgDaily)}/일)이 통상임금(${wonFmt(ordDaily)}/일)보다 낮아</b>, 근로기준법 제2조에 따라 <b>통상임금을 평균임금으로 적용</b>합니다. 이로 인해 두 기준 수당이 동일하게 표시됩니다.`;
-    } else {
-      overrideNotice.className='';
-      overrideNotice.innerHTML='';
-    }
-
-    document.getElementById('wgOrdHourly').textContent=wonFmt(ordHourly)+'/시간';
-    document.getElementById('wgOrdDaily').textContent=wonFmt(ordDaily)+'/일';
-
-    if(unused>0){
-      document.getElementById('wgOrdAllowance').textContent=wonFmt(ordAllowance);
-      document.getElementById('wgAvgAllowance').textContent=wonFmt(avgAllowance);
-      document.getElementById('wgOrdFormula').textContent=`통상임금 ${wonFmt(ordDaily)}/일 × ${unused}일`;
-      document.getElementById('wgAvgFormula').textContent=`적용평균임금 ${wonFmt(appliedAvg)}/일 × ${unused}일${avgOverridden?' (통상임금 대체 적용)':''}`;
-
-      const favorBanner=document.getElementById('wgFavorBanner');
-      if(avgOverridden){
-        // 통상임금으로 대체되어 실질적으로 동일
-        favorBanner.className='compare-banner warn';
-        favorBanner.innerHTML=`⚠️ 평균임금이 통상임금보다 낮아 <b>통상임금으로 대체 적용</b>되었습니다. 두 기준 수당은 동일합니다 (${wonFmt(ordAllowance)}).`;
-      } else if(ordAllowance>avgAllowance){
-        favorBanner.className='compare-banner info';
-        favorBanner.innerHTML=`💙 <b>통상임금 기준 수당(${wonFmt(ordAllowance)})이 근로자에게 유리합니다.</b>`;
-      } else if(avgAllowance>ordAllowance){
-        favorBanner.className='compare-banner ok';
-        favorBanner.innerHTML=`💚 <b>평균임금 기준 수당(${wonFmt(avgAllowance)})이 근로자에게 유리합니다.</b>`;
-      } else {
-        favorBanner.className='compare-banner info';
-        favorBanner.textContent='두 기준의 수당이 동일합니다.';
-      }
-    } else {
-      document.getElementById('wgOrdAllowance').textContent='--';
-      document.getElementById('wgAvgAllowance').textContent='--';
-      document.getElementById('wgOrdFormula').textContent='';
-      document.getElementById('wgAvgFormula').textContent='';
-      document.getElementById('wgFavorBanner').textContent='미사용 연차일수를 입력하면 수당이 자동 계산됩니다.';
-      document.getElementById('wgFavorBanner').className='compare-banner info';
-    }
-  }
-
-  // 저장 버튼
-  document.getElementById('wgSaveEmp').addEventListener('click',()=>{
-    const id=selEl.value; if(!id){alert('직원을 먼저 선택하세요.');return;}
-    const wages=loadWages();
-    wages[id]={
-      unusedDays:parseFloat(unusedEl.value)||0,
-      eventDate:eventEl.value,
-      excludeDays:parseInt(excludeEl.value)||0,
-      monthBasic:parseComma(document.getElementById('wgMonthBasic').value),
-      monthFixed:parseComma(document.getElementById('wgMonthFixed').value),
-      ordinaryBonus:parseComma(document.getElementById('wgOrdinaryBonus').value),
-      overtimePay:parseComma(document.getElementById('wgOvertimePay').value),
-      bonus3:parseComma(document.getElementById('wgBonus3').value),
-      annualBonus:parseComma(document.getElementById('wgAnnualBonus').value),
-      vacPay:parseComma(document.getElementById('wgVacPay').value),
-    };
-    saveWages(wages);
-    alert('저장되었습니다.');
-  });
-
-  // CSV 저장
-  document.getElementById('wgExportCsv').addEventListener('click',()=>{
-    const emps=loadEmployees(), wages=loadWages();
-    const evtDate=toDate(eventEl.value)||new Date();
-    const endDate=addDays(evtDate,-1);
-    const startDate=new Date(endDate); startDate.setMonth(startDate.getMonth()-3); startDate.setDate(startDate.getDate()+1);
-    const calDays=Math.round(daysBetween(startDate,addDays(endDate,1)));
-    const excDays=parseInt(excludeEl.value)||0;
-    const totalDays=Math.max(calDays-excDays,1);
-
-    const hdr=['\uFEFF성명','부서','직위','입사일','미사용연차일수','3개월총일수','임금총액','평균임금일급','통상임금일급','적용평균임금일급','통상임금기준수당','평균임금기준수당','유리한쪽적용수당'];
-    const lines=[hdr.join(',')];
-    emps.forEach(emp=>{
-      const wg=wages[emp.id]||{};
-      const unused=wg.unusedDays||0;
-      const mBasic=wg.monthBasic||0, mFixed=wg.monthFixed||0, ordBonus=wg.ordinaryBonus||0;
-      const ordMonthly=mBasic+mFixed+Math.round(ordBonus/12);
-      const ordHourly=ordMonthly/209, ordDaily=ordHourly*8;
-      const bonusAmt=(wg.bonus3||0)>0?(wg.bonus3||0):Math.round((wg.annualBonus||0)/12*3);
-      const totalWage=(wg.monthBasic||0)*3+(wg.overtimePay||0)+bonusAmt+(wg.vacPay||0);
-      const avgDaily=totalDays>0?totalWage/totalDays:0;
-      const appliedAvg=Math.max(avgDaily,ordDaily);
-      const ordAll=Math.round(ordDaily*unused), avgAll=Math.round(appliedAvg*unused);
-      const best=Math.max(ordAll,avgAll);
-      const row=[emp.name||'',emp.dept||'',emp.title||'',emp.hireDate||'',unused,totalDays,Math.round(totalWage),Math.round(avgDaily),Math.round(ordDaily),Math.round(appliedAvg),ordAll,avgAll,best];
-      lines.push(row.map(v=>{const s=String(v||'');return s.includes(',')?`"${s}"`:s;}).join(','));
-    });
-    const blob=new Blob([lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});
-    const a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);
-    a.download=`수당계산_${fmt(new Date())}.csv`;
-    a.click();
-  });
-
-  wgRefreshEmpSelect();
-  buildMonthTable();
-})();
 </script>
+<footer class="foot">
+<nav><a href="../index.html">홈</a> | <a href="../about/index.html">소개</a> | <a href="../privacy/index.html">개인정보처리방침</a> | <a href="../contact/index.html">문의</a></nav>
+<p class="disc">이 사이트의 계산 도구와 글은 참고용 정보이며 법적 효력이 없습니다. 실제 지급액과 권리 판단은 근로계약서·취업규칙·급여명세서와 최신 법령을 확인하고, 필요하면 고용노동부(1350)나 노무사와 상담하세요.</p>
+<p>문의: <a href="mailto:gmlsql2023@gmail.com">gmlsql2023@gmail.com</a></p>
+<div class="maker">만든이: 어잌후</div>
+</footer>
 <script src="/hub-nav.js"></script>
 </body>
 </html>
