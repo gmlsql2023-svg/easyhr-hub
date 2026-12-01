@@ -3328,6 +3328,18 @@ body.dark .start-list-link:hover{
 
 </style>
 
+
+<style>
+/* ===== 웹 도구 바로가기 (추가) ===== */
+.nav-section-label{margin:14px 14px 4px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);font-size:11.5px;letter-spacing:.04em;color:var(--sidebar-text);opacity:.6}
+a.nav-item{text-decoration:none;cursor:pointer}
+.quick-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:18px}
+a.quick-card{display:block;padding:18px 20px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius,12px);box-shadow:var(--shadow);color:var(--text);text-decoration:none;transition:.2s}
+a.quick-card:hover{border-color:var(--primary);transform:translateY(-2px)}
+a.quick-card strong{display:block;font-size:16px;margin-bottom:6px}
+a.quick-card span{font-size:13px;color:var(--muted)}
+.demo-notice{margin-bottom:14px;padding:11px 16px;border-radius:10px;background:var(--primary-soft);color:var(--text);font-size:13px;line-height:1.5}
+</style>
 </head>
 
 <body>
@@ -3411,6 +3423,11 @@ body.dark .start-list-link:hover{
 
 </button>
 
+<div class="nav-section-label">웹 도구</div>
+<a class="nav-item" href="./leave/"><span>📅</span><span>연차 (웹)</span></a>
+<a class="nav-item" href="./office/"><span>🧰</span><span>직장생활 패키지</span></a>
+<a class="nav-item" href="./forms/"><span>📄</span><span>서식모음</span></a>
+
 </nav>
 
 <div class="sidebar-bottom">
@@ -3490,6 +3507,17 @@ type="button">
 </button>
 
 </div>
+
+<div class="demo-notice">
+ℹ️ 이 화면은 <b>체험용</b>입니다. 입력한 데이터는 서버로 전송되지 않고 이 브라우저에만 저장됩니다. 실제 직원 개인정보(주민번호·급여 등)는 입력하지 마세요.
+</div>
+
+<div class="quick-links">
+<a class="quick-card" href="./leave/"><strong>📅 연차 계산기 (웹)</strong><span>입사일만 넣으면 연차 발생일수를 바로 확인</span></a>
+<a class="quick-card" href="./office/"><strong>🧰 직장생활 패키지</strong><span>직장인을 위한 생활 도구 모음</span></a>
+<a class="quick-card" href="./forms/"><strong>📄 서식모음</strong><span>근로계약서 등 인사 서식 (준비 중)</span></a>
+</div>
+
 
 <div class="stat-grid">
 
