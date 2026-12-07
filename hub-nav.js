@@ -8,7 +8,7 @@
 
   var LINKS = [
     { href: '/',        label: '🏠 EasyHR 홈',       match: 'exact' },
-    { href: '/leave/',  label: '📅 연차계산기',       match: 'prefix' },
+    { href: '/leave/',  label: '📅 연차계산기 (인사담당자용·회계연도)',       match: 'prefix' },
     { href: '/office/', label: '🧰 직장생활 패키지',  match: 'prefix' }
     // , { href: '/forms/', label: '📄 서식모음', match: 'prefix' }   // forms 폴더를 만든 뒤 앞의 // 를 지우세요
   ];

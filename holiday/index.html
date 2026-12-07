@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="google-adsense-account" content="ca-pub-9140742139277136">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9140742139277136" crossorigin="anonymous"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 공휴일·휴일근로 확인 | 회사생활패키지</title>
+<meta name="description" content="2027년 유급 공휴일 목록과 최저임금, 날짜를 넣으면 휴일근로 가산수당 또는 보상휴가(1.5일)를 안내합니다.">
+<link rel="canonical" href="https://easyhr.co.kr/office/holiday/">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← 홈으로</a>
+  <h1>2027 공휴일·휴일근로 확인</h1>
+  <p class="upd">최종 업데이트: 2026-12-07 · 만든이: 어잌후</p>
+  <p class="intro">이날 일하면 휴일근로일까? 수당으로 받으면 얼마, 휴가로 받으면 며칠인지 확인해 보세요.</p>
+
+<div class="box">
+  <h2>날짜로 확인하기</h2>
+  <div class="row2">
+    <div><label for="d">근무한 날짜</label><input id="d" type="date" min="2027-01-01" max="2027-12-31" value="2027-02-09"></div>
+    <div><label for="sz">사업장 규모</label><select id="sz"><option value="5">상시 5인 이상</option><option value="4">상시 5인 미만</option></select></div>
+  </div>
+  <div class="row2">
+    <div><label for="h">근무시간 (휴게 제외)</label><input id="h" type="number" min="0.5" max="24" step="0.5" value="8"></div>
+    <div><label for="w">통상시급 (원, 선택)</label><input id="w" type="number" min="0" inputmode="numeric" placeholder="예: 11962"></div>
+  </div>
+  <div class="hint">통상시급을 모르면 <a href="../overtime/index.html">연장근로수당 계산기</a>에서 먼저 구하세요. 월급제 기준입니다.</div>
+  <label>보상은 어떻게 받나요?</label>
+  <div class="choice">
+    <label><input type="radio" name="m" value="pay" checked> 수당으로 받기</label>
+    <label><input type="radio" name="m" value="leave"> 보상휴가로 받기 (서면합의가 있는 경우)</label>
+  </div>
+  <button type="button" onclick="chk()">확인하기</button>
+  <div class="result" id="r" aria-live="polite"></div>
+</div>
+
+<div class="box">
+  <h2>2027년 공휴일 (주 5일 근무, 월~금 기준)</h2>
+  <table id="tb"><tr><th>날짜</th><th>요일</th><th>구분</th></tr></table>
+  <p class="hint">토·일요일과 겹친 공휴일(설날 2/7, 현충일 6/6, 제헌절 7/17, 광복절 8/15, 개천절 10/3, 한글날 10/9, 성탄절 12/25)은 평일 휴일이 따로 생기지 않습니다. 노동절(5/1)은 토요일과 겹치며 대체휴무 유무는 <b>미정</b>입니다. 우주항공청 월력요항 원문 확인 후 갱신 예정입니다.</p>
+  <p class="hint">상시 5인 이상 사업장은 관공서 공휴일과 대체공휴일이 유급휴일로 적용됩니다. 5인 미만은 의무가 아니므로 회사 규정을 확인하세요.</p>
+</div>
+
+<div class="box">
+  <h2>최저임금</h2>
+  <table>
+    <tr><th>적용 연도</th><th>시간급</th><th>월 환산 (209시간)</th></tr>
+    <tr><td>2026년 (올해)</td><td>10,320원</td><td>2,156,880원</td></tr>
+    <tr><td>2027년 (1월 1일부터)</td><td><b>10,700원</b> (3.7% 인상)</td><td>2,236,300원</td></tr>
+  </table>
+  <p class="hint">고용노동부 고시 기준이며, 업종과 관계없이 모든 사업장에 적용됩니다. 통상임금과 최저임금 산입범위는 달라서 이 사이트의 통상시급과 바로 비교하면 틀릴 수 있습니다.</p>
+</div>
+
+<div class="box">
+  <h2>수당과 휴가, 무엇이 다른가요</h2>
+  <ul>
+    <li><b>보상휴가제</b>: 휴일근로 가산임금 대신 휴가를 받는 제도로, 근로자대표와의 <b>서면합의</b>가 있어야 합니다(근로기준법 제57조). 8시간 근무하면 8×1.5 = 12시간, 즉 1.5일입니다.</li>
+    <li><b>휴일 대체</b>: 휴일을 다른 근무일과 <b>미리</b> 맞바꾸는 방식입니다. 사전 합의가 있었다면 원래 휴일에 일해도 휴일근로가 아니어서 가산은 없고, 대신 쉬는 날이 생깁니다. 일한 뒤에 쉬라고 하는 것은 해당하지 않습니다.</li>
+    <li>합의가 없으면 휴가로 돌릴 수 없고 수당이 원칙입니다.</li>
+  </ul>
+  <p class="hint">노동절(5월 1일)은 공휴일로 바뀌기 전에도 별도 법률의 유급휴일이었고, 근무 시 가산 적용은 해석이 갈릴 수 있어 고용노동부(1350) 확인을 권합니다.</p>
+  <div class="notice">참고용 정보이며 법적 효력이 없습니다. 실제 지급은 근로계약서·취업규칙과 최신 법령을 확인하세요.</div>
+</div>
+</div>
+<script>
+var H={'2027-01-01':['신정','w'],'2027-02-06':['설 연휴(토)','x'],'2027-02-07':['설날(일)','x'],'2027-02-08':['설 연휴','w'],'2027-02-09':['설날 대체공휴일','w'],'2027-03-01':['삼일절','w'],'2027-05-01':['노동절(토)','x'],'2027-05-05':['어린이날','w'],'2027-05-13':['부처님오신날','w'],'2027-06-06':['현충일(일)','x'],'2027-07-17':['제헌절(토)','x'],'2027-07-19':['제헌절 대체공휴일','w'],'2027-08-15':['광복절(일)','x'],'2027-08-16':['광복절 대체공휴일','w'],'2027-09-14':['추석 연휴','w'],'2027-09-15':['추석','w'],'2027-09-16':['추석 연휴','w'],'2027-10-03':['개천절(일)','x'],'2027-10-04':['개천절 대체공휴일','w'],'2027-10-09':['한글날(토)','x'],'2027-10-11':['한글날 대체공휴일','w'],'2027-12-25':['성탄절(토)','x'],'2027-12-27':['성탄절 대체공휴일','w']};
+var DOW=['일','월','화','수','목','금','토'];
+(function(){var t=document.getElementById('tb');Object.keys(H).forEach(function(k){if(H[k][1]==='x'&&k!=='2027-05-01')return;var p=k.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]);var tr=t.insertRow();var c0=tr.insertCell();c0.textContent=(+p[1])+'/'+(+p[2]);c0.style.color='#c81e1e';c0.style.fontWeight='800';tr.insertCell().textContent=DOW[dt.getDay()];tr.insertCell().textContent=(k==='2027-05-01')?'노동절 (토요일과 겹침) · 대체휴무 미정':H[k][0];});})();
+function won(n){return Math.round(n).toLocaleString('ko-KR')+'원'}
+function fmt(n){return String(Math.round(n*100)/100)}
+function chk(){
+  var k=document.getElementById('d').value,o=document.getElementById('r');
+  if(!k){o.innerHTML='<div class="verdict no">날짜를 선택해 주세요.</div>';return}
+  var h=Number(document.getElementById('h').value)||0,w=Number(document.getElementById('w').value)||0;
+  var small=document.getElementById('sz').value==='4',mode=document.querySelector('input[name=m]:checked').value;
+  var e=H[k],p=k.split('-'),dow=DOW[new Date(+p[0],+p[1]-1,+p[2]).getDay()];
+  var head=(+p[1])+'월 '+(+p[2])+'일('+dow+')';
+  if(!e){o.innerHTML='<div class="verdict no">'+head+'은 공휴일 목록에 없는 날입니다. 평일이면 일반 근무, 일요일 등 주휴일에 일했다면 휴일근로 가산 대상일 수 있어요.</div>';return}
+  if(e[1]==='u'){o.innerHTML='<div class="verdict warn">'+head+': 노동절 대체공휴일 유무가 아직 확정되지 않아(미정) 판단을 보류합니다.</div>';return}
+  if(e[1]==='x'){o.innerHTML='<div class="verdict warn">'+head+'은 '+e[0]+'입니다. 주말과 겹쳐 평일 유급휴일이 따로 생기지 않는 날이에요. 일요일(주휴일)에 일했다면 휴일근로 가산 대상이고, 토요일은 계약에 따라 달라요.'+(k==='2027-05-01'?' 노동절 대체휴무 유무는 미정입니다.':'')+'</div>';return}
+  if(small){o.innerHTML='<div class="verdict no">'+head+'은 '+e[0]+'입니다. 상시 5인 미만 사업장은 공휴일 유급휴일과 가산수당 규정이 적용되지 않아요. 회사 규정과 계약을 확인하세요.</div>';return}
+  var in8=Math.min(h,8),over=Math.max(h-8,0),mult=in8*1.5+over*2;
+  var out='<div class="verdict yes">'+head+'은 '+e[0]+' — 유급 공휴일입니다. 이날 일하면 휴일근로예요.</div><table>';
+  if(mode==='pay'){
+    out+='<tr><td>8시간 이내 ('+fmt(in8)+'시간 × 1.5)</td><td>'+(w?won(in8*w*1.5):'1.5배')+'</td></tr>';
+    if(over>0)out+='<tr><td>8시간 초과 ('+fmt(over)+'시간 × 2.0)</td><td>'+(w?won(over*w*2):'2.0배')+'</td></tr>';
+    if(w)out+='<tr><td class="total">휴일근로수당 합계</td><td class="total">'+won(w*mult)+'</td></tr>';
+    out+='</table><p class="basis">월급에는 유급휴일분이 이미 포함돼 있어 위 금액이 추가로 지급됩니다(월급제 기준).</p>';
+  }else{
+    out+='<tr><td class="total">보상휴가</td><td class="total">'+fmt(mult)+'시간 (약 '+fmt(mult/8)+'일)</td></tr></table><p class="basis">근로자대표와의 서면합의가 있을 때만 가산임금 대신 받을 수 있어요. 합의가 없다면 수당이 원칙입니다.</p>';
+  }
+  var q='?hol8='+fmt(in8)+(over>0?'&holOver='+fmt(over):'');
+  out+='<p class="basis"><a href="../overtime/index.html'+q+'">이 시간을 연장근로수당 계산기에 넣어 보기</a></p>';
+  o.innerHTML=out;
+}
+</script>
+<footer class="foot">
+<nav><a href="../index.html">홈</a> | <a href="../about/index.html">소개</a> | <a href="../privacy/index.html">개인정보처리방침</a> | <a href="../contact/index.html">문의</a></nav>
+<p class="disc">이 사이트의 계산 도구와 글은 참고용 정보이며 법적 효력이 없습니다. 실제 지급액과 권리 판단은 근로계약서·취업규칙·급여명세서와 최신 법령을 확인하고, 필요하면 고용노동부(1350)나 노무사와 상담하세요.</p>
+<p>문의: <a href="mailto:gmlsql2023@gmail.com">gmlsql2023@gmail.com</a></p>
+<div class="maker">만든이: 어잌후</div>
+</footer>
+<script src="/hub-nav.js"></script>
+</body>
+</html>

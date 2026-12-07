@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="google-adsense-account" content="ca-pub-9140742139277136">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9140742139277136" crossorigin="anonymous"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>근무기록지 | 내 출퇴근 시간을 직접 기록 | 회사생활패키지</title>
+<meta name="description" content="출근·퇴근 버튼 한 번으로 내 근무시간을 기록하고 연장·야간·휴일 시간을 집계하는 무료 근무기록지. 기록은 이 기기에만 저장됩니다.">
+<meta name="theme-color" content="#14213d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="근무기록지">
+<link rel="canonical" href="https://easyhr.co.kr/office/worklog/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--ink:#14213d;--paper:#f4f1ea;--card:#fff;--rule:#ddd8cc;--sub:#5d6575;--go:#0f8a4f;--stop:#d23b2f;--amber:#e8a317;--blue:#2457c5}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{background:var(--ink);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 16px}
+header h1{margin:0;font-size:21px;letter-spacing:-.02em}
+header p{margin:2px 0 0;font-size:12.5px;opacity:.78}
+main{max-width:640px;margin:0 auto;padding:14px}
+section[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px;margin-bottom:12px}
+.clock{text-align:center;padding:20px 16px 18px}
+.now{font-size:46px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.date{color:var(--sub);font-size:14px;margin-bottom:14px}
+.punch{width:168px;height:168px;border-radius:50%;border:0;color:#fff;font-family:inherit;font-weight:800;font-size:30px;line-height:1.2;background:var(--go);box-shadow:0 8px 0 #0a6638,0 12px 22px rgba(15,138,79,.3);cursor:pointer;margin:6px auto 14px;display:block}
+.punch.out{background:var(--stop);box-shadow:0 8px 0 #9c2a21,0 12px 22px rgba(210,59,47,.3)}
+.punch:active{transform:translateY(4px);box-shadow:0 4px 0 #0a6638}
+.punch.out:active{box-shadow:0 4px 0 #9c2a21}
+.status{font-size:15px;min-height:24px}
+.status b{color:var(--stop)}
+.monbar{display:flex;gap:8px;align-items:center;margin:4px 0 10px}
+.monbar input{flex:1}
+input,select{font:inherit;padding:10px;border:1px solid #b9b3a3;border-radius:7px;background:#fff;color:var(--ink);width:100%}
+input:focus,button:focus-visible{outline:3px solid #9db8f5;outline-offset:1px}
+button{font:inherit;cursor:pointer}
+.btn{border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:7px;padding:10px 14px;font-weight:700}
+.btn.pri{background:var(--ink);color:#fff}
+.btn.danger{border-color:var(--stop);color:var(--stop)}
+.btn.wide{width:100%}
+.rec{display:grid;grid-template-columns:62px 1fr auto;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule);cursor:pointer}
+.rec:last-child{border-bottom:0}
+.rec .d{font-weight:800;line-height:1.2}.rec .d small{display:block;color:var(--sub);font-weight:500}
+.rec .t{font-size:17px;font-weight:700}.rec .m{font-size:12.5px;color:var(--sub)}
+.rec .h{text-align:right;font-weight:800}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:0 6px;margin-left:4px;background:#e8eefc;color:var(--blue)}
+.tag.n{background:#ece6f8;color:#5b36b5}.tag.h{background:#fdebd0;color:#a05a00}.tag.w{background:#fde4e1;color:var(--stop)}
+.empty{color:var(--sub);text-align:center;padding:18px 0}
+.grid4{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{border:1px solid var(--rule);border-radius:9px;padding:12px;background:#fbfaf6}
+.stat .k{font-size:12.5px;color:var(--sub)}.stat .v{font-size:24px;font-weight:800}
+.stat.ot{border-color:var(--amber);background:#fff7e3}
+h2{font-size:17px;margin:0 0 10px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:430px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th{background:#f1eee5}th:first-child,td:first-child{text-align:left}
+.hint{font-size:12.5px;color:var(--sub);margin:6px 0}
+label{display:block;font-weight:700;font-size:14px;margin-top:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:500}.chk input{width:auto}
+.days{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.days label{margin:0;border:1px solid #b9b3a3;border-radius:6px;padding:6px 12px;font-weight:600}
+.days input{width:auto;margin-right:4px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.note{background:#fff7e3;border-left:4px solid var(--amber);padding:10px 12px;font-size:13.5px;border-radius:0 6px 6px 0;margin:10px 0}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs button{flex:1;border:0;background:none;padding:10px 0 9px;font-size:13px;font-weight:700;color:var(--sub)}
+.tabs button span{display:block;font-size:20px;line-height:1.1}
+.tabs button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--ink)}
+dialog{border:0;border-radius:12px;padding:18px;width:min(92vw,420px);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(20,33,61,.55)}
+dialog h3{margin:0 0 4px}
+.row{display:flex;gap:8px;margin-top:14px}.row .btn{flex:1}
+#toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90vw}
+#toast.show{opacity:1}
+#print{display:none}
+.who{margin-top:8px;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.who b{background:rgba(255,255,255,.14);border-radius:5px;padding:2px 9px;font-weight:700}
+.who a{color:#ffd37a;font-weight:700;cursor:pointer;text-decoration:underline}
+.pause{margin:0 auto 8px;display:block;min-width:150px}
+.alert{margin-top:8px;font-weight:800;font-size:15px}
+.alert .n{color:#5b36b5}.alert .o{color:#a05a00}
+.done{margin-top:10px;background:#f1eee5;border-radius:8px;padding:10px 12px;font-size:14px;text-align:left}
+.tenure{margin-top:12px;padding-top:10px;border-top:1px dashed var(--rule);font-size:13.5px;color:var(--sub)}
+.cum p{margin:6px 0;font-size:15px}.cum b{font-size:17px}.cum .over{color:var(--stop);font-weight:800}.cum .under{color:var(--blue);font-weight:800}
+.cum h2{margin-bottom:4px}
+.pay p{margin:5px 0;font-size:14px}.pay .tot{font-size:19px;font-weight:800;border-top:2px solid var(--ink);padding-top:8px;margin-top:8px}
+.wage{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:15px;margin:10px 0}.wage b{text-align:right}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px}.hd .btn{padding:6px 10px;font-size:13px}
+@media print{
+ body{background:#fff;padding:0;font-size:12px}
+ header,main,.tabs,#toast,dialog{display:none!important}
+ #print{display:block}
+ #print h1{font-size:18px;margin:0 0 4px}#print table{min-width:0}
+ #print th,#print td{border:1px solid #888;padding:4px 6px}
+}
+.site{display:flex;flex-wrap:wrap;gap:4px 16px;padding:8px 18px;font-size:13px;background:#fff;border-bottom:1px solid var(--rule)}
+.site a{color:var(--blue);font-weight:600;text-decoration:none}
+@media print{.site{display:none!important}}
+.info{max-width:640px;margin:0 auto;padding:0 14px 8px}
+.info .card{padding:18px}
+.info h2{font-size:17px;margin:20px 0 8px}.info h2:first-child{margin-top:0}
+.info p,.info li{font-size:14.5px;margin:6px 0}.info ul,.info ol{padding-left:20px}
+.info table{min-width:0;font-size:13.5px}.info th,.info td{text-align:left;white-space:normal;vertical-align:top}
+.info .ex{background:#fff7e3;border-radius:8px;padding:10px 12px;margin:10px 0;font-size:14px}
+.info details{border:1px solid var(--rule);border-radius:8px;padding:8px 12px;margin:8px 0}.info summary{cursor:pointer;font-weight:700;font-size:14.5px}
+.info .disc{font-size:12.5px;color:var(--sub)}
+.info .tw{overflow-x:auto}
+@media print{.info{display:none!important}}
+</style>
+</head>
+<body>
+<nav class="site" aria-label="사이트 메뉴"><a href="../index.html">홈</a><a href="../overtime/index.html">연장근로수당 계산기</a><a href="../leave/index.html">개인 연차 계산기</a><a href="../about/index.html">소개</a><a href="../privacy/index.html">개인정보처리방침</a><a href="../contact/index.html">문의</a></nav>
+<header><h1>근무기록지</h1><p>내 출퇴근 시간을 직접 기록합니다 · 서버로 전송되지 않고 이 기기에만 저장됩니다</p><div class="who" id="who"></div></header>
+<main>
+<section id="v-rec">
+ <div class="card clock">
+  <div class="now" id="now">--:--:--</div>
+  <div class="date" id="today"></div>
+  <button class="punch" id="punch" type="button">출근</button>
+  <button class="btn pause" id="pause" type="button" hidden>⏸ 일시정지</button>
+  <div class="status" id="status"></div>
+  <div class="alert" id="alert"></div>
+  <div class="done" id="done" hidden></div>
+  <div class="tenure" id="tenure"></div>
+ </div>
+ <div class="card cum" id="cum"></div>
+ <div class="monbar"><input type="month" id="mon1" aria-label="조회 월"><button class="btn pri" type="button" id="add">+ 기록 추가</button></div>
+ <div class="card" id="list"></div>
+ <p class="hint">기록을 누르면 수정·삭제할 수 있습니다. 출근 버튼을 잊었다면 "기록 추가"로 나중에 입력하세요.</p>
+</section>
+
+<section id="v-sum" hidden>
+ <div class="monbar"><input type="month" id="mon2" aria-label="집계 월"></div>
+ <div class="card"><div class="grid4" id="stats"></div>
+  <p class="hint">연장·야간·휴일 시간은 설정 기준으로 계산한 참고용 수치입니다. 일시정지·휴게 시간은 제외됩니다.</p>
+  <button class="btn pri wide" type="button" id="paybtn">💰 가산임금 계산</button>
+  <div class="pay" id="pay" hidden></div></div>
+ <div class="card"><h2>주별 집계 (월~일)</h2><div class="tw" id="weeks"></div>
+  <p class="hint">주 단위 표는 그 주 전체(다른 달 날짜 포함)를 보여줍니다.</p></div>
+ <div class="card"><h2>저장하기</h2>
+  <div class="actions">
+   <button class="btn" type="button" id="csv">엑셀(CSV)</button>
+   <button class="btn" type="button" id="prt">PDF·인쇄</button>
+   <button class="btn" type="button" id="bak">백업 저장(JSON)</button>
+   <button class="btn" type="button" id="imp">백업 불러오기</button>
+  </div>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+  <p class="hint">기록은 이 기기의 브라우저에만 있습니다. 폰을 바꾸거나 브라우저 데이터를 지우면 사라지니 <b>정기적으로 백업 저장</b>을 해 두세요.</p></div>
+</section>
+
+<section id="v-set" hidden>
+ <div class="card" id="prof"><h2>내 정보</h2>
+  <p class="hint" style="margin-top:0">이 기록이 내 기록임을 표시합니다. 화면 상단과 PDF·CSV에 들어갑니다.</p>
+  <div class="two"><label>회사<input type="text" data-p="prof.company" maxlength="30"></label><label>부서<input type="text" data-p="prof.dept" maxlength="20"></label></div>
+  <div class="two"><label>직위<input type="text" data-p="prof.title" maxlength="20"></label><label>성명<input type="text" data-p="prof.name" maxlength="20"></label></div>
+ </div>
+ <div class="card"><div class="hd"><h2 style="margin:0">근로조건</h2><button class="btn" type="button" id="hide"></button></div>
+  <label>입사일<input type="date" data-p="cond.hire"></label>
+  <div class="two"><label>계약 주 소정근로시간<input type="number" data-p="cond.weekHours" min="1" max="68" step="0.5"></label><label>주 근무일수<input type="number" data-p="cond.weekDays" min="1" max="7"></label></div>
+  <p class="hint">근로계약서에 적힌 1주 소정근로시간과 근무일수를 입력하세요.</p>
+  <div class="two"><label>월 기본급(원)<input type="text" inputmode="numeric" data-p="cond.base" data-m="1"></label><label>월 고정수당(원)<input type="text" inputmode="numeric" data-p="cond.allow" data-m="1"></label></div>
+  <p class="hint">고정수당은 직책수당, 고정 식대 등 매월 정기적·일률적으로 지급되는 수당의 합계입니다. 연봉계약이면 월 환산 금액으로 나눠 적으세요.</p>
+  <div class="two"><label>정기 상여금(연, 원)<input type="text" inputmode="numeric" data-p="cond.bonusYear" data-m="1"></label><label class="chk" style="margin-top:34px"><input type="checkbox" data-p="cond.bonusIn">통상임금에 포함(12분의 1)</label></div>
+  <div class="wage" id="wage"></div>
+  <p class="hint">통상시급 = 월 통상임금 ÷ 월 소정근로시간((주 소정 + 주휴) × 365 ÷ 7 ÷ 12), 통상일급 = 통상시급 × 1일 소정근로시간. 참고용 계산입니다.</p>
+ </div>
+ <div class="card"><h2>계산 기준</h2>
+  <div class="two"><label>연장 기준: 1일(시간)<input type="number" data-p="set.dayLimit" min="1" max="24" step="0.5"></label><label>연장 기준: 1주(시간)<input type="number" data-p="set.weekLimit" min="1" max="168" step="0.5"></label></div>
+  <p class="hint">법정 기준은 1일 8시간, 1주 40시간입니다. 야간은 22:00~06:00입니다.</p>
+  <label>자동 차감 휴게시간(분)<input type="number" data-p="set.brk" min="0" step="5"></label>
+  <p class="hint">매일 같은 휴게를 자동으로 빼려면 입력하세요. 일시정지 버튼을 쓴다면 0으로 두세요.</p>
+  <label>휴일로 보는 요일</label><div class="days" id="s-hol"></div>
+ </div>
+ <div class="card"><h2>설치 방법</h2>
+  <p class="hint" style="font-size:14px">안드로이드(크롬): 메뉴 → 앱 설치 / 홈 화면에 추가<br>아이폰(사파리): 공유 버튼 → 홈 화면에 추가<br>PC(크롬·엣지): 주소창 오른쪽의 설치 아이콘<br>설치하면 앱처럼 열리고, 인터넷이 없어도 쓸 수 있습니다.</p></div>
+ <div class="card"><h2>참고사항</h2>
+  <p class="hint" style="font-size:14px">이 기록지는 근무시간을 스스로 정리하기 위한 참고용 도구입니다. 기록의 증거 효력이나 수당 지급 여부는 사안마다 다르며, 5인 미만 사업장이나 포괄임금제 등에서는 가산수당 적용이 달라질 수 있습니다. 필요하면 노무사 등 전문가와 상담하세요. 업무 메모에는 사내 정보를 적지 마세요.</p>
+  <button class="btn danger wide" type="button" id="wipe">모든 기록 삭제</button></div>
+</section>
+</main>
+
+<section class="info" aria-label="근무기록지 안내">
+<div class="card">
+<h2>근무기록지 사용법</h2>
+<ol>
+<li><b>설정 탭</b>에서 입사일, 계약 주 소정근로시간, 주 근무일수, 월 기본급·고정수당을 입력합니다. 이 값으로 통상시급이 계산됩니다.</li>
+<li>출근할 때 <b>출근</b> 버튼, 퇴근할 때 <b>퇴근</b> 버튼을 누릅니다. 점심 등 휴게는 일시정지 버튼으로 빼거나, 설정의 자동 차감 휴게시간을 이용하세요(둘 중 하나만 사용).</li>
+<li>버튼을 잊었다면 <b>+ 기록 추가</b>로 날짜와 시각을 직접 입력합니다. 목록의 기록을 눌러 수정·삭제할 수도 있습니다.</li>
+<li><b>집계 탭</b>에서 월별 총 근로시간과 연장·야간·휴일 시간, 주별 합계를 확인하고 <b>가산임금 계산</b>으로 추가 수당을 가늠합니다.</li>
+<li>월말에는 CSV·PDF로 저장하고, <b>백업 저장(JSON)</b>으로 파일을 보관하세요. 기록은 이 기기의 브라우저에만 있습니다.</li>
+</ol>
+<p>앱처럼 설치하는 방법은 <a href="../guide/pin-worklog/index.html">근무기록지를 모니터 위에 띄워 두는 법</a> 글을 참고하세요.</p>
+
+<h2>계산 공식</h2>
+<div class="tw"><table>
+<tr><th>항목</th><th>공식</th><th>근거</th></tr>
+<tr><td>월 소정근로시간</td><td>(주 소정근로시간 + 주휴시간) × 365 ÷ 7 ÷ 12 (주 40시간·5일 근무면 약 209시간)</td><td>제2조, 제55조</td></tr>
+<tr><td>통상시급</td><td>월 통상임금 ÷ 월 소정근로시간</td><td>시행령 제6조</td></tr>
+<tr><td>통상일급</td><td>통상시급 × 1일 소정근로시간</td><td>-</td></tr>
+<tr><td>연장근로</td><td>1일 8시간 또는 1주 40시간 초과 시간 × 통상시급 × 1.5</td><td>제50조, 제56조</td></tr>
+<tr><td>야간근로</td><td>22:00~06:00 시간 × 통상시급 × 0.5(가산)</td><td>제56조</td></tr>
+<tr><td>휴일근로</td><td>8시간 이내 × 1.5, 8시간 초과 × 2.0</td><td>제56조</td></tr>
+</table></div>
+
+<h2>계산 예시</h2>
+<div class="ex">기본급 2,000,000원 + 고정 식대 200,000원 = 월 통상임금 2,200,000원 → 통상시급 2,200,000 ÷ 209 ≈ 10,526원<br>
+<b>예시 1.</b> 09:00~20:00 근무, 휴게 1시간 → 실근로 10시간 → 연장 2시간<br>
+연장수당 = 10,526 × 2 × 1.5 = <b>31,578원</b><br>
+<b>예시 2.</b> 09:00~23:00 근무, 휴게 1시간 → 실근로 13시간 → 연장 5시간, 그중 22시 이후 야간 1시간<br>
+연장 10,526 × 5 × 1.5 = 78,945원 + 야간 가산 10,526 × 1 × 0.5 = 5,263원 = <b>84,208원</b><br>(시급을 반올림해 계산한 값이라 실제 화면 결과와 몇 원 차이가 날 수 있습니다)</div>
+
+<h2>근로기준법 근거 조항</h2>
+<ul>
+<li><b>제2조</b>: 평균임금·소정근로시간 등 정의 / <b>제17조</b>: 근로조건(임금, 소정근로시간 등) 서면 명시</li>
+<li><b>제50조</b>: 1일 8시간·1주 40시간 / <b>제53조</b>: 연장근로 1주 12시간 한도</li>
+<li><b>제54조</b>: 휴게시간 / <b>제55조</b>: 주휴일과 공휴일 / <b>제56조</b>: 연장·야간·휴일근로 가산</li>
+<li><b>제48조</b>: 임금명세서 교부 / <b>시행령 제6조</b>: 통상임금</li>
+</ul>
+
+<h2>실무 주의사항</h2>
+<ul>
+<li>5인 미만 사업장에는 가산수당 규정이 적용되지 않으며, 포괄임금제에서는 약정 시간분이 이미 지급된 것으로 볼 수 있습니다.</li>
+<li>이 기록지의 시간 수치는 설정 기준으로 계산한 <b>참고용</b>입니다. 기록의 증거 효력과 수당 인정 여부는 사안마다 다릅니다. 출입기록 등 다른 자료도 함께 보관하세요.</li>
+<li>휴게시간을 일시정지와 자동 차감으로 이중 차감하지 않도록 주의하세요.</li>
+<li>브라우저 데이터를 지우거나 기기를 바꾸면 기록이 사라집니다. 정기 백업이 가장 안전합니다.</li>
+<li>업무 메모에 회사 내부 정보나 개인정보를 적지 마세요.</li>
+</ul>
+
+<h2>자주 묻는 질문</h2>
+<details><summary>기록은 서버에 저장되나요?</summary><p>아니요. 모든 기록과 설정은 사용 중인 기기의 브라우저 저장소에만 저장되며 사이트 서버로 전송되지 않습니다.</p></details>
+<details><summary>자정을 넘겨 일하면 어떻게 기록되나요?</summary><p>퇴근 시각이 출근보다 빠르면 다음 날 퇴근으로 계산합니다. 22시부터 6시 사이의 시간은 야간으로 집계됩니다.</p></details>
+<details><summary>휴대폰과 PC의 기록을 합칠 수 있나요?</summary><p>기기마다 따로 저장됩니다. 한쪽에서 백업 저장(JSON)을 한 뒤 다른 기기에서 백업 불러오기로 옮길 수 있습니다.</p></details>
+<details><summary>가산임금 계산 결과가 급여와 다릅니다</summary><p>설정의 통상임금 항목, 소정근로시간, 연장 기준을 확인해 보세요. 회사의 임금 체계에 따라 통상임금 범위가 다를 수 있습니다.</p></details>
+<p class="disc">근무기록지는 근무시간을 스스로 정리하는 참고용 도구이며 법적 효력이 없습니다. 문의: <a href="mailto:gmlsql2023@gmail.com">gmlsql2023@gmail.com</a> · 만든이: 어잌후 · 최종 업데이트 2026-11-28</p>
+<p class="disc"><a href="../index.html">홈</a> | <a href="../about/index.html">소개</a> | <a href="../privacy/index.html">개인정보처리방침</a> | <a href="../contact/index.html">문의</a></p>
+</div>
+</section>
+
+<nav class="tabs" aria-label="메뉴">
+ <button type="button" data-v="v-rec" class="on"><span>⏱</span>기록</button>
+ <button type="button" data-v="v-sum"><span>📊</span>집계</button>
+ <button type="button" data-v="v-set"><span>⚙</span>설정</button>
+</nav>
+
+<dialog id="dlg">
+ <h3 id="dt">기록 추가</h3>
+ <label>날짜<input type="date" id="fd"></label>
+ <div class="two"><label>출근<input type="time" id="fs"></label><label>퇴근<input type="time" id="fe"></label></div>
+ <div class="two"><label>휴게(분)<input type="number" id="fb" min="0" step="5"></label><label class="chk" style="margin-top:34px"><input type="checkbox" id="fh">휴일 근무</label></div>
+ <label>메모 (선택)<input type="text" id="fm" maxlength="40" placeholder="예: 야간 대기 (사내 정보는 적지 마세요)"></label>
+ <p class="hint">퇴근이 출근보다 빠르면 다음 날 퇴근으로 계산합니다. 퇴근을 비워 두면 근무 중으로 남습니다.</p>
+ <div class="row"><button class="btn danger" type="button" id="fdel">삭제</button><button class="btn" type="button" id="fcancel">취소</button><button class="btn pri" type="button" id="fsave">저장</button></div>
+</dialog>
+<div id="print"></div>
+<div id="toast" role="status"></div>
+
+<script>
+/*CORE_START*/
+const KEY='worklog.v2';
+const DEF={dayLimit:8,weekLimit:40,brk:0,hol:[0]};
+const CDEF={hire:'',weekHours:40,weekDays:5,base:0,allow:0,bonusYear:0,bonusIn:false,hidePay:false};
+const PDEF={company:'',dept:'',title:'',name:''};
+let S={settings:Object.assign({},DEF),cond:Object.assign({},CDEF),prof:Object.assign({},PDEF),recs:[]};
+const P=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(d.getDate());
+const hm=ms=>{const d=new Date(ms);return P(d.getHours())+':'+P(d.getMinutes());};
+const DOW=['일','월','화','수','목','금','토'];
+const dur=m=>Math.floor(m/60)+'시간 '+P(Math.round(m)%60)+'분';
+const hhmm=m=>Math.floor(m/60)+':'+P(Math.round(m)%60);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const pausedMs=(r,now)=>(r.pauses||[]).reduce((a,p)=>a+(p.e-p.s),0)+(r.ps?Math.max(0,(r.e||now||r.ps)-r.ps):0);
+function mins(r,now){const e=r.e||now;if(!e)return null;return Math.max(0,Math.round((e-r.s-pausedMs(r,now))/60000)-(r.brk||0));}
+function inPause(r,t,now){return (r.pauses||[]).some(p=>t>=p.s&&t<p.e)||(r.ps&&t>=r.ps&&t<(r.e||now));}
+function night(r,now){const e=r.e||now;if(!e)return 0;let n=0;for(let t=r.s;t<e;t+=60000){const h=new Date(t).getHours();if((h>=22||h<6)&&!inPause(r,t,now))n++;}return n;}
+function monKey(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return ymd(x);}
+function agg(ym,now){
+  const dl=S.settings.dayLimit*60,wl=S.settings.weekLimit*60,days={},weeks={};
+  S.recs.forEach(r=>{const m=mins(r,now);if(m===null)return;const d=new Date(r.s),k=ymd(d);
+    const o=days[k]||(days[k]={k:k,tot:0,hol:0,night:0,date:d});
+    if(r.hol)o.hol+=m;else o.tot+=m;o.night+=night(r,now);});
+  Object.values(days).forEach(o=>{o.ot=Math.max(0,o.tot-dl);o.reg=Math.min(o.tot,dl);o.holOver=Math.max(0,o.hol-dl);
+    const wk=monKey(o.date);(weeks[wk]||(weeks[wk]={k:wk,days:[]})).days.push(o);});
+  Object.values(weeks).forEach(w=>{
+    w.reg=w.days.reduce((a,o)=>a+o.reg,0);w.extra=Math.max(0,w.reg-wl);
+    w.ot=w.days.reduce((a,o)=>a+o.ot,0)+w.extra;
+    w.total=w.days.reduce((a,o)=>a+o.tot+o.hol,0);w.hol=w.days.reduce((a,o)=>a+o.hol,0);
+    w.night=w.days.reduce((a,o)=>a+o.night,0);w.last=w.days.map(o=>o.k).sort().pop();});
+  const res={days:0,total:0,ot:0,night:0,hol:0,holOver:0,weeks:[],day:days,wk:weeks};
+  Object.values(days).filter(o=>o.k.startsWith(ym)).forEach(o=>{res.days++;res.total+=o.tot+o.hol;res.ot+=o.ot;res.night+=o.night;res.hol+=o.hol;res.holOver+=o.holOver;});
+  Object.values(weeks).forEach(w=>{if(w.last.startsWith(ym))res.ot+=w.extra;if(w.days.some(o=>o.k.startsWith(ym)))res.weeks.push(w);});
+  res.weeks.sort((a,b)=>a.k<b.k?-1:1);
+  return res;
+}
+function ordinary(c){
+  const wk=+c.weekHours||0,wd=+c.weekDays||5;if(!wk)return null;
+  const wh=Math.min(wk,40)/40*8,mh=(wk+wh)*365/7/12;
+  const m=(+c.base||0)+(+c.allow||0)+(c.bonusIn?(+c.bonusYear||0)/12:0);if(!m)return null;
+  const hourly=m/mh;return {m:m,mh:mh,hourly:hourly,daily:hourly*(wk/wd)};
+}
+function extraPay(a,h){
+  const ot=a.ot/60*h*1.5,ni=a.night/60*h*0.5,ho=(a.hol-a.holOver)/60*h*1.5+a.holOver/60*h*2;
+  return {ot:ot,ni:ni,ho:ho,total:ot+ni+ho};
+}
+/*CORE_END*/
+
+const $=s=>document.querySelector(s);
+let curYM=ymd(new Date()).slice(0,7),editId=null,tk=0,nightToast=null;
+const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+const mw=n=>S.cond.hidePay?'•••••원':won(n);
+const esc=t=>String(t||'').replace(/[<>&"]/g,'');
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&Array.isArray(j.recs)){S.recs=j.recs;S.settings=Object.assign({},DEF,j.settings||{});S.cond=Object.assign({},CDEF,j.cond||{});S.prof=Object.assign({},PDEF,j.prof||{});}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('저장하지 못했습니다. 저장 공간·시크릿 모드를 확인하세요');}}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2600);}
+const profLine=()=>[S.prof.name,S.prof.dept,S.prof.title,S.prof.company].filter(Boolean).map(esc);
+
+function renderWho(){
+  const p=profLine();
+  $('#who').innerHTML=(p.length?p.map(x=>'<b>'+x+'</b>').join(''):'<span>내 정보가 비어 있습니다</span>')+'<a id="editWho">'+(p.length?'수정':'입력')+'</a>';
+  $('#editWho').onclick=()=>{showTab('v-set');setTimeout(()=>$('#prof').scrollIntoView({behavior:'smooth'}),50);};
+}
+function tick(){
+  const n=new Date(),now=n.getTime();
+  $('#now').textContent=P(n.getHours())+':'+P(n.getMinutes())+':'+P(n.getSeconds());
+  $('#today').textContent=n.getFullYear()+'년 '+(n.getMonth()+1)+'월 '+n.getDate()+'일 ('+DOW[n.getDay()]+')';
+  const o=S.recs.find(r=>!r.e),b=$('#punch'),pb=$('#pause'),al=$('#alert'),dn=$('#done');
+  let alerts='';
+  if(o){
+    const m=mins(o,now);b.textContent='퇴근';b.classList.add('out');pb.hidden=false;pb.textContent=o.ps?'▶ 재개':'⏸ 일시정지';dn.hidden=true;
+    $('#status').innerHTML=o.ps?'<b>일시정지 중</b> · 재개를 눌러 계속 기록하세요':'<b>근무 중</b> · '+hm(o.s)+' 출근 · '+dur(m)+'째';
+    if(!o.ps){const h=n.getHours();
+      if(h>=22||h<6){alerts+='<div class="n">🌙 지금부터는 야간근로입니다 (22:00~06:00)</div>';
+        if(nightToast!==o.id){nightToast=o.id;toast('지금부터는 야간근로입니다');}}
+      const tm=S.recs.filter(r=>ymd(new Date(r.s))===ymd(n)&&!r.hol).reduce((s,r)=>s+(mins(r,now)||0),0);
+      if(tm>S.settings.dayLimit*60)alerts+='<div class="o">⏰ 오늘 '+S.settings.dayLimit+'시간을 넘어 연장근로 중입니다</div>';}
+  }else{
+    b.textContent='출근';b.classList.remove('out');pb.hidden=true;$('#status').textContent='출근 버튼을 누르면 현재 시각이 기록됩니다';
+    const a=agg(ymd(n).slice(0,7),now),d=a.day[ymd(n)];
+    if(d&&d.tot+d.hol>0){dn.hidden=false;dn.innerHTML='<b>오늘 총 근무 '+dur(d.tot+d.hol)+'</b> (휴게·일시정지 제외)'+
+      (d.night?'<br>야간 '+dur(d.night):'')+(d.ot?'<br>연장 '+dur(d.ot):'')+(d.hol?'<br>휴일근무 '+dur(d.hol):'')+
+      '<br><a href="#" id="toPay" style="color:var(--blue);font-weight:700">💰 가산임금 계산 보기</a>';
+      $('#toPay').onclick=e=>{e.preventDefault();showTab('v-sum');$('#pay').hidden=false;renderPay();};}else dn.hidden=true;
+  }
+  al.innerHTML=alerts;
+  const h=S.cond.hire;
+  if(h){const hd=new Date(h+'T00:00'),td=new Date(ymd(n)+'T00:00'),days=Math.round((td-hd)/864e5)+1;
+    $('#tenure').innerHTML=days>0?'📌 입사 <b>'+days.toLocaleString('ko-KR')+'일째</b> ('+h.replace(/-/g,'.')+' 입사)'+(o&&!o.ps?' · 지금 <b>'+dur(mins(o,now))+'째</b> 근무 중':''):'입사일이 오늘 이후로 입력되어 있습니다';}
+  else $('#tenure').innerHTML='입사일을 입력하면 근속일이 표시돼요 (설정 → 근로조건)';
+  if(tk++%20===0)renderCum();
+}
+function renderCum(){
+  const now=Date.now(),d=new Date(now),ym=ymd(d).slice(0,7),a=agg(ym,now),w=a.wk[monKey(d)];
+  const td=a.day[ymd(d)],tm=td?td.tot+td.hol:0,wm=w?w.total:0,lim=S.settings.weekLimit*60,diff=wm-lim;
+  $('#cum').innerHTML='<h2>누적 근무시간</h2><p>오늘 누적 <b>'+dur(tm)+'</b></p>'+
+   '<p>이번 주 누적 <b>'+dur(wm)+'</b> · 법정 주 '+S.settings.weekLimit+'시간 기준 '+(diff>0?'<span class="over">'+dur(diff)+' 초과했어요</span>':'<span class="under">'+dur(-diff)+' 미달이에요</span>')+'</p>'+
+   '<p>이번 달 오늘까지 누적 근로시간은 <b>'+dur(a.total)+'</b>이에요. (근무 '+a.days+'일)</p>';
+}
+function punch(){
+  const o=S.recs.find(r=>!r.e),now=Date.now();
+  if(o){if(now-o.s>36*3600e3&&!confirm('출근 후 36시간이 지났습니다. 지금 시각으로 퇴근 처리할까요?\n(잘못 누른 출근이면 취소하고 기록을 수정하세요)'))return;
+    if(o.ps){(o.pauses=o.pauses||[]).push({s:o.ps,e:now});delete o.ps;}
+    o.e=now;const m=mins(o);toast('퇴근 · 이 기록 '+dur(m)+' 근무');}
+  else{S.recs.push({id:uid(),s:now,e:null,brk:S.settings.brk,hol:S.settings.hol.includes(new Date(now).getDay()),memo:'',pauses:[]});toast('출근 기록: '+hm(now));}
+  save();render();
+}
+function pauseToggle(){
+  const o=S.recs.find(r=>!r.e);if(!o)return;const now=Date.now();
+  if(o.ps){(o.pauses=o.pauses||[]).push({s:o.ps,e:now});delete o.ps;toast('재개 · 일시정지 '+Math.max(1,Math.round((now-o.pauses[o.pauses.length-1].s)/60000))+'분 제외');}
+  else{o.ps=now;toast('일시정지: '+hm(now)+' (이 시간은 근무시간에서 제외)');}
+  save();tick();renderCum();
+}
+function recRow(r){
+  const d=new Date(r.s),m=mins(r),nt=night(r),pm=Math.round(pausedMs(r)/60000);
+  return '<div class="rec" data-id="'+r.id+'"><div class="d">'+(d.getMonth()+1)+'/'+d.getDate()+'<small>'+DOW[d.getDay()]+'</small></div>'+
+   '<div><div class="t">'+hm(r.s)+' → '+(r.e?hm(r.e)+(ymd(new Date(r.e))!==ymd(d)?'<small> 익일</small>':''):'근무 중')+'</div>'+
+   '<div class="m">휴게 '+(r.brk||0)+'분'+(pm?' · 일시정지 '+pm+'분':'')+(r.memo?' · '+esc(r.memo):'')+'</div></div>'+
+   '<div class="h">'+(m===null?'<span class="tag w">근무 중</span>':hhmm(m))+'<div>'+(nt?'<span class="tag n">야간</span>':'')+(r.hol?'<span class="tag h">휴일</span>':'')+'</div></div></div>';
+}
+function renderList(){
+  const L=S.recs.filter(r=>ymd(new Date(r.s)).startsWith(curYM)).sort((a,b)=>b.s-a.s);
+  $('#list').innerHTML=L.length?L.map(recRow).join(''):'<div class="empty">이 달의 기록이 없습니다</div>';
+}
+function renderSum(){
+  const a=agg(curYM,Date.now());
+  $('#stats').innerHTML=[['총 근무시간',a.total,''],['연장 시간',a.ot,'ot'],['야간 시간',a.night,''],['휴일 근무',a.hol,'']]
+   .map(x=>'<div class="stat '+x[2]+'"><div class="k">'+x[0]+'</div><div class="v">'+hhmm(x[1])+'</div></div>').join('')+
+   '<div class="stat"><div class="k">근무일수</div><div class="v">'+a.days+'일</div></div>';
+  $('#weeks').innerHTML=a.weeks.length?'<table><thead><tr><th>주</th><th>근무</th><th>연장</th><th>야간</th><th>휴일</th></tr></thead><tbody>'+
+   a.weeks.map(w=>{const s=new Date(w.k+'T00:00'),e=new Date(s);e.setDate(e.getDate()+6);
+    return '<tr><td>'+(s.getMonth()+1)+'/'+s.getDate()+'~'+(e.getMonth()+1)+'/'+e.getDate()+'</td><td>'+hhmm(w.total)+'</td><td>'+hhmm(w.ot)+'</td><td>'+hhmm(w.night)+'</td><td>'+hhmm(w.hol)+'</td></tr>';}).join('')+'</tbody></table>':'<div class="empty">집계할 기록이 없습니다</div>';
+  if(!$('#pay').hidden)renderPay();
+}
+function renderPay(){
+  const a=agg(curYM,Date.now()),o=ordinary(S.cond);
+  if(!o){$('#pay').innerHTML='<p class="note">설정 → 근로조건에서 주 소정근로시간과 월 급여를 입력하면 계산할 수 있어요.</p>';return;}
+  const h=o.hourly,e=extraPay(a,h);
+  $('#pay').innerHTML='<p class="hint">'+curYM.replace('-','년 ')+'월 · 통상시급 '+mw(h)+'</p>'+
+   '<p>연장근로 '+dur(a.ot)+' × 통상시급 × 1.5 = <b>'+mw(e.ot)+'</b></p>'+
+   '<p>야간근로 '+dur(a.night)+' × 통상시급 × 0.5(가산분) = <b>'+mw(e.ni)+'</b></p>'+
+   '<p>휴일근로 '+dur(a.hol)+' (8시간 이내 ×1.5, 초과 ×2.0) = <b>'+mw(e.ho)+'</b></p>'+
+   '<p class="tot">예상 합계 '+mw(e.total)+'</p>'+
+   '<div class="note">참고용 예상치입니다. 월급에 연장수당이 이미 포함된 포괄임금, 5인 미만 사업장, 야간·휴일 규정의 예외 등은 반영하지 않았습니다. 실제 지급액은 근로계약과 취업규칙을 확인하세요.</div>';
+}
+function renderWage(){
+  const o=ordinary(S.cond);
+  $('#wage').innerHTML=o?'<span>월 통상임금</span><b>'+mw(o.m)+'</b><span>월 소정근로시간</span><b>'+o.mh.toFixed(2)+'시간</b><span>나의 통상시급</span><b>'+mw(o.hourly)+'</b><span>나의 통상일급</span><b>'+mw(o.daily)+'</b>':
+   '<span style="grid-column:1/3;color:var(--sub)">주 소정근로시간과 월 기본급을 입력하면 통상시급·일급이 계산됩니다.</span>';
+  $('#hide').textContent=S.cond.hidePay?'👁 금액 보이기':'🙈 금액 숨기기';
+}
+function bind(){
+  document.querySelectorAll('[data-p]').forEach(el=>{
+    const g=el.dataset.p.split('.')[0],k=el.dataset.p.split('.')[1],o=g==='set'?S.settings:S[g],fb=(g==='set'?DEF:CDEF)[k];
+    if(el.type==='checkbox')el.checked=!!o[k];else el.value=el.dataset.m?(o[k]?Number(o[k]).toLocaleString('ko-KR'):''):(o[k]==null?'':o[k]);
+    el.onchange=()=>{let x;
+      if(el.type==='checkbox')x=el.checked;
+      else if(el.dataset.m)x=Number(el.value.replace(/\D/g,''))||0;
+      else if(el.type==='number'){const n=parseFloat(el.value);x=isNaN(n)?(fb==null?0:fb):n;el.value=x;}
+      else x=el.value.trim();
+      o[k]=x;if(el.dataset.m)el.value=x?x.toLocaleString('ko-KR'):'';
+      save();renderWho();renderWage();render();};
+  });
+  $('#s-hol').innerHTML=DOW.map((d,i)=>'<label><input type="checkbox" data-d="'+i+'"'+(S.settings.hol.includes(i)?' checked':'')+'>'+d+'</label>').join('');
+}
+function openDlg(id){
+  editId=id||null;const r=id&&S.recs.find(x=>x.id===id);
+  $('#dt').textContent=r?'기록 수정':'기록 추가';$('#fdel').style.display=r?'':'none';
+  const base=r?new Date(r.s):new Date();
+  $('#fd').value=ymd(base);$('#fs').value=r?hm(r.s):'';$('#fe').value=r&&r.e?hm(r.e):'';
+  $('#fb').value=r?(r.brk||0):S.settings.brk;$('#fh').checked=r?!!r.hol:S.settings.hol.includes(base.getDay());$('#fm').value=r?(r.memo||''):'';
+  $('#dlg').showModal();
+}
+function saveDlg(){
+  const d=$('#fd').value,s=$('#fs').value,e=$('#fe').value;
+  if(!d||!s){toast('날짜와 출근 시각을 입력하세요');return;}
+  const [y,mo,da]=d.split('-').map(Number),[sh,sm]=s.split(':').map(Number);
+  const st=new Date(y,mo-1,da,sh,sm).getTime();let en=null;
+  if(e){const [eh,em]=e.split(':').map(Number);en=new Date(y,mo-1,da,eh,em).getTime();if(en<=st)en+=864e5;}
+  const o={s:st,e:en,brk:Math.max(0,parseInt($('#fb').value)||0),hol:$('#fh').checked,memo:$('#fm').value.trim()};
+  if(!en&&S.recs.some(r=>!r.e&&r.id!==editId)){toast('이미 근무 중인 기록이 있습니다');return;}
+  if(editId){const r=S.recs.find(x=>x.id===editId);Object.assign(r,o);if(en)delete r.ps;}else S.recs.push(Object.assign({id:uid(),pauses:[]},o));
+  save();$('#dlg').close();curYM=d.slice(0,7);render();toast('저장했습니다');
+}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
+function monthRecs(){return S.recs.filter(r=>r.e&&ymd(new Date(r.s)).startsWith(curYM)).sort((a,b)=>a.s-b.s);}
+function exportCSV(){
+  const L=monthRecs(),a=agg(curYM),q=t=>'"'+String(t).replace(/"/g,'""')+'"';
+  let c='근무기록지 '+curYM+',성명 '+(S.prof.name||''),c2='';
+  c+=',회사 '+(S.prof.company||'')+',부서 '+(S.prof.dept||'')+',직위 '+(S.prof.title||'')+(S.cond.hire?',입사일 '+S.cond.hire:'')+'\n';
+  c+='날짜,요일,출근,퇴근,휴게(분),일시정지(분),근무시간,야간시간,휴일,메모\n';
+  L.forEach(r=>{const d=new Date(r.s);c+=[ymd(d),DOW[d.getDay()],hm(r.s),hm(r.e),r.brk||0,Math.round(pausedMs(r)/60000),hhmm(mins(r)),hhmm(night(r)),r.hol?'휴일':'',q(r.memo||'')].join(',')+'\n';});
+  c+='\n합계,,,,,,'+hhmm(a.total)+','+hhmm(a.night)+',,연장 '+hhmm(a.ot)+' / 휴일 '+hhmm(a.hol)+'\n';
+  download('근무기록_'+curYM+'.csv','\ufeff'+c,'text/csv;charset=utf-8');
+}
+function printMonth(){
+  const L=monthRecs(),a=agg(curYM),[y,m]=curYM.split('-');
+  $('#print').innerHTML='<h1>근무기록지 ('+y+'년 '+Number(m)+'월)</h1><p>회사: '+esc(S.prof.company)+' / 부서: '+esc(S.prof.dept)+' / 직위: '+esc(S.prof.title)+' / 성명: '+esc(S.prof.name)+(S.cond.hire?' / 입사일: '+S.cond.hire:'')+'<br>연장 기준 1일 '+S.settings.dayLimit+'시간·1주 '+S.settings.weekLimit+'시간 / 야간 22:00~06:00</p>'+
+   '<table><thead><tr><th>날짜</th><th>요일</th><th>출근</th><th>퇴근</th><th>휴게(분)</th><th>일시정지(분)</th><th>근무</th><th>야간</th><th>구분·메모</th></tr></thead><tbody>'+
+   L.map(r=>{const d=new Date(r.s);return '<tr><td>'+ymd(d)+'</td><td>'+DOW[d.getDay()]+'</td><td>'+hm(r.s)+'</td><td>'+hm(r.e)+'</td><td>'+(r.brk||0)+'</td><td>'+Math.round(pausedMs(r)/60000)+'</td><td>'+hhmm(mins(r))+'</td><td>'+hhmm(night(r))+'</td><td>'+(r.hol?'휴일 ':'')+esc(r.memo)+'</td></tr>';}).join('')+
+   '</tbody><tfoot><tr><td colspan="6">합계 (근무일 '+a.days+'일)</td><td>'+hhmm(a.total)+'</td><td>'+hhmm(a.night)+'</td><td>연장 '+hhmm(a.ot)+' / 휴일 '+hhmm(a.hol)+'</td></tr></tfoot></table>'+
+   '<p style="font-size:11px">본인이 직접 기록한 참고용 자료이며 법적 효력을 보장하지 않습니다.</p>';
+  window.print();
+}
+function importBackup(f){
+  const rd=new FileReader();rd.onload=()=>{try{const j=JSON.parse(rd.result);
+    if(!j||!Array.isArray(j.recs)||!j.recs.every(r=>typeof r.s==='number'))throw 0;
+    if(!confirm('백업 파일('+j.recs.length+'건)으로 현재 기록을 모두 바꿉니다. 계속할까요?'))return;
+    S.recs=j.recs;S.settings=Object.assign({},DEF,j.settings||{});S.cond=Object.assign({},CDEF,j.cond||{});S.prof=Object.assign({},PDEF,j.prof||{});
+    save();bind();renderWho();renderWage();render();toast('불러왔습니다');}
+    catch(e){toast('올바른 백업 파일이 아닙니다');}};rd.readAsText(f);
+}
+function showTab(v){
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
+  ['v-rec','v-sum','v-set'].forEach(id=>$('#'+id).hidden=id!==v);window.scrollTo(0,0);
+}
+function render(){$('#mon1').value=curYM;$('#mon2').value=curYM;tk=0;tick();renderList();renderSum();}
+
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.v));
+$('#punch').onclick=punch;$('#pause').onclick=pauseToggle;$('#add').onclick=()=>openDlg();
+$('#list').onclick=e=>{const r=e.target.closest('.rec');if(r)openDlg(r.dataset.id);};
+$('#fcancel').onclick=()=>$('#dlg').close();$('#fsave').onclick=saveDlg;
+$('#fdel').onclick=()=>{if(confirm('이 기록을 삭제할까요?')){S.recs=S.recs.filter(r=>r.id!==editId);save();$('#dlg').close();render();toast('삭제했습니다');}};
+['#mon1','#mon2'].forEach(s=>$(s).onchange=e=>{if(e.target.value){curYM=e.target.value;render();}});
+$('#paybtn').onclick=()=>{const p=$('#pay');p.hidden=!p.hidden;if(!p.hidden)renderPay();};
+$('#hide').onclick=()=>{S.cond.hidePay=!S.cond.hidePay;save();renderWage();renderSum();};
+$('#csv').onclick=exportCSV;$('#prt').onclick=printMonth;
+$('#bak').onclick=()=>download('근무기록_백업_'+ymd(new Date()).replace(/-/g,'')+'.json',JSON.stringify(S),'application/json');
+$('#imp').onclick=()=>$('#file').click();$('#file').onchange=e=>{if(e.target.files[0])importBackup(e.target.files[0]);e.target.value='';};
+$('#s-hol').onchange=()=>{S.settings.hol=[...document.querySelectorAll('#s-hol input:checked')].map(i=>Number(i.dataset.d));save();};
+$('#wipe').onclick=()=>{if(confirm('모든 기록과 설정을 삭제합니다. 되돌릴 수 없습니다. 계속할까요?')&&confirm('정말 삭제할까요? 먼저 백업 저장을 해 두셨나요?')){S={settings:Object.assign({},DEF),cond:Object.assign({},CDEF),prof:Object.assign({},PDEF),recs:[]};save();bind();renderWho();renderWage();render();toast('삭제했습니다');}};
+
+load();bind();renderWho();renderWage();render();setInterval(tick,1000);
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+try{if('serviceWorker' in navigator&&/^https:|^http:\/\/localhost/.test(location.href))navigator.serviceWorker.register('sw.js');}catch(e){}
+
+</script>
+<script src="/hub-nav.js"></script>
+</body>
+</html>
