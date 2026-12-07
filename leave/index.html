@@ -200,7 +200,7 @@ tbody tr:hover{background:#f8fafc}
 .ad-leaderboard{min-height:100px}
 .ad-inline{min-height:120px}
 /* 가이드·푸터 */
-.guide{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px 32px;max-width:920px;margin:0 auto}
+.guide{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px 32px;width:100%;margin:0}
 .guide h2{font-size:20px;font-weight:700;margin-bottom:6px;letter-spacing:-.4px}
 .guide .lead{font-size:13px;color:var(--text2);margin-bottom:20px}
 .guide h3{font-size:16px;font-weight:700;margin:26px 0 10px;padding-top:6px;border-top:1px solid var(--border);color:var(--text)}
@@ -229,6 +229,18 @@ tbody tr:hover{background:#f8fafc}
 .top-nav a{color:var(--text2);text-decoration:none;padding:5px 11px;border-radius:6px;background:#f8fafc;border:1px solid var(--border);font-weight:600;transition:all .15s}
 .top-nav a:hover,.top-nav a.active-nav{color:var(--blue);border-color:var(--blue-border);background:var(--blue-light)}
 .main-guide-wrap{margin-top:24px}
+/* 가이드: 계산기 영역과 같은 너비로 펼치고, 넓은 화면에서는 2단으로 나눠 한 줄이 너무 길어지지 않게 함 */
+.guide h2,.guide .lead{max-width:none}
+@media(min-width:1000px){
+  .guide{column-count:2;column-gap:56px;column-rule:1px solid var(--border)}
+  .guide h2,.guide .lead{column-span:all}
+  .guide .lead{padding-bottom:16px;margin-bottom:0;border-bottom:1px solid var(--border)}
+  .guide h3{break-after:avoid;margin-top:22px}
+  .guide h3:first-of-type{margin-top:18px}
+  .guide h4,.guide h3+p,.guide h4+p{break-after:avoid}
+  .guide p,.guide li,.guide details,.guide .note,.guide .table-wrap{break-inside:avoid}
+  .guide th,.guide td{padding:8px 7px}
+}
 </style>
 </head>
 <body>
