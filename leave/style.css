@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#f1f5f9;--white:#fff;--border:#e2e8f0;--text:#1e293b;--text2:#475569;--text3:#94a3b8;--blue:#2563eb;--blue-light:#eff6ff;--blue-border:#bfdbfe;--yellow-light:#fffbeb;--yellow-border:#fde68a;--radius:12px;--shadow:0 1px 3px rgba(0,0,0,.08)}
-body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.8}
+:root{--bg:#F5F7FA;--white:#fff;--border:#E2E7EF;--text:#202B3C;--text2:#46546A;--text3:#68768A;--blue:#315F96;--blue-light:#EAF0F7;--blue-border:#C9D8EA;--yellow-light:#fffbeb;--yellow-border:#fde68a;--radius:12px;--shadow:none}
+body{font-family:'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.8}
 .wrap{max-width:860px;margin:0 auto;padding:16px}
 header.top{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 24px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
 header.top .brand{font-weight:700;font-size:17px;color:var(--text);text-decoration:none}
@@ -35,7 +35,7 @@ footer.bottom .disc{background:var(--yellow-light);border:1px solid var(--yellow
 .box label{display:block;font-weight:600;margin:14px 0 4px;color:var(--text)}
 .box input{width:100%;max-width:280px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:15px}
 .box button{margin-top:18px;padding:10px 22px;background:var(--blue);color:#fff;border:0;border-radius:8px;font:inherit;font-weight:600;font-size:15px;cursor:pointer}
-.box button:hover{background:#1d4ed8}
+.box button:hover{background:#284F7E}
 .box ul,.box ol{padding-left:22px;color:var(--text2);margin-bottom:10px}
 .box li{margin-bottom:6px}
 .box table{margin:8px 0}
@@ -54,3 +54,5 @@ details p{margin:8px 0 0;color:var(--text2);font-size:14px}
 .foot nav{display:flex;flex-wrap:wrap;gap:4px 16px;margin-bottom:10px}
 .foot .disc{background:var(--yellow-light);border:1px solid var(--yellow-border);color:#92400e;padding:10px 14px;border-radius:8px;font-weight:600;margin-bottom:10px}
 .maker{color:var(--text3)}
+
+header.top,article{border:1px solid var(--border);box-shadow:none}

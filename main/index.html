@@ -3340,11 +3340,6 @@ a.quick-card:hover{border-color:var(--primary);transform:translateY(-2px)}
 a.quick-card strong{display:block;font-size:16px;margin-bottom:6px}
 a.quick-card span{font-size:13px;color:var(--muted)}
 /* ===== 상단 이동 메뉴 + 문자 도안 배너 (개편) ===== */
-.hub-chips{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
-.hub-chips a{white-space:nowrap;font-size:12.5px;font-weight:600;color:var(--primary);background:var(--primary-soft);border:1px solid #d4e1ff;padding:5px 11px;border-radius:999px;text-decoration:none;transition:.15s}
-.hub-chips a:hover{background:var(--primary);border-color:var(--primary);color:#fff}
-body.dark .hub-chips a{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#cfe0ff}
-body.dark .hub-chips a:hover{background:var(--primary);color:#fff}
 .brand-banner{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:18px;padding:22px 26px;border-radius:var(--radius,14px);border:1px solid var(--line);background:linear-gradient(120deg,var(--primary-soft) 0%,var(--panel) 62%);box-shadow:var(--shadow)}
 .bb-mark{width:58px;height:58px;border-radius:16px;background:linear-gradient(145deg,#3b78f0,#1d4ed8);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(37,99,235,.28);flex:none;position:relative}
 .bb-mark span{font:800 30px/1 "Segoe UI","Malgun Gothic",sans-serif;color:#fff;letter-spacing:-.03em}
@@ -3358,9 +3353,8 @@ body.dark .hub-chips a:hover{background:var(--primary);color:#fff}
 .bb-tags span{font-size:12px;font-weight:600;padding:4px 11px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--muted)}
 body.dark .brand-banner{background:linear-gradient(120deg,rgba(37,99,235,.16) 0%,var(--panel) 62%)}
 @media (max-width:1500px){.top-tagline{display:none}}
-@media (max-width:1180px){.hub-chips{display:none}}
 @media (max-width:620px){.bb-mark{width:46px;height:46px;border-radius:13px}.bb-mark span{font-size:24px}.bb-name{font-size:23px}.bb-tags{display:none}}
-@media print{.hub-chips,.brand-banner{display:none!important}}
+@media print{.brand-banner{display:none!important}}
 .demo-notice{margin-bottom:14px;padding:11px 16px;border-radius:10px;background:var(--primary-soft);color:var(--text);font-size:13px;line-height:1.5}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3462,11 +3456,6 @@ body.dark .brand-banner{background:linear-gradient(120deg,rgba(37,99,235,.16) 0%
 
 </button>
 
-<div class="nav-section-label">웹 도구</div>
-<a class="nav-item" href="../"><span>🏠</span><span>도구 박스 홈</span></a>
-<a class="nav-item" href="../evaluation/"><span>📊</span><span>성과평가</span></a>
-<a class="nav-item" href="../leave/"><span>📅</span><span>연차 (웹)</span></a>
-<a class="nav-item" href="../office/"><span>🧰</span><span>직장생활 패키지</span></a>
 
 </nav>
 
@@ -3514,8 +3503,6 @@ id="view-label">
 </div>
 
 <div class="topbar-actions">
-
-<nav class="hub-chips" aria-label="다른 도구로 이동"><a href="../">🏠 도구 박스</a><a href="../leave/">📅 연차</a><a href="../office/">🧰 직장생활패키지</a><a href="../evaluation/">📊 성과평가</a></nav>
 
 <div class="top-tagline">인사실무자가 지가 쓰려고 만들어보는 시리즈</div>
 
@@ -16618,6 +16605,52 @@ ${escaped}
 }
 </script>
 
+
+<style id="hub-design">
+/* ===== 공통 디자인 규격 (배경 #F5F7FA · 본문 #202B3C · 포인트 #315F96 · 테두리 #E2E7EF) ===== */
+:root{
+  --bg:#F5F7FA;--panel:#FFFFFF;--line:#E2E7EF;
+  --text:#202B3C;--muted:#68768A;
+  --primary:#315F96;--primary-hover:#284F7E;--primary-soft:#EAF0F7;
+  --shadow:0 1px 2px rgba(32,43,60,.04);
+  --radius:12px;--radius-card:12px;
+  font-family:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif
+}
+body{font-size:15px;font-weight:400;background:var(--bg);color:var(--text)}
+.app-shell{min-height:calc(100vh - 56px)}
+/* 사이드바: 밝은 배경 + 현재 메뉴는 연한 파랑 (다크모드는 기존 유지) */
+body:not(.dark) .sidebar{background:#fff;color:#46546A;border-right:1px solid var(--line);box-shadow:none}
+body:not(.dark) .sidebar .brand{border-bottom-color:var(--line);color:var(--text)}
+body:not(.dark) .sidebar .nav-item{color:#46546A}
+body:not(.dark) .sidebar .nav-item:hover{background:#F0F4F9}
+body:not(.dark) .sidebar .nav-item.is-active{background:var(--primary-soft);color:var(--primary);font-weight:700}
+body:not(.dark) .sidebar .sidebar-bottom{border-top-color:var(--line)}
+body:not(.dark) .sidebar .side-credit{color:var(--muted)}
+body:not(.dark) .sidebar .side-credit a{color:var(--primary)}
+/* 상단 바와 제목 */
+.topbar{height:68px;box-shadow:none;border-bottom:1px solid var(--line)}
+#view-title{font-size:24px;font-weight:700}
+main{padding:24px 28px}
+/* 카드·박스: 테두리 중심, 그림자 최소 */
+.stat-card,.card,.panel,.summary-card{border:1px solid var(--line);border-radius:12px;box-shadow:none}
+/* 버튼 높이 38~42 */
+.primary-button,.secondary-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 18px;border-radius:8px;font-size:14px;font-weight:600}
+.secondary-button{color:#2E3A4D;border:1px solid #CFD7E3}
+.secondary-button:hover{background:#F0F4F9}
+/* 입력창 */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select{min-height:38px;border:1px solid #CFD7E3;border-radius:8px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(49,95,150,.14)}
+/* 표 */
+th{background:#F3F6FA;color:#46546A;font-weight:600}
+/* 안내 */
+.demo-notice{background:var(--primary-soft);border:1px solid #D3E0EF;border-radius:8px}
+/* 문자 도안 배너: 평평하게 */
+.brand-banner{background:var(--panel);border:1px solid var(--line);box-shadow:none;border-radius:12px}
+.bb-mark{background:var(--primary);box-shadow:none}
+.bb-name b{color:var(--primary)}
+body.dark .brand-banner{background:var(--panel)}
+</style>
+<script src="/hub-nav.js"></script>
 </body>
 
 </html>

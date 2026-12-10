@@ -14,9 +14,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--ink:#14213d;--paper:#f4f1ea;--card:#fff;--rule:#ddd8cc;--sub:#5d6575;--go:#0f8a4f;--stop:#d23b2f;--amber:#e8a317;--blue:#2457c5}
+:root{--ink:#202B3C;--paper:#F5F7FA;--card:#fff;--rule:#E2E7EF;--sub:#68768A;--go:#0f8a4f;--stop:#d23b2f;--amber:#e8a317;--blue:#315F96}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "Noto Sans KR","Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 header{background:var(--ink);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 16px}
 header h1{margin:0;font-size:21px;letter-spacing:-.02em}
 header p{margin:2px 0 0;font-size:12.5px;opacity:.78}
@@ -111,6 +111,13 @@ dialog h3{margin:0 0 4px}
 .info .disc{font-size:12.5px;color:var(--sub)}
 .info .tw{overflow-x:auto}
 @media print{.info{display:none!important}}
+
+/* ===== 공통 디자인 규격 적용 ===== */
+header{background:#fff;color:var(--ink);border-bottom:1px solid var(--rule)}
+header p{opacity:1;color:var(--sub)}
+.btn{min-height:40px}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.card{border-radius:12px}
 </style>
 </head>
 <body>

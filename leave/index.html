@@ -19,18 +19,18 @@
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#f1f5f9;--white:#ffffff;--border:#e2e8f0;--border2:#cbd5e1;
-  --text:#1e293b;--text2:#475569;--text3:#94a3b8;
-  --blue:#2563eb;--blue-light:#eff6ff;--blue-border:#bfdbfe;
+  --bg:#F5F7FA;--white:#ffffff;--border:#E2E7EF;--border2:#CFD7E3;
+  --text:#202B3C;--text2:#46546A;--text3:#68768A;
+  --blue:#315F96;--blue-light:#EAF0F7;--blue-border:#C9D8EA;
   --green:#16a34a;--green-light:#f0fdf4;--green-border:#bbf7d0;
   --yellow:#d97706;--yellow-light:#fffbeb;--yellow-border:#fde68a;
   --red:#dc2626;--red-light:#fef2f2;--red-border:#fecaca;
   --orange:#ea580c;
-  --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06);
-  --shadow-md:0 4px 6px rgba(0,0,0,.07),0 2px 4px rgba(0,0,0,.06);
+  --shadow:none;
+  --shadow-md:none;
   --radius:12px;--radius-sm:8px;
 }
-body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;min-height:100vh}
+body{font-family:'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;min-height:100vh}
 .app{max-width:1440px;margin:0 auto;padding:16px}
 
 /* 헤더 */
@@ -43,7 +43,7 @@ body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text
 .tab-bar{display:flex;gap:4px;padding:4px;background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:16px;width:fit-content}
 .tab-btn{border:none;border-radius:var(--radius-sm);padding:9px 20px;font-size:13px;font-weight:600;cursor:pointer;background:transparent;color:var(--text2);font-family:inherit;transition:all .15s}
 .tab-btn:hover{background:var(--bg);color:var(--text)}
-.tab-btn.active{background:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.3)}
+.tab-btn.active{background:var(--blue);color:#fff;box-shadow:none}
 
 /* 카드 */
 .card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
@@ -59,13 +59,13 @@ input[type=text],input[type=date],input[type=number],select{
   width:100%;padding:9px 12px;border:1.5px solid var(--border2);border-radius:var(--radius-sm);
   font-size:13px;font-family:inherit;color:var(--text);background:#fff;
   transition:border-color .15s,box-shadow .15s}
-input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(49,95,150,.14)}
 input::placeholder{color:var(--text3)}
 
 /* 버튼 */
 .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;border:none;transition:all .15s}
-.btn-primary{background:var(--blue);color:#fff;box-shadow:0 2px 6px rgba(37,99,235,.3)}
-.btn-primary:hover{background:#1d4ed8;box-shadow:0 4px 12px rgba(37,99,235,.4)}
+.btn-primary{background:var(--blue);color:#fff;box-shadow:none}
+.btn-primary:hover{background:#284F7E}
 .btn-outline{background:#fff;color:var(--text);border:1.5px solid var(--border2)}
 .btn-outline:hover{border-color:var(--blue);color:var(--blue)}
 .btn-danger{background:var(--red-light);color:var(--red);border:1px solid var(--red-border);padding:5px 10px;font-size:12px}
@@ -240,6 +240,12 @@ tbody tr:hover{background:#f8fafc}
   .guide p,.guide li,.guide details,.guide .note,.guide .table-wrap{break-inside:avoid}
   .guide th,.guide td{padding:8px 7px}
 }
+
+/* ===== 공통 디자인 규격 적용 (색·테두리·버튼 높이) ===== */
+.card,.app-header{border:1px solid var(--border);box-shadow:none}
+.btn{min-height:40px;justify-content:center}
+input[type=text],input[type=date],input[type=number],select{min-height:40px}
+.card-title{text-transform:none;letter-spacing:0;font-size:14px}
 </style>
 </head>
 <body>

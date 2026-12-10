@@ -4,410 +4,178 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>"어디에다 물어보지?" 인사 실무자. 지가 쓰려고 만들어 보는 도구 박스 by 어잌후</title>
-<meta name="description" content="50인 이하 소규모 사업장 인사 실무자를 위한 참고용 웹 도구 모음. 인사총관리(easyhr), 성과평가·성과배분, 연차계산, 직장생활패키지.">
+<meta name="description" content="50인 이하 소규모 사업장 인사 실무자를 위한 참고용 웹 도구 모음. easyhr, 성과평가·성과배분, 연차계산, 직장생활패키지.">
+<link rel="canonical" href="https://easyhr.co.kr/">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9140742139277136" crossorigin="anonymous"></script>
 <style>
 :root{
-  --bg:#f4f6fa;
-  --card:#ffffff;
-  --ink:#172033;
-  --mut:#5b677d;
-  --line:#dfe5ef;
-  --line-strong:#c7d0e0;
-  --pri:#1e4fd8;
-  --pri-hover:#1842b8;
-  --pri2:#eef3ff;
-  --ok:#136f46;
-  --okbg:#eaf7f0;
-  --warn:#9a5200;
-  --warnbg:#fff6e6;
-  --radius:16px;
-  --shadow:0 1px 3px rgba(23,32,51,.04),0 8px 24px rgba(23,32,51,.04)
+  --bg:#F5F7FA;
+  --card:#FFFFFF;
+  --ink:#202B3C;
+  --mut:#68768A;
+  --line:#E2E7EF;
+  --pri:#315F96;
+  --pri-hover:#284F7E;
+  --pri-soft:#E8EFF7;
+  --warn:#8A5A00;
+  --warnbg:#FFF6E3;
+  --radius:12px
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:76px}
+html{scroll-behavior:smooth}
 body{
   margin:0;
   background:var(--bg);
   color:var(--ink);
-  font:15px/1.65 -apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  font:15px/1.7 "Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",-apple-system,BlinkMacSystemFont,sans-serif;
   -webkit-font-smoothing:antialiased
 }
 a{color:var(--pri);text-decoration:none}
 a:hover{text-decoration:underline}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 56px}
 
-/* 상단 고정 헤더 */
-.top{
-  position:sticky;
-  top:0;
-  z-index:40;
-  background:rgba(255,255,255,.94);
-  backdrop-filter:blur(10px);
-  border-bottom:1px solid var(--line)
-}
-.top .in{
-  max-width:1140px;
-  margin:0 auto;
-  padding:10px 20px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:14px;
-  overflow-x:auto;
-  scrollbar-width:none
-}
-.top .in::-webkit-scrollbar{display:none}
-.brand{
-  font-weight:700;
-  font-size:15px;
-  color:var(--ink);
-  white-space:nowrap;
-  display:flex;
-  align-items:center;
-  gap:8px
-}
-.brand .tag{
-  font-size:11.5px;
-  font-weight:600;
-  color:var(--pri);
-  background:var(--pri2);
-  padding:2px 8px;
-  border-radius:999px
-}
-.qnav{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
-.qnav a{
-  white-space:nowrap;
-  font-size:13.5px;
-  font-weight:500;
-  color:var(--mut);
-  padding:6px 11px;
-  border-radius:999px;
-  transition:all .15s ease
-}
-.qnav a:hover{
-  background:var(--pri2);
-  color:var(--pri);
-  text-decoration:none
-}
-
-.wrap{max-width:1140px;margin:0 auto;padding:24px 20px 64px}
-
-/* 히어로 영역 */
+/* 소개 영역 */
 .hero{
   background:var(--card);
   border:1px solid var(--line);
-  border-radius:20px;
-  padding:32px 34px;
-  box-shadow:var(--shadow);
-  margin-bottom:22px
+  border-radius:var(--radius);
+  padding:34px 36px;
+  margin-bottom:24px
 }
 .kicker{
   display:inline-block;
-  font-size:12.5px;
-  font-weight:700;
+  font-size:13px;
+  font-weight:600;
   color:var(--pri);
-  background:var(--pri2);
+  background:var(--pri-soft);
   padding:4px 12px;
-  border-radius:999px;
-  margin-bottom:12px
+  border-radius:6px;
+  margin-bottom:14px
 }
 .hero h1{
   margin:0 0 12px;
   font-size:30px;
-  line-height:1.28;
-  letter-spacing:-.025em;
-  font-weight:800
+  line-height:1.35;
+  letter-spacing:-.02em;
+  font-weight:700
 }
 .hero h1 span{color:var(--pri)}
 .hero .lead{
-  margin:0 0 20px;
-  font-size:16px;
+  margin:0;
+  font-size:15.5px;
   color:var(--mut);
-  max-width:780px
+  max-width:760px
 }
-.quick-bar{
+
+/* 도구 카드 */
+.sec-head{
   display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:12px;
   flex-wrap:wrap;
-  align-items:center;
-  gap:8px;
-  padding-top:16px;
-  border-top:1px solid var(--line)
+  margin:0 0 14px
 }
-.quick-bar .qlbl{
-  font-size:13px;
-  font-weight:700;
-  color:var(--ink);
-  margin-right:4px
-}
-.qbtn{
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  padding:7px 14px;
-  border-radius:999px;
-  font-size:13.5px;
-  font-weight:600;
-  background:var(--card);
-  color:var(--ink);
-  border:1px solid var(--line-strong);
-  transition:all .15s ease
-}
-.qbtn:hover{
-  border-color:var(--pri);
-  background:var(--pri2);
-  color:var(--pri);
-  text-decoration:none;
-  transform:translateY(-1px)
-}
-.qbtn.primary{
-  background:var(--pri);
-  border-color:var(--pri);
-  color:#fff
-}
-.qbtn.primary:hover{
-  background:var(--pri-hover);
-  border-color:var(--pri-hover);
-  color:#fff
-}
-
-/* 본문 2단 레이아웃 */
-.main-grid{
+.sec-head h2{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
+.sec-head span{font-size:13.5px;color:var(--mut)}
+.tools{
   display:grid;
-  grid-template-columns:minmax(310px, 380px) 1fr;
-  gap:22px;
-  align-items:start
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:16px;
+  margin-bottom:28px
 }
-
-.card{
+.tool{
+  display:flex;
+  flex-direction:column;
   background:var(--card);
   border:1px solid var(--line);
   border-radius:var(--radius);
-  padding:22px 24px;
-  box-shadow:var(--shadow)
+  padding:22px 22px 20px;
+  transition:border-color .15s ease
 }
-.card h2{
-  margin:0 0 12px;
-  font-size:18px;
+.tool:hover{border-color:var(--pri)}
+.tool .no{
+  font-size:12.5px;
   font-weight:700;
-  letter-spacing:-.015em
+  color:var(--pri);
+  letter-spacing:.02em;
+  margin-bottom:8px
 }
+.tool h3{margin:0 0 6px;font-size:19px;font-weight:700;letter-spacing:-.01em}
+.tool .one{margin:0 0 6px;font-size:14.5px;font-weight:500;color:var(--ink)}
+.tool .sub{margin:0 0 18px;font-size:13.5px;color:var(--mut);flex:1}
+.tool .go{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:40px;
+  border-radius:8px;
+  background:var(--pri);
+  color:#fff;
+  font-size:14px;
+  font-weight:600;
+  transition:background .15s ease
+}
+.tool .go:hover{background:var(--pri-hover);text-decoration:none}
 
-.story-list{
+/* 제작 배경 · 이용 안내 */
+.about{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:26px 30px;
+  margin-bottom:16px
+}
+.about h2{margin:0 0 12px;font-size:19px;font-weight:700;letter-spacing:-.01em}
+.story{
   list-style:none;
   margin:0;
   padding:0;
   display:flex;
   flex-direction:column;
-  gap:11px;
+  gap:10px;
   font-size:14.5px;
-  color:#273249
+  color:#2E3A4D
 }
-.story-list li{
-  position:relative;
-  padding-left:14px
-}
-.story-list li::before{
+.story li{position:relative;padding-left:16px}
+.story li::before{
   content:"";
   position:absolute;
   left:0;
-  top:9px;
-  width:6px;
-  height:6px;
+  top:10px;
+  width:5px;
+  height:5px;
   border-radius:50%;
   background:var(--pri)
 }
-
-.notice-box{
-  margin-top:16px;
-  padding:12px 14px;
-  border-radius:12px;
+.notice{
+  margin-top:18px;
+  padding:13px 16px;
+  border-radius:8px;
   background:var(--warnbg);
-  border:1px solid #ffe0a8;
+  border:1px solid #F1DFB0;
   color:var(--warn);
-  font-size:13px;
-  line-height:1.6
+  font-size:13.5px;
+  line-height:1.65
 }
-.notice-box b{display:block;margin-bottom:3px}
-
-.author-box{
+.notice b{display:block;margin-bottom:2px}
+.author{
   margin-top:16px;
   padding-top:14px;
   border-top:1px solid var(--line);
   display:flex;
-  align-items:center;
   justify-content:space-between;
   gap:10px;
+  flex-wrap:wrap;
   font-size:13.5px;
   color:var(--mut)
 }
-.author-box strong{color:var(--ink)}
+.author strong{color:var(--ink)}
 
-/* 도구 카드 그리드 */
-.tools-head{
-  display:flex;
-  align-items:baseline;
-  justify-content:space-between;
-  gap:12px;
-  margin-bottom:14px;
-  flex-wrap:wrap
-}
-.tools-head h2{margin:0;font-size:19px;font-weight:700}
-.tools-head span{font-size:13px;color:var(--mut)}
-
-.tools-grid{
-  display:grid;
-  grid-template-columns:repeat(2, minmax(0, 1fr));
-  gap:16px
-}
-.tool-card{
-  background:var(--card);
-  border:1px solid var(--line);
-  border-radius:var(--radius);
-  overflow:hidden;
-  box-shadow:var(--shadow);
-  display:flex;
-  flex-direction:column;
-  transition:border-color .16s ease,transform .16s ease,box-shadow .16s ease
-}
-.tool-card:hover{
-  border-color:#b8cbf8;
-  transform:translateY(-2px);
-  box-shadow:0 10px 26px rgba(23,32,51,.07)
-}
-
-/* 화면 미리보기 영역 */
-.thumb{
-  position:relative;
-  height:168px;
-  background:linear-gradient(135deg,#eef3ff 0%,#f8faff 100%);
-  border-bottom:1px solid var(--line);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  overflow:hidden;
-  padding:12px
-}
-.thumb img{
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  border-radius:8px;
-  border:1px solid rgba(23,32,51,.08);
-  display:block
-}
-.thumb-mock{
-  width:100%;
-  height:100%;
-  background:#fff;
-  border:1px solid var(--line);
-  border-radius:9px;
-  padding:10px 12px;
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-  box-shadow:0 2px 8px rgba(23,32,51,.04)
-}
-.mock-top{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  font-size:11.5px;
-  font-weight:700;
-  color:var(--pri)
-}
-.mock-dots{display:flex;gap:4px}
-.mock-dots i{display:block;width:7px;height:7px;border-radius:50%;background:#dbe3f2}
-.mock-kpis{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:6px;
-  margin:6px 0
-}
-.mock-kpi{
-  background:#f6f8fc;
-  border:1px solid #e6ecf5;
-  border-radius:6px;
-  padding:5px 6px;
-  text-align:center
-}
-.mock-kpi b{display:block;font-size:13px;color:var(--ink)}
-.mock-kpi small{font-size:10px;color:var(--mut)}
-.mock-bar{
-  height:7px;
-  border-radius:999px;
-  background:#e8effc;
-  overflow:hidden
-}
-.mock-bar i{display:block;height:100%;width:72%;background:var(--pri)}
-
-.tool-body{
-  padding:16px 18px 18px;
-  display:flex;
-  flex-direction:column;
-  flex:1
-}
-.tool-top{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  margin-bottom:6px
-}
-.tool-num{
-  font-size:12px;
-  font-weight:700;
-  color:var(--pri);
-  background:var(--pri2);
-  padding:2px 9px;
-  border-radius:999px
-}
-.tool-sub{
-  font-size:12px;
-  color:var(--mut);
-  font-weight:500
-}
-.tool-card h3{
-  margin:2px 0 6px;
-  font-size:17px;
-  font-weight:700;
-  letter-spacing:-.01em
-}
-.tool-card p{
-  margin:0 0 14px;
-  font-size:13.5px;
-  color:var(--mut);
-  flex:1
-}
-.tool-link{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  width:100%;
-  padding:8px 14px;
-  border-radius:9px;
-  font-size:13.5px;
-  font-weight:600;
-  background:var(--pri2);
-  color:var(--pri);
-  border:1px solid #d4e1ff;
-  transition:all .15s ease
-}
-.tool-link:hover{
-  background:var(--pri);
-  border-color:var(--pri);
-  color:#fff;
-  text-decoration:none
-}
-
-/* 푸터 */
 footer{
-  margin-top:34px;
-  padding:18px 20px;
-  background:var(--card);
-  border:1px solid var(--line);
-  border-radius:var(--radius);
+  margin-top:20px;
+  padding:16px 4px 0;
   display:flex;
-  align-items:center;
   justify-content:space-between;
   gap:12px;
   flex-wrap:wrap;
@@ -415,36 +183,17 @@ footer{
   color:var(--mut)
 }
 
-@media(max-width:920px){
-  .main-grid{grid-template-columns:1fr}
+@media(max-width:1000px){.tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){
+  .wrap{padding:18px 14px 44px}
   .hero{padding:24px 20px}
-  .hero h1{font-size:24px}
-}
-@media(max-width:600px){
-  .tools-grid{grid-template-columns:1fr}
-  .qnav{display:none}
-  .wrap{padding:16px 14px 56px}
+  .hero h1{font-size:23px}
+  .tools{grid-template-columns:1fr}
+  .about{padding:22px 20px}
 }
 </style>
-<link rel="canonical" href="https://easyhr.co.kr/">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9140742139277136" crossorigin="anonymous"></script>
 </head>
 <body>
-
-<header class="top">
-  <div class="in">
-    <a class="brand" href="#">
-      <span>인사 실무 도구 박스</span>
-      <span class="tag">50인 이하 소규모</span>
-    </a>
-    <nav class="qnav" aria-label="도구 바로 이동">
-      <a href="/main/">1. 인사총관리</a>
-      <a href="/evaluation/">2. 성과평가</a>
-      <a href="/leave/">3. 연차계산</a>
-      <a href="/office/">4. 직장생활패키지</a>
-    </nav>
-  </div>
-</header>
 
 <main class="wrap">
   <section class="hero">
@@ -454,156 +203,67 @@ footer{
       인사 실무를 하다 보면 누구에게 뭘 묻기 참 애매한 순간들이 많습니다.
       복잡한 시스템 대신 브라우저 안에서 바로 열고 참고할 수 있는 실무용 도구를 하나씩 모았습니다.
     </p>
-    <div class="quick-bar">
-      <span class="qlbl">이동하기</span>
-      <a class="qbtn primary" href="/main/">인사총관리 (easyhr)</a>
-      <a class="qbtn" href="/evaluation/">성과평가</a>
-      <a class="qbtn" href="/leave/">연차계산</a>
-      <a class="qbtn" href="/office/">직장생활패키지</a>
-    </div>
   </section>
 
-  <div class="main-grid">
-    <!-- 좌측: 제작 배경 & 안내 -->
-    <aside class="card">
-      <h2>이 페이지를 만든 이유</h2>
-      <ul class="story-list">
-        <li>인사업무를 20년 이상 하면서 본인이 경험했던 답답함에 대해 공유하고자 본 페이지를 만들어봅니다.</li>
-        <li>생성형 AI의 발전은 코딩을 할 줄 몰라도 경험을 공유할 수 있는 장을 마련할 수 있다는 점은 매우 긍정적인 것 같습니다.</li>
-        <li>본 페이지는 <strong>50인 이하 소규모 사업장</strong>에서 쓸만한 사항들을 담았습니다.</li>
-        <li>앞으로 카테고리를 늘려갈 생각입니다만, 현재까지의 구성은 <strong>1. 인사총관리(easyhr)</strong>, <strong>2. 성과급을 중심으로 한 보상평가</strong>, <strong>3. 연차계산</strong>, <strong>4. 저연차나 신입사원들을 위한 직장생활패키지 웹 앱</strong>입니다.</li>
-        <li>필요할 때 참고용으로 써보시고, 경험상 대부분의 궁금증은 <strong>1350 고용노동부 콜 센터</strong>에서 해결되니 적극 활용해 보시길 바랍니다.</li>
-      </ul>
-
-      <div class="notice-box">
-        <b>참고용 안내</b>
-        모든 계산은 브라우저 안에서 이루어지며 법적 효력이 없습니다. 급여·연차·성과급 기준은 취업규칙 및 관련 규정에 맞춰 최종 확인하세요.
-      </div>
-
-      <div class="author-box">
-        <span>제작 · <strong>어잌후</strong></span>
-        <span>50인 이하 사업장 실무 참고용</span>
-      </div>
-    </aside>
-
-    <!-- 우측: 4대 도구 카드 -->
-    <section>
-      <div class="tools-head">
-        <h2>실무 도구 모음</h2>
-        <span>카드를 눌러 각 도구로 바로 이동하세요</span>
-      </div>
-
-      <div class="tools-grid">
-        <!-- 1. 인사총관리 -->
-        <article class="tool-card" id="tool-hr">
-          <div class="thumb">
-            <div class="thumb-mock">
-              <div class="mock-top">
-                <span>EasyHR Office · 인력현황</span>
-                <span class="mock-dots"><i></i><i></i><i></i></span>
-              </div>
-              <div class="mock-kpis">
-                <div class="mock-kpi"><b>0 / 30명</b><small>총 직원</small></div>
-                <div class="mock-kpi"><b>급여·연차</b><small>명세·촉진</small></div>
-                <div class="mock-kpi"><b>퇴직정산</b><small>평균임금</small></div>
-              </div>
-              <div class="mock-bar"><i></i></div>
-            </div>
-          </div>
-          <div class="tool-body">
-            <div class="tool-top">
-              <span class="tool-num">01 · 인사총관리</span>
-              <span class="tool-sub">easyhr.co.kr/main/</span>
-            </div>
-            <h3>인사총관리 (EasyHR)</h3>
-            <p>소규모 사업장의 직원관리, 급여 계산(Gross/Net), 연차 사용촉진, 퇴직정산 및 인력현황 요약을 처리하는 메인 도구입니다.</p>
-            <a class="tool-link" href="/main/">인사총관리 열기 →</a>
-          </div>
-        </article>
-
-        <!-- 2. 성과평가 -->
-        <article class="tool-card" id="tool-eval">
-          <div class="thumb">
-            <div class="thumb-mock">
-              <div class="mock-top">
-                <span>성과금배분 · 1~7단계</span>
-                <span class="mock-dots"><i></i><i></i><i></i></span>
-              </div>
-              <div class="mock-kpis">
-                <div class="mock-kpi"><b>KPI</b><small>지표 달성</small></div>
-                <div class="mock-kpi"><b>다면·상급</b><small>역량·협업</small></div>
-                <div class="mock-kpi"><b>1인 1쪽</b><small>결과 출력</small></div>
-              </div>
-              <div class="mock-bar"><i style="width:85%"></i></div>
-            </div>
-          </div>
-          <div class="tool-body">
-            <div class="tool-top">
-              <span class="tool-num">02 · 보상평가</span>
-              <span class="tool-sub">easyhr.co.kr/evaluation/</span>
-            </div>
-            <h3>성과금배분을 위한 개인별 성과평가</h3>
-            <p>성과급 배분을 위한 개인별 평가 도구입니다. KPI 달성률, 상급자·다면평가, 자기평가와 부서 재원 배분을 계산합니다.</p>
-            <a class="tool-link" href="/evaluation/">성과평가 열기 →</a>
-          </div>
-        </article>
-
-        <!-- 3. 연차계산 -->
-        <article class="tool-card" id="tool-leave">
-          <div class="thumb">
-            <div class="thumb-mock">
-              <div class="mock-top">
-                <span>연차유급휴가계산기</span>
-                <span class="mock-dots"><i></i><i></i><i></i></span>
-              </div>
-              <div class="mock-kpis">
-                <div class="mock-kpi"><b>입사일</b><small>기준일 입력</small></div>
-                <div class="mock-kpi"><b>발생일수</b><small>자동 산정</small></div>
-                <div class="mock-kpi"><b>잔여연차</b><small>기준 확인</small></div>
-              </div>
-              <div class="mock-bar"><i style="width:65%"></i></div>
-            </div>
-          </div>
-          <div class="tool-body">
-            <div class="tool-top">
-              <span class="tool-num">03 · 연차계산</span>
-              <span class="tool-sub">easyhr.co.kr/leave/</span>
-            </div>
-            <h3>연차유급휴가계산기</h3>
-            <p>입사일과 기준일을 바탕으로 연차 발생 일수와 휴가 관리 참고 수치를 빠르게 계산해 보는 도구입니다.</p>
-            <a class="tool-link" href="/leave/">연차계산 열기 →</a>
-          </div>
-        </article>
-
-        <!-- 4. 직장생활패키지 -->
-        <article class="tool-card" id="tool-life">
-          <div class="thumb">
-            <div class="thumb-mock">
-              <div class="mock-top">
-                <span>회사생활패키지 · 신입·저연차</span>
-                <span class="mock-dots"><i></i><i></i><i></i></span>
-              </div>
-              <div class="mock-kpis">
-                <div class="mock-kpi"><b>근무기록</b><small>출퇴근·연장</small></div>
-                <div class="mock-kpi"><b>연차확인</b><small>입사일 기준</small></div>
-                <div class="mock-kpi"><b>공휴일</b><small>일정 확인</small></div>
-              </div>
-              <div class="mock-bar"><i style="width:78%"></i></div>
-            </div>
-          </div>
-          <div class="tool-body">
-            <div class="tool-top">
-              <span class="tool-num">04 · 직장생활패키지</span>
-              <span class="tool-sub">easyhr.co.kr/office/</span>
-            </div>
-            <h3>직장생활패키지</h3>
-            <p>저연차나 신입사원들을 위한 웹 앱입니다. 근무기록, 연장근로수당, 연차 확인 등 회사생활에 필요한 도구를 모았습니다.</p>
-            <a class="tool-link" href="/office/">직장생활패키지 열기 →</a>
-          </div>
-        </article>
-      </div>
-    </section>
+  <div class="sec-head">
+    <h2>실무 도구 모음</h2>
+    <span>카드를 눌러 각 도구로 이동하세요</span>
   </div>
+
+  <section class="tools" aria-label="실무 도구">
+    <article class="tool">
+      <div class="no">01</div>
+      <h3>easyhr</h3>
+      <p class="one">직원·급여·연차·퇴직정산</p>
+      <p class="sub">소규모 사업장의 직원관리, 급여 계산, 연차 사용촉진, 퇴직정산과 인력현황을 한 곳에서 처리하는 메인 도구입니다.</p>
+      <a class="go" href="/main/">easyhr 열기 →</a>
+    </article>
+
+    <article class="tool">
+      <div class="no">02</div>
+      <h3>성과평가</h3>
+      <p class="one">개인별 평가 및 성과배분</p>
+      <p class="sub">KPI 달성률, 상급자·다면평가, 자기평가를 점수로 모아 부서 재원을 배분하고 1인 1쪽 결과를 출력합니다.</p>
+      <a class="go" href="/evaluation/">성과평가 열기 →</a>
+    </article>
+
+    <article class="tool">
+      <div class="no">03</div>
+      <h3>연차계산기</h3>
+      <p class="one">연차 발생 및 잔여일수 계산</p>
+      <p class="sub">입사일과 기준일을 넣으면 연차 발생 일수와 휴가 관리에 참고할 수치를 빠르게 계산합니다.</p>
+      <a class="go" href="/leave/">연차계산 열기 →</a>
+    </article>
+
+    <article class="tool">
+      <div class="no">04</div>
+      <h3>직장생활 패키지</h3>
+      <p class="one">근무기록·수당·실무 가이드</p>
+      <p class="sub">저연차·신입사원을 위한 웹 앱입니다. 근무기록, 연장근로수당, 연차 확인 등 회사생활에 필요한 도구를 모았습니다.</p>
+      <a class="go" href="/office/">직장생활패키지 열기 →</a>
+    </article>
+  </section>
+
+  <section class="about">
+    <h2>이 페이지를 만든 이유</h2>
+    <ul class="story">
+      <li>인사업무를 20년 이상 하면서 본인이 경험했던 답답함에 대해 공유하고자 본 페이지를 만들어봅니다.</li>
+      <li>생성형 AI의 발전은 코딩을 할 줄 몰라도 경험을 공유할 수 있는 장을 마련할 수 있다는 점은 매우 긍정적인 것 같습니다.</li>
+      <li>본 페이지는 <strong>50인 이하 소규모 사업장</strong>에서 쓸만한 사항들을 담았습니다.</li>
+      <li>앞으로 카테고리를 늘려갈 생각입니다만, 현재까지의 구성은 <strong>1. easyhr</strong>, <strong>2. 성과급을 중심으로 한 보상평가</strong>, <strong>3. 연차계산</strong>, <strong>4. 저연차나 신입사원들을 위한 직장생활패키지 웹 앱</strong>입니다.</li>
+      <li>필요할 때 참고용으로 써보시고, 경험상 대부분의 궁금증은 <strong>1350 고용노동부 콜 센터</strong>에서 해결되니 적극 활용해 보시길 바랍니다.</li>
+    </ul>
+
+    <div class="notice">
+      <b>참고용 안내</b>
+      모든 계산은 브라우저 안에서 이루어지며 법적 효력이 없습니다. 급여·연차·성과급 기준은 취업규칙 및 관련 규정에 맞춰 최종 확인하세요.
+    </div>
+
+    <div class="author">
+      <span>제작 · <strong>어잌후</strong></span>
+      <span>50인 이하 사업장 실무 참고용</span>
+    </div>
+  </section>
 
   <footer>
     <div>all reserved copyright by <strong>어잌후</strong>® · 궁금증은 <strong>1350 고용노동부 콜 센터</strong> 참고</div>
@@ -611,5 +271,6 @@ footer{
   </footer>
 </main>
 
+<script src="/hub-nav.js"></script>
 </body>
 </html>

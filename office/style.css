@@ -1,7 +1,7 @@
 /* 회사생활패키지 · 정돈된 톤 (이동바 색과 통일) */
-:root{--ink:#1b2333;--muted:#5b667a;--line:#e3e8f0;--bg:#f5f7fb;--brand:#2563eb;--brand-d:#1d4ed8;--soft:#eef3ff;--warn:#fff8e6;--warn-line:#f3dfa8}
+:root{--ink:#202B3C;--muted:#68768A;--line:#E2E7EF;--bg:#F5F7FA;--brand:#315F96;--brand-d:#284F7E;--soft:#EAF0F7;--warn:#fff8e6;--warn-line:#f3dfa8}
 *{box-sizing:border-box}
-body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;margin:0;color:var(--ink);line-height:1.75;min-height:100vh;background:var(--bg)}
+body{font-family:"Noto Sans KR","Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;margin:0;color:var(--ink);line-height:1.75;min-height:100vh;background:var(--bg)}
 .wrap{max-width:760px;margin:0 auto;padding:28px 18px 44px}
 a{color:var(--brand)}
 a.back{display:inline-block;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;text-decoration:none;font-size:.9rem;color:var(--ink)}
@@ -12,7 +12,7 @@ h2{font-size:1.1rem;margin:30px 0 10px;letter-spacing:-.01em}
 .box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;margin-top:16px;overflow-x:auto}
 .cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 .card{display:block;border:1px solid var(--line);background:#fff;border-radius:12px;padding:16px 18px;text-decoration:none;color:var(--ink);transition:border-color .15s,box-shadow .15s}
-.card:hover{border-color:var(--brand);box-shadow:0 6px 16px rgba(37,99,235,.10)}
+.card:hover{border-color:var(--brand);box-shadow:none}
 .card h3{font-size:1rem;margin:0 0 4px}
 .card p{margin:0;font-size:.9rem;color:var(--muted)}
 label{display:block;font-weight:600;font-size:.93rem;margin:16px 0 6px}
