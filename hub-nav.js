@@ -2,15 +2,17 @@
  * 사용법: 각 페이지의 </body> 바로 앞에 한 줄 추가
  *   <script src="/hub-nav.js"></script>
  * 메뉴를 늘리려면 아래 LINKS 배열에 한 줄만 추가하면 모든 페이지에 반영됩니다.
+ * (루트 / 는 도구 박스 첫 화면, 인사총관리는 /main/ 입니다.)
  */
 (function () {
   if (document.getElementById('easyhr-hub-nav')) return;
 
   var LINKS = [
-    { href: '/',        label: '🏠 EasyHR 홈',       match: 'exact' },
-    { href: '/leave/',  label: '📅 연차계산기 (인사담당자용·회계연도)',       match: 'prefix' },
-    { href: '/office/', label: '🧰 직장생활 패키지',  match: 'prefix' }
-    // , { href: '/forms/', label: '📄 서식모음', match: 'prefix' }   // forms 폴더를 만든 뒤 앞의 // 를 지우세요
+    { href: '/',            label: '🏠 도구 박스',        match: 'exact' },
+    { href: '/main/',       label: '🏢 인사총관리',       match: 'prefix' },
+    { href: '/evaluation/', label: '📊 성과평가',         match: 'prefix' },
+    { href: '/leave/',      label: '📅 연차계산기 (인사담당자용·회계연도)', match: 'prefix' },
+    { href: '/office/',     label: '🧰 직장생활 패키지',  match: 'prefix' }
   ];
 
   var path = location.pathname;

@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<link rel="canonical" href="https://easyhr.co.kr/evaluation/intro.html">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>사용설명 — 성과금배분을 위한 개인별 성과평가 도구 소개 — KPI·다면평가·자기평가·성과배분 계산</title>
+<meta name="description" content="성과금배분을 위한 개인별 성과평가는 KPI 달성률, 상급자 평가, 다면(동료) 평가, 자기평가를 모아 개인별 총점과 성과배분 금액을 계산하는 무료 브라우저 도구입니다. 평가 종류별 계산 방식과 사용 순서를 설명합니다.">
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#1c2433;--mut:#5d6b82;--line:#dde3ee;--pri:#2457c5;--pri2:#e8effc;--ok:#157347;--warn:#a35a00;--warnbg:#fff4e0;--pink:#fff0f4;--pinkl:#f6c9d6;--pinkt:#9b3a5a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+a{color:var(--pri)}
+.top{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.top .in{max-width:1040px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:14px;overflow-x:auto}
+.top b{white-space:nowrap}
+.top nav{display:flex;gap:4px;flex:1}.top nav{overflow-x:auto;scrollbar-width:none}.top nav::-webkit-scrollbar{display:none}.top nav a{white-space:nowrap}
+.top nav a{white-space:nowrap;text-decoration:none;color:var(--mut);font-size:14px;padding:5px 10px;border-radius:999px}
+.top nav a:hover{background:var(--pri2);color:var(--pri)}
+.cta{white-space:nowrap;background:var(--pri);color:#fff!important;text-decoration:none;border-radius:8px;padding:7px 14px;font-size:14px;font-weight:600}
+main{max-width:1040px;margin:0 auto;padding:0 16px 60px}
+.hero{padding:44px 0 26px}
+.hero h1{font-size:34px;line-height:1.3;margin:0 0 10px;letter-spacing:-.5px}
+.hero p{font-size:18px;color:var(--mut);margin:0 0 18px;max-width:760px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.badges span{background:var(--pri2);color:#183c8c;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
+.hero .row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-block;border:1px solid var(--pri);color:var(--pri);background:#fff;border-radius:9px;padding:9px 18px;text-decoration:none;font-weight:600;font-size:15px}
+.btn.p{background:var(--pri);color:#fff}
+section{margin-top:34px}
+h2{font-size:25px;margin:0 0 6px;letter-spacing:-.3px}
+h2+.sub{color:var(--mut);margin:0 0 16px}
+h3{font-size:18px;margin:22px 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
+.mini{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.mini h4{margin:0 0 4px;font-size:16px}
+.mini p{margin:0;color:var(--mut);font-size:14.5px}
+.note{background:var(--warnbg);border-left:4px solid #e8a33d;border-radius:8px;padding:10px 14px;margin:12px 0;font-size:15px}
+.tip{background:var(--pri2);border-left:4px solid var(--pri);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:8px 0}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#eef2fa}
+td.r,th.r{text-align:right}
+.tw{overflow-x:auto}
+code,.f{background:#f0f3f9;border-radius:5px;padding:1px 6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+.f{display:block;padding:9px 12px;margin:8px 0;white-space:normal}
+/* 단계 */
+.steps{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.steps div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 10px;font-size:13.5px}
+.steps div b{display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:14px}
+.steps .n{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--pinkl);color:#8a2f4d;font-size:12px;align-items:center;justify-content:center;flex:none}
+/* 구성 막대 */
+.bar{display:flex;height:46px;border-radius:10px;overflow:hidden;margin:10px 0 4px;font-size:13px;font-weight:700;color:#fff}
+.bar span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:var(--mut)}
+/* 탭 */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin-bottom:0}
+.tabs button{border:none;background:none;font:inherit;font-size:15px;padding:10px 14px;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;border-radius:8px 8px 0 0}
+.tabs button:hover{background:var(--pri2)}
+.tabs button[aria-selected=true]{color:var(--pri);border-bottom-color:var(--pri);font-weight:700}
+.panel{display:none;padding:20px 4px 4px}
+.panel.on{display:block}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.kv div{background:#f8faff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14.5px}
+.kv small{display:block;color:var(--mut);font-size:12.5px;font-weight:700;margin-bottom:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.good,.bad{border-radius:10px;padding:10px 14px;font-size:14.5px}
+.good{background:#eaf7ef;border:1px solid #bfe3cd}.bad{background:var(--pink);border:1px solid var(--pinkl)}
+.good b{color:var(--ok)}.bad b{color:var(--pinkt)}
+.good ul,.bad ul{margin:4px 0 0 18px;padding:0}
+/* 체험 */
+.demo{background:#fbfcff;border:1.5px dashed #b9c8ea;border-radius:12px;padding:14px 16px;margin:14px 0}
+.demo h4{margin:0 0 8px;font-size:15px;color:var(--pri)}
+.demo .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.demo label{display:block;font-size:13px;color:var(--mut);margin-bottom:2px}
+.demo input,.demo select{font:inherit;font-size:15px;padding:6px 8px;border:1px solid #c9d3e6;border-radius:8px;width:110px;background:#fff}
+.demo input.w{width:150px}
+.res{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
+.res b.big{font-size:22px;color:var(--pri)}
+details.faq{border-bottom:1px solid var(--line);padding:2px 0}
+details.faq summary{cursor:pointer;font-weight:700;padding:10px 0}
+details.faq p{margin:0 0 12px;color:#3a4660;font-size:15px}
+.contact{background:linear-gradient(135deg,#fff0f4,#e8effc);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+.ph{border:2px dashed #e8a33d;background:#fff8e6;padding:8px 12px;border-radius:8px;display:inline-block;font-size:14.5px}
+footer{margin-top:40px;color:var(--mut);font-size:13.5px;border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:820px){.g2,.g3,.two,.kv{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:27px}}
+@media print{.top,.demo,.tabs{display:none}.panel{display:block!important;page-break-inside:avoid}body{background:#fff}}
+</style>
+</head>
+<body>
+<script>var CONTACT_EMAIL='gmlsql2023@gmail.com';/* ← 문의 메일 주소를 이 따옴표 안에 입력하세요. 예: var CONTACT_EMAIL='hello@example.com'; */</script>
+
+<header class="top"><div class="in">
+ <b>성과금배분을 위한 개인별 성과평가 · 사용설명</b>
+ <nav>
+  <a href="#purpose">사용 목적</a><a href="#flow">진행 순서</a><a href="#eval">평가별 이해</a><a href="#mode">평가 방식</a><a href="#roles">역할별 안내</a><a href="#outputs">출력물</a><a href="#safe">보관·한계</a><a href="#faq">자주 묻는 질문</a><a href="#contact">문의</a>
+ </nav>
+ <a class="cta" href="index.html">도구 열기</a>
+</div></header>
+
+<main>
+<div class="hero">
+ <div style="font-size:14px;color:var(--mut);margin-bottom:8px">인사실무자가 직접 쓰려고 만들어 보는 시리즈</div>
+ <h1>평가 기준을 공개하고,<br>점수와 성과배분까지 한 번에 계산합니다</h1>
+ <p>KPI 달성률, 상급자 평가, 다면(동료) 평가, 자기평가를 모아 개인별 총점과 성과급 배분 금액을 계산하는 도구입니다. 설치나 가입 없이 브라우저에서 바로 쓰고, 입력한 내용은 내 컴퓨터 안에서만 처리됩니다.</p>
+ <div class="badges"><span>가입·설치 없음</span><span>서버 전송 없음</span><span>같은 입력 = 같은 결과</span><span>엑셀 양식 왕복</span><span>개인별 1인 1쪽 출력</span></div>
+ <div class="row"><a class="btn p" href="index.html">도구 열기</a><a class="btn" href="#eval">평가별 계산 방식 보기</a></div>
+</div>
+
+<!-- 1. 목적 -->
+<section id="purpose">
+ <h2>1. 이 도구를 만든 목적</h2>
+ <p class="sub">성과급을 나눌 때 가장 어려운 것은 계산이 아니라 "왜 이 금액인가"를 설명하는 일입니다.</p>
+ <div class="grid g3">
+  <div class="mini"><h4>설명할 수 있는 평가</h4><p>어떤 항목을, 몇 %씩, 어떤 계산식으로 반영했는지가 화면과 출력물에 그대로 남습니다. 같은 입력이면 누가 계산해도 같은 결과가 나옵니다.</p></div>
+  <div class="mini"><h4>평가에서 면담, 보상까지 한 흐름</h4><p>평가 기준 설정, 점수 수집, 면담용 성장 자료, 성과배분 금액 계산, 개인별 출력까지 하나의 도구에서 이어집니다.</p></div>
+  <div class="mini"><h4>작은 조직의 수작업 대체</h4><p>엑셀을 여러 개 오가며 하던 취합과 검산을 줄입니다. 대상자 50명 이하, 부서당 10명 이하 조직을 기준으로 만들었습니다.</p></div>
+ </div>
+ <h3>이런 때 쓰세요</h3>
+ <div class="grid g2">
+  <div class="mini"><h4>연 1회·반기 성과급 배분</h4><p>부서별 재원을 점수에 따라 나누고, 개인별 지급 내역서를 한 번에 만듭니다.</p></div>
+  <div class="mini"><h4>평가제도를 처음 도입하는 시범 운영</h4><p>직무별 프리셋으로 항목과 비중을 채우고, 예시 데이터로 전체 흐름을 먼저 둘러볼 수 있습니다.</p></div>
+  <div class="mini"><h4>다면평가를 처음 해 보는 조직</h4><p>평가자별 엑셀 양식을 배부하고 회신 파일을 올리면 순위 중복·누락을 걸러 반영합니다.</p></div>
+  <div class="mini"><h4>KPI를 합의하고 운영하는 영업·개발 조직</h4><p>KPI 합의서, 중간 점검(골든미팅) 기록, 평가자 가이드까지 문서로 출력합니다.</p></div>
+ </div>
+ <div class="note"><b>쓰기 전에 알아 둘 것.</b> 이 도구는 계산과 문서 작성을 돕는 참고용 도구입니다. 계산 결과에는 법적 효력이 없고, 성과급 지급 기준은 취업규칙이나 성과급 규정에 미리 정해 두어야 합니다. 대규모 조직의 인사 시스템을 대체하려는 도구가 아닙니다.</div>
+</section>
+
+<!-- 2. 흐름 -->
+<section id="flow">
+ <h2>2. 진행 순서 (7단계)</h2>
+ <p class="sub">화면 위의 단계 표시줄을 따라 앞에서부터 입력하면 됩니다. 끝낸 단계는 연분홍색으로 표시됩니다.</p>
+ <div class="steps">
+  <div><b><span class="n">1</span>기본 설정</b>회사 이름, 평가 주기, 기준일. 처음이면 예시 불러오기로 둘러보기.</div>
+  <div><b><span class="n">2</span>대상자</b>평가받는 사람, 부서, 부서별 재원, 동료 평가자 지정.</div>
+  <div><b><span class="n">3</span>항목·KPI</b>평가 항목과 비중, 동료 평가·자기평가 기준, KPI. 직무 프리셋 선택. 엑셀 양식 받기.</div>
+  <div><b><span class="n">4</span>점수 입력</b>상급자·KPI 점수 입력, 회신받은 엑셀 올리기, 중간 점검 기록, 제출 현황.</div>
+  <div><b><span class="n">5</span>배분 설정</b>배분 방식(점수 비례·등급), 최소 지급률, 직위 배수.</div>
+  <div><b><span class="n">6</span>검토·확정</b>점수 분포 확인, 사장 조정과 사유, 캘리브레이션 점검, 등급 확정.</div>
+  <div><b><span class="n">7</span>출력</b>개인별 보상용·성장용, 관리자용 전체표, 합의서, 복합평가표.</div>
+ </div>
+ <h3>총점은 이런 구조로 만들어집니다</h3>
+ <p style="margin:0 0 4px;color:var(--mut)">영업 B2B SaaS 프리셋의 예입니다. 항목과 비중은 회사에 맞게 바꿀 수 있습니다.</p>
+ <div class="bar" role="img" aria-label="성과 55퍼센트, 역량 25퍼센트, 동료 평가 15퍼센트, 조직 기여 5퍼센트">
+  <span style="width:55%;background:#2457c5">성과(KPI) 55%</span><span style="width:25%;background:#4a7bd8">역량 25%</span><span style="width:15%;background:#d9739a">동료 15%</span><span style="width:5%;background:#9b3a5a"></span>
+ </div>
+ <div class="legend"><span>■ 성과(KPI) 55% — 지표형</span><span>■ 역량 25% — 상급자 평가</span><span>■ 동료 평가 15% — 다면평가 (기준 3개)</span><span>■ 조직 기여 5% — 가점</span></div>
+</section>
+
+<!-- 3. 평가별 이해 -->
+<section id="eval">
+ <h2>3. 평가별 이해</h2>
+ <p class="sub">평가 종류마다 누가 무엇을 입력하고, 점수가 어떻게 계산되는지 정리했습니다. 아래 체험 칸에 숫자를 넣어 보면 도구와 같은 계산 결과를 바로 볼 수 있습니다.</p>
+ <div class="card">
+  <div class="tabs" role="tablist" aria-label="평가 종류">
+   <button role="tab" id="t-kpi" aria-selected="true" aria-controls="p-kpi">지표형 (KPI)</button>
+   <button role="tab" id="t-sup" aria-selected="false" aria-controls="p-sup">상급자 평가</button>
+   <button role="tab" id="t-peer" aria-selected="false" aria-controls="p-peer">다면(동료) 평가</button>
+   <button role="tab" id="t-self" aria-selected="false" aria-controls="p-self">자기평가</button>
+   <button role="tab" id="t-auto" aria-selected="false" aria-controls="p-auto">자동 계산 항목</button>
+   <button role="tab" id="t-pay" aria-selected="false" aria-controls="p-pay">총점과 성과배분</button>
+  </div>
+
+  <!-- KPI -->
+  <div class="panel on" id="p-kpi" role="tabpanel" aria-labelledby="t-kpi">
+   <h3 style="margin-top:6px">지표형 평가 — 숫자로 확인되는 성과를 목표와 비교합니다</h3>
+   <p>매출, 가동률, 결함 건수처럼 숫자로 측정되는 성과가 목표를 얼마나 달성했는지를 점수로 바꿉니다. 사람의 판단이 들어가지 않으므로 가장 객관적인 평가입니다. 대신 목표를 처음에 얼마나 합리적으로 합의했는지가 결과를 좌우합니다.</p>
+   <div class="kv">
+    <div><small>누가 입력하나</small>3단계에서 담당자가 KPI를 정하고, 4단계에서 사람별(팀 KPI는 팀별) 실적을 입력합니다.</div>
+    <div><small>무엇을 정하나</small>KPI 이름, 산식, 데이터 소스, 목표, 가중치, 높을수록·낮을수록 좋음, 개인·팀 구분, 선행·후행 구분.</div>
+    <div><small>도구에서 어디</small>3단계 KPI 카드, 4단계 "상급자·KPI 점수" 탭, 7단계 KPI 합의서 출력.</div>
+   </div>
+   <h3>점수가 되는 과정</h3>
+   <ol>
+    <li><b>달성률</b>을 구합니다.<span class="f">달성률 = 실적 ÷ 목표 × 100 (낮을수록 좋은 지표는 목표 ÷ 실적 × 100, 실적이 0이면 120)</span></li>
+    <li>달성률은 <b>0~120% 범위</b>로 제한합니다. 크게 초과해도 120%까지만 인정해서 한 지표가 총점을 지나치게 끌어올리지 못하게 합니다.</li>
+    <li>KPI별 달성률을 <b>가중치로 가중평균</b>한 값이 KPI 항목 점수가 됩니다. KPI 가중치 합계는 100이어야 합니다.</li>
+    <li>이 점수에 항목 비중(예: 55%)을 곱해 총점에 더합니다.</li>
+   </ol>
+   <div class="tw"><table>
+    <tr><th>KPI</th><th>방향</th><th class="r">목표</th><th class="r">실적</th><th class="r">달성률</th><th class="r">가중치</th><th class="r">반영</th></tr>
+    <tr><td>매출 달성률</td><td>높을수록</td><td class="r">100</td><td class="r">92</td><td class="r">92.0</td><td class="r">50</td><td class="r">46.0</td></tr>
+    <tr><td>파이프라인 충족률</td><td>높을수록</td><td class="r">300</td><td class="r">330</td><td class="r">110.0</td><td class="r">30</td><td class="r">33.0</td></tr>
+    <tr><td>결함률(%)</td><td>낮을수록</td><td class="r">1</td><td class="r">1.25</td><td class="r">80.0</td><td class="r">20</td><td class="r">16.0</td></tr>
+    <tr><th colspan="6" class="r">KPI 항목 점수</th><th class="r">95.0</th></tr>
+   </table></div>
+   <div class="demo"><h4>체험: 달성률 계산</h4>
+    <div class="row">
+     <div><label>방향</label><select id="k-dir"><option value="hi">높을수록 좋음</option><option value="lo">낮을수록 좋음</option></select></div>
+     <div><label>목표</label><input id="k-t" type="number" value="100" step="any"></div>
+     <div><label>실적</label><input id="k-a" type="number" value="92" step="any"></div>
+    </div>
+    <div class="res" id="k-out"></div>
+   </div>
+   <div class="two">
+    <div class="good"><b>이렇게 쓰세요</b><ul><li>KPI는 3~5개를 권장합니다. 6개 이상이면 도구가 경고를 표시합니다.</li><li>평가 기간 시작 전에 KPI 합의서(서명란 포함)를 출력해 목표를 합의합니다.</li><li>선행지표(파이프라인, 제안 건수)와 후행지표(매출, 유지율)를 섞어 과정과 결과를 함께 봅니다.</li><li>데이터 소스(CRM, ERP 등)를 합의서에 적어 두면 분쟁이 줄어듭니다.</li></ul></div>
+    <div class="bad"><b>주의하세요</b><ul><li>목표 없이 실적만 입력하면 계산되지 않습니다(목표 0 이하는 오류).</li><li>팀 KPI는 같은 부서 전원이 같은 실적을 받으므로 개인 차이는 다른 항목에서 나타납니다.</li><li>목표를 낮게 잡는 것을 막을 수 있는 건 합의 과정뿐이며, 도구가 목표의 적정성을 판단하지는 않습니다.</li></ul></div>
+   </div>
+  </div>
+
+  <!-- 상급자 -->
+  <div class="panel" id="p-sup" role="tabpanel" aria-labelledby="t-sup">
+   <h3 style="margin-top:6px">상급자 평가 — 숫자로 잡히지 않는 역량과 태도를 0~100점으로 평가합니다</h3>
+   <p>업무 완성도, 책임감, 전문성처럼 숫자로만 보기 어려운 부분을 리더(상급자·사장)가 평가합니다. 항목마다 "어떤 행동이면 높은 점수인지"를 기준 문장으로 적어 두고, 그 기준에 맞춰 점수를 줍니다.</p>
+   <div class="kv">
+    <div><small>누가 입력하나</small>1차 평가자(리더)나 사장이 4단계에서 사람별로 입력합니다.</div>
+    <div><small>무엇을 정하나</small>항목 이름, 비중, 기준 문장(관찰할 수 있는 행동). 직무 프리셋의 기본 문장을 고쳐 쓸 수 있습니다.</div>
+    <div><small>도구에서 어디</small>3단계 항목 표, 4단계 "상급자·KPI 점수" 탭, 6단계 캘리브레이션 점검.</div>
+   </div>
+   <h3>점수가 되는 과정</h3>
+   <ol>
+    <li>항목마다 <b>0~100점</b>을 입력합니다. 범위를 벗어난 값은 0~100으로 보정됩니다.</li>
+    <li>입력한 점수가 그대로 항목 점수가 되고, 항목 비중을 곱해 총점에 더합니다.</li>
+    <li><b>가점(조직 기여)</b> 항목도 같은 방식으로 0~100점을 입력합니다. 신규 입사자 지원, 개선 제안 같은 활동을 비중 5~10% 정도로 반영하는 용도입니다.</li>
+    <li>모든 점수가 모이면 6단계에서 부서 안의 분포를 확인하고, 필요하면 사장이 사유를 적어 조정합니다.</li>
+   </ol>
+   <div class="tip"><b>평가자가 흔히 하는 5가지 실수</b>를 평가자 가이드로 출력할 수 있습니다. 관대화(후하게 주기), 가혹화(박하게 주기), 중심화(중간에 몰기), 상동(집단 선입견), 최신(최근 일만 기억)이며, 오류별 예방 수칙과 "나쁜 평가 vs 좋은 평가" 문장 비교가 들어 있습니다.</div>
+   <div class="two">
+    <div class="good"><b>이렇게 쓰세요</b><ul><li>점수의 근거를 기록과 사실로 남깁니다(언제, 무엇을, 어떤 결과).</li><li>기준 문장을 평가자 모두에게 먼저 공유합니다.</li><li>6단계 캘리브레이션 점검표로 부서 간 분포를 비교합니다.</li></ul></div>
+    <div class="bad"><b>주의하세요</b><ul><li>근무시간, 야근량, 성격·인상은 기준으로 삼지 않도록 화면에서 안내합니다.</li><li>한 사람이 모든 항목에 비슷한 점수를 주면 변별력이 떨어집니다.</li><li>상급자 점수는 평가자 한 사람의 판단이므로 다면평가나 자기평가와 함께 보면 균형이 잡힙니다.</li></ul></div>
+   </div>
+  </div>
+
+  <!-- 동료 -->
+  <div class="panel" id="p-peer" role="tabpanel" aria-labelledby="t-peer">
+   <h3 style="margin-top:6px">다면(동료) 평가 — 같이 일하는 동료의 관점을 기준별로 반영합니다</h3>
+   <p>같은 부서 동료들이 서로를 평가합니다. 평가 기준마다 따로 평가하며(한 기준에서 높다고 다른 기준에서도 높을 필요가 없습니다), 본인은 평가하지 않습니다. 평가자가 보낸 엑셀 파일을 올리면 자동으로 반영됩니다.</p>
+   <div class="kv">
+    <div><small>누가 입력하나</small>지정된 동료 평가자가 엑셀 양식에 작성해 회신하고, 담당자가 4단계에서 올립니다.</div>
+    <div><small>무엇을 정하나</small>평가 기준(이름·관찰 질문), 척도(순위 또는 5점), 비중, 평가자, 평가 그룹, 서술 피드백 사용 여부.</div>
+    <div><small>도구에서 어디</small>3단계 다면평가 설정 카드(기준 추가·예시 불러오기), 4단계 "동료 평가" 탭.</div>
+   </div>
+   <h3>점수가 되는 과정</h3>
+   <ol>
+    <li><b>환산</b> — 평가자가 준 순위나 점수를 100점 기준으로 바꿉니다.
+     <span class="f">순위 방식: 점수 = 100 − (순위 − 1) ÷ (M − 1) × W &nbsp;(M = 순위를 매기는 사람 수, W = 격차 폭, 기본 30)</span>
+     <span class="f">5점 방식: 점수 = (점수 − 1) ÷ 4 × 100 &nbsp;(5점 = 100, 4점 = 75, 3점 = 50, 2점 = 25, 1점 = 0)</span>
+    </li>
+    <li><b>절사평균</b> — 한 사람에게 평가자가 4명 이상이면 가장 높은 점수와 낮은 점수를 하나씩 빼고 평균합니다. 한 평가자가 결과를 좌우하지 못하게 하려는 장치입니다.</li>
+    <li><b>평균 100 환산</b>(선택, 기본 켜짐) — 평가 그룹 전체 평균을 100으로 맞춥니다. 평가자들이 전반적으로 후하거나 박해도 그 영향이 상쇄됩니다. 그룹 평균보다 높으면 100을 넘을 수 있습니다.</li>
+    <li>기준별 점수의 평균이 동료 평가 항목 점수가 되고, 비중을 곱해 총점에 더합니다.</li>
+   </ol>
+   <div class="demo"><h4>체험 ①: 순위·점수 환산</h4>
+    <div class="row">
+     <div><label>방식</label><select id="p-mode"><option value="rank">순위 방식</option><option value="five">5점 방식</option></select></div>
+     <div id="p-mwrap"><label>평가 대상 수 M</label><input id="p-m" type="number" min="2" max="12" value="5"></div>
+     <div id="p-wwrap"><label>격차 폭 W</label><input id="p-w" type="number" min="1" max="100" value="30"></div>
+     <div><label id="p-vlabel">순위</label><input id="p-v" type="number" min="1" value="2"></div>
+    </div>
+    <div class="res" id="p-out"></div>
+   </div>
+   <div class="demo"><h4>체험 ②: 절사평균과 평균 100 환산</h4>
+    <div class="row">
+     <div><label>한 사람이 받은 환산 점수 (쉼표로 구분)</label><input class="w" id="q-list" style="width:260px" value="100, 92.5, 85, 77.5, 100"></div>
+     <div><label>평가 그룹 전체 평균(환산 전)</label><input id="q-avg" type="number" value="80" step="any"></div>
+    </div>
+    <div class="res" id="q-out"></div>
+   </div>
+   <h3>평가 그룹은 이렇게 나뉩니다</h3>
+   <ul>
+    <li><b>부서별 교차평가</b> — 부서원이 3명 이상이면 부서 안에서 서로 평가합니다.</li>
+    <li><b>3명 미만 부서</b> — 다른 부서와 합쳐서 하나의 그룹으로 평가하거나, 상급자 점수로 대체합니다.</li>
+    <li><b>전체 모드</b> — 사장이 지정한 평가자가 전원을 평가합니다. 권장 평가자 수는 인원 ÷ 5(올림, 최대 10명)입니다.</li>
+   </ul>
+   <h3>서술 피드백과 성장 모드</h3>
+   <ul>
+    <li>평가 기준마다 서술 칸이 있습니다. 점수의 근거가 되는 <b>사실(언제 무엇을 했는지)</b>을 적도록 안내합니다. 서술은 <b>점수에 반영되지 않고</b>, 받는 사람에게는 평가자 이름 없이 성장 면담 자료로 전달됩니다.</li>
+    <li><b>성장 모드</b>를 켜면 다면 결과를 보상에는 반영하지 않고 성장 면담용으로만 씁니다.</li>
+   </ul>
+   <div class="two">
+    <div class="good"><b>이렇게 쓰세요</b><ul><li>동료 평가 비중은 30% 이하로 시작하는 것을 권장합니다.</li><li>평가 기준은 "관찰할 수 있는 행동"으로 적습니다(예: 약속한 시간 안에 답하고 결과를 공유하는가).</li><li>평가자 수가 많을수록 안정적입니다. 3명 이하이면 신뢰가 낮다는 경고가 나옵니다.</li></ul></div>
+    <div class="bad"><b>주의하세요</b><ul><li>비중이 30%를 넘으면 주의, 50%를 넘으면 강한 경고가 뜹니다. 친밀도 영향이나 점수 담합이 생길 수 있습니다.</li><li><b>익명성의 한계:</b> 직원에게는 평가자가 공개되지 않지만, 회신 엑셀 파일에는 평가자 이름이 있어 파일을 받는 사장·담당자는 알 수 있습니다.</li><li>보상과 직접 연결할수록 왜곡 위험이 커지므로 절사평균과 평균 100 환산을 함께 쓰는 것이 좋습니다.</li></ul></div>
+   </div>
+  </div>
+
+  <!-- 자기평가 -->
+  <div class="panel" id="p-self" role="tabpanel" aria-labelledby="t-self">
+   <h3 style="margin-top:6px">자기평가 — 근거를 적은 만큼만 인정하는 본인의 평가입니다</h3>
+   <p>평가받는 사람이 기준마다 "내가 한 일, 그 일을 확인할 수 있는 근거 위치, 결과, 점수(1~5)"를 적습니다. 본인이 보는 성과와 상급자가 보는 성과의 차이를 면담에서 확인하는 것이 주된 목적이라, 기본은 <b>점수에 반영하지 않습니다(참고용 0%)</b>.</p>
+   <div class="kv">
+    <div><small>누가 입력하나</small>평가받는 본인이 엑셀 양식에 작성해 회신하고, 담당자가 4단계에서 올립니다.</div>
+    <div><small>무엇을 정하나</small>자기평가 기준(이름·기준 문장). 일반·영업직·개발직 예시를 불러오거나 직접 입력합니다. 반영 비중.</div>
+    <div><small>도구에서 어디</small>3단계 자기평가 카드, 4단계 "자기평가" 탭. 엑셀에는 작성 예시 시트가 함께 들어 있습니다.</div>
+   </div>
+   <h3>점수가 되는 과정</h3>
+   <ol>
+    <li><b>근거 위치(문서·기록·링크 이름)를 적은 기준만</b> 점수로 인정합니다. 근거 없이 점수만 준 기준은 제외하고 면담 안건으로 넘깁니다. 후하게 주는 경향을 막으려는 규칙입니다.</li>
+    <li>인정된 기준의 평균 점수(1~5)를 100점으로 환산합니다.<span class="f">환산 = (평균 − 1) ÷ 4 × 100 &nbsp;(예: 평균 4점 → 75점)</span></li>
+    <li>반영 비중을 0%보다 크게 정했다면 총점에 섞습니다.<span class="f">총점 = 기존 총점 × (1 − 비중) + 자기평가 환산 × 비중</span></li>
+    <li>자기 점수와 상급자 점수(1~5점으로 환산)가 <b>1점을 넘게 차이</b>나면 면담 안건으로 표시합니다. 자기 점수가 높다는 이유만으로 감점하지는 않습니다.</li>
+   </ol>
+   <div class="demo"><h4>체험: 자기평가 반영</h4>
+    <div class="row">
+     <div><label>근거 있는 기준의 평균(1~5)</label><input id="s-avg" type="number" min="1" max="5" step="0.1" value="4"></div>
+     <div><label>기존 총점</label><input id="s-base" type="number" value="80" step="any"></div>
+     <div><label>반영 비중(%)</label><input id="s-w" type="number" min="0" max="100" value="10"></div>
+    </div>
+    <div class="res" id="s-out"></div>
+   </div>
+   <div class="two">
+    <div class="good"><b>이렇게 쓰세요</b><ul><li>비중은 0%(참고용)로 두고 면담 자료로 쓰는 것을 권장합니다.</li><li>근거 위치에는 파일명, 이슈 번호, 채널처럼 상대가 열어 볼 수 있는 것을 적도록 안내합니다.</li><li>"한 일"은 언제, 무엇을 했는지 구체적으로 적습니다.</li></ul></div>
+    <div class="bad"><b>주의하세요</b><ul><li>스스로에게 후하게 주는 경향이 있어 비중을 높이면 점수 변별력이 떨어질 수 있습니다.</li><li>근거를 적지 못한 기준은 점수로 인정되지 않으니, 안내문에서 이 점을 미리 알려 주세요.</li></ul></div>
+   </div>
+  </div>
+
+  <!-- 자동 -->
+  <div class="panel" id="p-auto" role="tabpanel" aria-labelledby="t-auto">
+   <h3 style="margin-top:6px">자동 계산 항목 — 출근율과 근속기간은 입력값으로 계산합니다</h3>
+   <p>사람이 판단하지 않는 항목입니다. 출근율과 입사일만 입력하면 도구가 점수로 바꿉니다. 필요한 조직에서만 켜서 쓰고, 비중은 작게 두는 것이 일반적입니다.</p>
+   <div class="kv">
+    <div><small>출근율</small>하한(기본 90%) 이상이면 하한 대비 비율로 0~100점. 하한 이하는 0점.</div>
+    <div><small>근속기간</small>기준일 기준 대상자 중 가장 짧은 사람(0점)과 가장 긴 사람(100점) 사이에서 직선으로 계산. 모두 같으면 100점.</div>
+    <div><small>직위 배수(선택)</small>직위별로 지급 가중에 곱하는 배수를 5단계에서 정할 수 있습니다.</div>
+   </div>
+   <span class="f">출근율 점수 = (출근율 − 하한) ÷ (100 − 하한) × 100 &nbsp;(0~100)</span>
+   <div class="demo"><h4>체험: 출근율 점수</h4>
+    <div class="row">
+     <div><label>출근율(%)</label><input id="a-r" type="number" value="95" step="any"></div>
+     <div><label>하한(%)</label><input id="a-f" type="number" value="90" step="any"></div>
+    </div>
+    <div class="res" id="a-out"></div>
+   </div>
+   <div class="note">근속·출근을 평가 항목으로 쓸지는 회사의 정책입니다. 연차나 출근 사유(휴가, 육아, 질병 등)가 불이익으로 이어지지 않는지 취업규칙과 함께 확인해 주세요.</div>
+  </div>
+
+  <!-- 총점/배분 -->
+  <div class="panel" id="p-pay" role="tabpanel" aria-labelledby="t-pay">
+   <h3 style="margin-top:6px">총점과 성과배분 — 점수가 금액이 되는 과정입니다</h3>
+   <p>항목별 점수에 비중을 곱해 총점을 만들고, 부서별 재원을 총점에 따라 나눕니다. 모든 계산식은 6단계 화면과 출력물에 함께 표시됩니다.</p>
+   <h3>① 총점</h3>
+   <span class="f">총점 = Σ (항목 점수 × 비중 ÷ 켜진 항목 비중의 합) + 사장 조정(±) &nbsp;/ 상한 설정 시 상한 적용</span>
+   <ul>
+    <li>평가 방식을 바꾸면 쓰지 않는 항목이 빠지고, 남은 항목의 비중은 합계 100으로 자동 환산됩니다.</li>
+    <li><b>사장 조정</b>은 기본 ±10점 이내이고, <b>사유를 적어야</b> 계산이 진행됩니다. 한도와 상한은 설정에서 바꿀 수 있습니다.</li>
+   </ul>
+   <div class="demo"><h4>체험 ①: 총점 계산</h4>
+    <div class="tw"><table style="max-width:560px">
+     <tr><th>항목</th><th class="r">점수</th><th class="r">비중</th></tr>
+     <tr><td>성과(KPI)</td><td class="r"><input class="tsc" data-i="0" type="number" value="95" step="any"></td><td class="r"><input class="twt" data-i="0" type="number" value="55" step="any"></td></tr>
+     <tr><td>역량(상급자)</td><td class="r"><input class="tsc" data-i="1" type="number" value="80" step="any"></td><td class="r"><input class="twt" data-i="1" type="number" value="25" step="any"></td></tr>
+     <tr><td>동료 평가</td><td class="r"><input class="tsc" data-i="2" type="number" value="110" step="any"></td><td class="r"><input class="twt" data-i="2" type="number" value="15" step="any"></td></tr>
+     <tr><td>조직 기여</td><td class="r"><input class="tsc" data-i="3" type="number" value="70" step="any"></td><td class="r"><input class="twt" data-i="3" type="number" value="5" step="any"></td></tr>
+    </table></div>
+    <div class="res" id="t-out"></div>
+   </div>
+   <h3>② 배분 방식 3가지</h3>
+   <div class="tw"><table>
+    <tr><th>방식</th><th>어떻게 나누나</th><th>잘 맞는 경우</th></tr>
+    <tr><td><b>점수 비례</b> (기본)</td><td>부서 평균 대비 총점 비율에 따라 지급 가중을 만들고, 부서 재원을 가중 비율로 나눕니다. 최소 지급률(기본 70%)이 하한입니다.</td><td>점수 차이를 금액에 부드럽게 반영하고 싶을 때</td></tr>
+    <tr><td><b>강제 할당</b></td><td>점수 순으로 등급(기본 S 10%·A 20%·B 40%·C 20%·D 10%)을 정원대로 배정하고 등급별로 지급률을 다르게 합니다. 경계 동점은 사장이 직접 정합니다.</td><td>등급 문화가 있고 분포를 통제해야 할 때</td></tr>
+    <tr><td><b>혼합형</b></td><td>상위 등급(S·A)은 비율로 정하고, 나머지는 기준 점수(C·D 기준)로 가릅니다.</td><td>상위 성과자만 확실히 구분하고 싶을 때</td></tr>
+   </table></div>
+   <span class="f">점수 비례 지급 가중 = 최소지급률 + (1 − 최소지급률) × (1 + 격차계수 × (총점 ÷ 부서 평균 − 1)), 하한은 최소지급률<br>개인 지급액 = 부서 재원 × 지급 가중 ÷ 부서 전체 지급 가중의 합 (원 단위 반올림, 마지막 사람이 차액을 맞춤)</span>
+   <div class="demo"><h4>체험 ②: 점수 비례 배분</h4>
+    <div class="row">
+     <div><label>부서 재원(원)</label><input class="w" id="b-bud" type="number" value="40000000"></div>
+     <div><label>최소 지급률(%)</label><input id="b-min" type="number" value="70" min="0" max="100"></div>
+     <div><label>격차계수</label><input id="b-gap" type="number" value="1" step="0.1"></div>
+    </div>
+    <div class="tw"><table style="max-width:560px;margin-top:10px">
+     <tr><th>이름</th><th class="r">총점</th><th class="r">지급액(원)</th><th class="r">지급률</th></tr>
+     <tr><td>가</td><td class="r"><input class="bs" type="number" value="90" step="any"></td><td class="r" id="b-p0"></td><td class="r" id="b-r0"></td></tr>
+     <tr><td>나</td><td class="r"><input class="bs" type="number" value="80" step="any"></td><td class="r" id="b-p1"></td><td class="r" id="b-r1"></td></tr>
+     <tr><td>다</td><td class="r"><input class="bs" type="number" value="70" step="any"></td><td class="r" id="b-p2"></td><td class="r" id="b-r2"></td></tr>
+     <tr><td>라</td><td class="r"><input class="bs" type="number" value="60" step="any"></td><td class="r" id="b-p3"></td><td class="r" id="b-r3"></td></tr>
+    </table></div>
+    <div class="res" id="b-out"></div>
+   </div>
+   <h3>③ 재원</h3>
+   <ul>
+    <li><b>부서별</b> 재원을 직접 입력하거나, <b>전사 총액을 인원 비례</b>로 나눌 수 있습니다(나눈 뒤 부서별 금액을 고칠 수 있습니다).</li>
+    <li><b>전체 모드</b>에서는 전사를 한 덩어리로 보고 한 번에 배분합니다.</li>
+   </ul>
+   <div class="note">부서원이 3명 미만이거나 10명을 넘으면 점수 차이의 신뢰와 해석에 유의하라는 경고가 표시됩니다. 계산은 진행되지만 결과의 신뢰도를 사람이 확인해야 합니다.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 4. 평가 방식 -->
+<section id="mode">
+ <h2>4. 평가 방식 고르기</h2>
+ <p class="sub">세 가지 방식을 모두 쓸 수 있고, 언제든 바꿀 수 있습니다. 바꿔도 입력한 값은 지워지지 않고 쓰지 않는 항목만 계산에서 빠집니다.</p>
+ <div class="grid g3">
+  <div class="mini"><h4>1안. 합산 평가 (복합형)</h4><p>KPI, 상급자 평가, 동료 평가 등을 비중대로 합쳐 한 점수를 만듭니다. 대부분의 조직에 맞고 처음 시작하기에 적합합니다.</p></div>
+  <div class="mini"><h4>2안-가. 지표형만</h4><p>동료 평가 없이 지표 항목만 씁니다. 사장이나 리더가 평가하는 방식에 가깝고 운영이 가장 단순합니다.</p></div>
+  <div class="mini"><h4>2안-나. 다면평가형만</h4><p>동료 평가 점수만 씁니다. 구성원 참여로 수용성을 높일 수 있지만 친밀도와 담합의 영향을 받을 수 있어 신중하게 쓰세요.</p></div>
+ </div>
+ <h3>직무 프리셋 (3단계에서 한 번에 채우기)</h3>
+ <div class="tw"><table>
+  <tr><th>프리셋</th><th>항목 구성 (비중)</th><th>KPI</th></tr>
+  <tr><td>일반 사무·지원</td><td>업무 완성도 35 · 협업·소통(동료) 25 · 책임감·태도 20 · 전문성·성장 10 · 조직 기여 10</td><td>없음</td></tr>
+  <tr><td>IT 개발</td><td>성과(KPI·일정) 50 · 역량(상급자) 30 · 동료 협업 15 · 조직 기여 5</td><td>가동률, 버그 발생률, 테스트 커버리지, 배포 주기</td></tr>
+  <tr><td>영업(일반)</td><td>성과 55 · 역량 25 · 동료·유관부서 협업 15 · 조직 기여 5</td><td>매출 달성률, 파이프라인, 유효 미팅·제안, 재계약률</td></tr>
+  <tr><td>영업 · B2B SaaS·솔루션</td><td>성과 55 · 역량 25 · 동료 평가 15(기준 3개 × 5) · 조직 기여 5</td><td>매출 달성률(ARR), 딜 성사율·갱신률, 파이프라인, 데모·PoC</td></tr>
+  <tr><td>영업 · B2B 제조 영업</td><td>성과 60 · 역량 25 · 동료 평가 10(4·3·3) · 조직 기여 5</td><td>매출 달성률, 거래처 유지율, 견적 정확도·납기 준수, 신규 거래처 발굴</td></tr>
+ </table></div>
+ <p class="sub">프리셋은 시작점입니다. 항목 이름, 비중, 기준 문장, KPI는 모두 회사에 맞게 고칠 수 있습니다.</p>
+</section>
+
+<!-- 5. 역할 -->
+<section id="roles">
+ <h2>5. 역할별 안내</h2>
+ <div class="grid g3">
+  <div class="mini"><h4>사장·담당자</h4><ul style="margin:6px 0 0 18px;padding:0;color:var(--mut);font-size:14.5px"><li>1~3단계에서 기준 설정</li><li>평가 양식(엑셀·종이) 배부</li><li>회신 파일 업로드와 제출 현황 확인</li><li>점수 입력, 조정, 확정</li><li>개인별 출력 배부</li></ul></div>
+  <div class="mini"><h4>평가자(리더·동료)</h4><ul style="margin:6px 0 0 18px;padding:0;color:var(--mut);font-size:14.5px"><li>받은 엑셀 양식을 열고 [편집 사용] 클릭</li><li>기준마다 순위나 점수 입력, 서술(선택)</li><li>"제출 가능"이 되면 사장에게 회신</li><li>파일 이름·시트·숨겨진 열은 바꾸지 않기</li></ul></div>
+  <div class="mini"><h4>평가받는 직원</h4><ul style="margin:6px 0 0 18px;padding:0;color:var(--mut);font-size:14.5px"><li>자기평가 엑셀 작성(근거 위치 포함)</li><li>KPI 합의서 확인과 서명</li><li>결과 확정 후 개인용 출력 수령</li><li>다른 사람의 정보는 볼 수 없음</li></ul></div>
+ </div>
+ <h3>엑셀 양식 흐름 (동료 평가·자기평가 공통)</h3>
+ <div class="grid g3">
+  <div class="mini"><h4>① 양식 받기</h4><p>3단계 또는 4단계에서 "이름이 들어간 배부용 양식(ZIP)"을 받습니다. 질문지만 먼저 보려면 "빈 양식(견본)"을 받으세요. 견본은 업로드되지 않습니다.</p></div>
+  <div class="mini"><h4>② 배부와 회신</h4><p>평가자·직원에게 각자 파일을 보내고 작성본을 회신받습니다. 메일이나 메신저 전달은 사람이 직접 합니다(도구는 서버가 없습니다).</p></div>
+  <div class="mini"><h4>③ 올리기</h4><p>4단계 "동료 평가"·"자기평가" 탭의 "작성된 엑셀 올리기"로 여러 파일을 한꺼번에 올립니다. 순위 중복, 누락, 범위 오류는 파일별로 알려 줍니다.</p></div>
+ </div>
+ <div class="note">엑셀을 쓸 수 없는 평가자가 있을 때만 4단계의 "예외: 화면에서 직접 입력"을 씁니다. 평가자가 담당자 PC 앞에서 입력하거나, 종이 평가 용지를 받아 담당자가 옮겨 적어야 합니다.</div>
+</section>
+
+<!-- 6. 출력물 -->
+<section id="outputs">
+ <h2>6. 출력물</h2>
+ <p class="sub">모든 출력은 인쇄 창에서 "PDF로 저장"을 고르면 PDF가 됩니다. 개인용 출력에는 본인 정보만 들어갑니다.</p>
+ <div class="grid g2">
+  <div class="mini"><h4>개인용 (직원에게 배부 가능)</h4><p><b>보상용</b>: 본인 점수, 부서 평균, 지급액, 계산식. <b>성장용</b>: 지급액 없이 강점·성장 과제와 받은 서술 피드백(평가자 비공개). 모두 1인 1쪽이며 다른 사람의 이름·점수·지급액은 나오지 않습니다.</p></div>
+  <div class="mini"><h4>KPI 합의서 (1인 1쪽)</h4><p>영업 유형, 담당 구역, 할당량, KPI 산식·소스·목표·비중, 멤버 다짐과 리더 지원 약속, 서명란, 합의일.</p></div>
+  <div class="mini"><h4>관리자용 (직원에게 배부 금지)</h4><p><b>전체표</b>: 전원의 점수와 지급액. <b>복합평가표</b>: 항목별 점수, 종합 평가 의견(성과·강점 / 개선·보완점 / 총평·차기 과제), 최종 등급, 이의 제기 안내. <b>캘리브레이션 점검표</b>.</p></div>
+  <div class="mini"><h4>운영 문서</h4><p><b>평가자 가이드</b>(5대 평가 오류, 나쁜 평가 vs 좋은 평가, 피드백 작성 틀, 체크리스트), <b>중간 점검(골든미팅) 기록</b>, <b>평가 용지</b>(종이용), <b>평가 안내문</b>, 엑셀 양식 ZIP, CSV 내려받기.</p></div>
+ </div>
+</section>
+
+<!-- 7. 보관 한계 -->
+<section id="safe">
+ <h2>7. 데이터 보관과 한계</h2>
+ <div class="grid g2">
+  <div class="card"><h3 style="margin-top:0">데이터는 어디에 저장되나요</h3>
+   <ul style="margin:0 0 0 18px;padding:0">
+    <li>입력한 내용은 <b>이 컴퓨터의 이 브라우저 안</b>에만 저장되고 서버로 보내지 않습니다.</li>
+    <li>브라우저 데이터를 지우거나 다른 컴퓨터에서 열면 보이지 않습니다. <b>"내용 저장(JSON)"</b>으로 백업하고, 필요할 때 "불러오기"로 복원하세요.</li>
+    <li>백업 파일에는 평가자별 평가가 평문으로 들어 있으니 <b>사장·담당자만 보관</b>하세요.</li>
+    <li>"처음부터 다시"는 입력 내용을 모두 지우는 초기화입니다(확인 창이 한 번 뜹니다).</li>
+   </ul></div>
+  <div class="card"><h3 style="margin-top:0">한계를 알고 쓰세요</h3>
+   <ul style="margin:0 0 0 18px;padding:0">
+    <li>참고용 계산 도구이며 <b>법적 효력이 없습니다</b>. 성과급 규정과 함께 운영하세요.</li>
+    <li>대상자 50명 이하, 부서당 10명 이하를 기준으로 만들었습니다. 넘으면 경고가 표시됩니다.</li>
+    <li>동료 평가는 소규모 부서에서 점수가 크게 흔들릴 수 있고, 평가자가 적을수록 신뢰가 낮습니다.</li>
+    <li>평가 로직은 일반적인 인사평가 방식을 단순화한 것입니다. 중요한 보상 결정에 쓰기 전에는 소수 인원으로 시범 운영해 결과가 자사 판단과 맞는지 확인하세요.</li>
+    <li>엑셀 양식은 PC용 Excel에서 확인했습니다. 최신 Chrome·Edge 브라우저 사용을 권장합니다.</li>
+   </ul></div>
+ </div>
+</section>
+
+<!-- 8. FAQ -->
+<section id="faq">
+ <h2>8. 자주 묻는 질문</h2>
+ <div class="card">
+  <details class="faq"><summary>설치나 가입이 필요한가요?</summary><p>아니요. 브라우저에서 페이지를 열면 바로 쓸 수 있습니다. 계정도 만들지 않습니다.</p></details>
+  <details class="faq"><summary>입력한 평가 데이터가 외부로 전송되나요?</summary><p>도구가 서버로 데이터를 보내지 않으며, 계산은 모두 브라우저 안에서 이뤄집니다. 저장은 내 브라우저(로컬 저장소)에만 됩니다.</p></details>
+  <details class="faq"><summary>동료 평가에서 누가 몇 점을 줬는지 직원에게 보이나요?</summary><p>직원에게 나가는 출력에는 환산된 점수와 서술 피드백만 나오고 평가자 이름은 나오지 않습니다. 다만 회신 엑셀 파일은 평가자 이름이 담긴 파일이라, 그 파일을 받는 담당자·사장에게는 보입니다.</p></details>
+  <details class="faq"><summary>자기평가는 점수에 들어가나요?</summary><p>기본은 0%(참고용)입니다. 반영 비중을 정하면 근거 위치를 적은 기준만 환산해 그 비중만큼 총점에 섞입니다.</p></details>
+  <details class="faq"><summary>서술 피드백은 점수에 들어가나요?</summary><p>아니요. 점수에 반영되지 않고 성장 면담 자료로만 전달됩니다.</p></details>
+  <details class="faq"><summary>엑셀 파일이 업로드되지 않아요.</summary><p>양식을 받은 뒤 평가 기준·평가자·척도를 바꿨다면 양식을 다시 받아야 합니다. 파일 이름, 시트 이름, 숨겨진 열은 바꾸지 마세요. 처음 양식을 받은 같은 컴퓨터·같은 브라우저(또는 JSON으로 옮긴 데이터)에서 올려야 합니다. 빈 양식(견본)은 올릴 수 없습니다.</p></details>
+  <details class="faq"><summary>엑셀을 열었더니 입력이 안 돼요.</summary><p>인터넷에서 받은 파일은 노란색 "제한된 보기"로 열립니다. [편집 사용]을 누르면 입력할 수 있습니다.</p></details>
+  <details class="faq"><summary>평가 항목과 비중은 바꿀 수 있나요?</summary><p>프리셋은 시작점일 뿐이며 항목 이름, 비중, 기준 문장, KPI를 모두 바꿀 수 있습니다. 항목 비중 합계는 100이어야 합니다(평가 방식을 바꿔 항목이 빠지면 자동으로 100으로 환산됩니다).</p></details>
+  <details class="faq"><summary>다른 컴퓨터로 옮기거나 백업하려면요?</summary><p>1단계의 "내용 저장(JSON)"으로 파일을 내려받고, 다른 컴퓨터에서 "불러오기"로 엽니다. 백업 파일에는 평가자별 평가가 들어 있으니 안전하게 보관하세요.</p></details>
+  <details class="faq"><summary>비용이 드나요?</summary><p>이 도구는 무료로 쓸 수 있습니다.</p></details>
+ </div>
+</section>
+
+<!-- 문의 -->
+<section id="contact">
+ <div class="contact">
+  <h2 style="margin-bottom:4px">문의하기</h2>
+  <p style="margin:0 0 12px;color:#3a4660">사용 중 막히는 부분, 오류 제보, 기능 제안, 도입 상담은 메일로 보내 주세요. 문의하실 때는 <b>사용한 브라우저</b>, <b>어느 단계 화면인지</b>, <b>나타난 오류 메시지(화면 캡처)</b>를 함께 알려 주시면 빠르게 확인할 수 있습니다. 평가 대상자의 실명이나 개인정보는 보내지 마세요.</p>
+  <p id="contact-line" style="margin:0"></p>
+ </div>
+</section>
+
+<footer>
+ <p style="margin:0 0 4px"><b>성과금배분을 위한 개인별 성과평가</b> · Made by 어잌후 · 최종 업데이트 2026-12-10</p>
+ <p style="margin:0">이 도구의 계산 결과는 참고용이며 법적 효력이 없습니다. 성과급 지급 기준은 취업규칙이나 성과급 규정에 미리 정해 두세요.</p>
+ <p style="margin:6px 0 0"><a href="/" target="_top">← EasyHR 도구 박스</a> · <a href="privacy.html" target="_blank" rel="noopener">개인정보 안내</a> · 문의 <a href="mailto:gmlsql2023@gmail.com">gmlsql2023@gmail.com</a></p>
+</footer>
+</main>
+
+<script>
+(function(){
+ function $(s){return document.querySelector(s)}
+ function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+ function n(id){var v=parseFloat($(id).value);return isNaN(v)?null:v}
+ function f1(x){return (Math.round(x*10)/10).toFixed(1)}
+ function won(x){return Math.round(x).toLocaleString('ko-KR')}
+ // 문의
+ var cl=$('#contact-line');
+ if(CONTACT_EMAIL){cl.innerHTML='<a class="btn p" href="mailto:'+CONTACT_EMAIL.replace(/"/g,'')+'">'+CONTACT_EMAIL.replace(/</g,'&lt;')+'</a>'}
+ else{cl.innerHTML='<span class="ph">문의 메일 주소를 입력해 주세요 — 이 파일 위쪽 <code>CONTACT_EMAIL</code>에 주소를 넣으면 이 자리에 표시됩니다.</span>'}
+ // 탭
+ var tabs=$$('.tabs button');
+ function openTab(id,push){tabs.forEach(function(b){var on=b.id==='t-'+id;b.setAttribute('aria-selected',on?'true':'false')});$$('.panel').forEach(function(p){p.classList.toggle('on',p.id==='p-'+id)});if(push)try{history.replaceState(null,'','#'+id)}catch(e){}}
+ tabs.forEach(function(b){b.addEventListener('click',function(){openTab(b.id.slice(2),true)});b.addEventListener('keydown',function(e){var i=tabs.indexOf(b),j=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:-1;if(j>=0){e.preventDefault();tabs[(j+tabs.length)%tabs.length].focus();tabs[(j+tabs.length)%tabs.length].click()}})});
+ function fromHash(){var h=(location.hash||'').slice(1);if(['kpi','sup','peer','self','auto','pay'].indexOf(h)>=0){openTab(h,false);var el=document.getElementById('eval');if(el)el.scrollIntoView()}}
+ window.addEventListener('hashchange',fromHash);fromHash();
+ // 안쪽 이동 링크: 임베드(srcdoc) 상태에서도 부모 화면으로 튀지 않게 직접 스크롤
+ document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a[href^="#"]');if(!a)return;var id=a.getAttribute('href').slice(1);if(!id||id==='top')return;
+  var tabId=['kpi','sup','peer','self','auto','pay'].indexOf(id)>=0;var el=document.getElementById(tabId?'eval':id);if(!el)return;ev.preventDefault();if(tabId)openTab(id,false);el.scrollIntoView({behavior:'smooth',block:'start'})});
+
+ // KPI 체험
+ function kpi(){var t=n('#k-t'),a=n('#k-a'),d=$('#k-dir').value,o=$('#k-out');
+  if(t===null||a===null){o.textContent='목표와 실적을 입력해 주세요.';return}
+  if(t<=0){o.innerHTML='목표가 0 이하이면 도구에서는 오류로 처리됩니다.';return}
+  var r=d==='lo'?(a===0?120:t/a*100):a/t*100,c=Math.max(0,Math.min(120,r));
+  o.innerHTML='계산: '+(d==='lo'?(a===0?'실적 0 → 120':f1(t)+' ÷ '+f1(a)+' × 100'):f1(a)+' ÷ '+f1(t)+' × 100')+' = '+f1(r)+'%'+(c!==r?' → 상한·하한 적용':'')+'<br>인정되는 달성률 <b class="big">'+f1(c)+'%</b>'}
+ ['#k-t','#k-a','#k-dir'].forEach(function(s){$(s).addEventListener('input',kpi)});kpi();
+ // 동료 체험 ①
+ function peer(){var m=$('#p-mode').value,o=$('#p-out');
+  $('#p-mwrap').style.display=$('#p-wwrap').style.display=(m==='rank'?'':'none');$('#p-vlabel').textContent=m==='rank'?'순위':'점수(1~5)';
+  var v=n('#p-v');if(v===null){o.textContent='값을 입력해 주세요.';return}
+  if(m==='five'){if(v<1||v>5){o.innerHTML='5점 방식은 1~5점만 입력할 수 있습니다.';return}
+   o.innerHTML='계산: ('+f1(v)+' − 1) ÷ 4 × 100<br>환산 점수 <b class="big">'+f1((v-1)/4*100)+'점</b>';return}
+  var M=n('#p-m'),W=n('#p-w');if(M===null||W===null||M<2){o.innerHTML='평가 대상 수는 2 이상이어야 합니다.';return}
+  M=Math.round(M);if(v<1||v>M||v%1!==0){o.innerHTML='순위는 1~'+M+' 사이 정수여야 합니다(같은 기준 안에서 중복 불가).';return}
+  var s=100-(v-1)/(M-1)*W,all=[];for(var i=1;i<=M;i++)all.push(i+'위 '+f1(100-(i-1)/(M-1)*W));
+  o.innerHTML='계산: 100 − ('+v+' − 1) ÷ ('+M+' − 1) × '+W+'<br>환산 점수 <b class="big">'+f1(s)+'점</b><br><span style="color:#5d6b82;font-size:13.5px">전체: '+all.join(' · ')+'</span>'}
+ ['#p-mode','#p-m','#p-w','#p-v'].forEach(function(s){$(s).addEventListener('input',peer)});peer();
+ // 동료 체험 ②
+ function trim(){var o=$('#q-out'),L=$('#q-list').value.split(/[,\s]+/).map(parseFloat).filter(function(x){return !isNaN(x)}),av=n('#q-avg');
+  if(!L.length){o.textContent='점수를 쉼표로 구분해 입력해 주세요.';return}
+  var s=L.slice().sort(function(a,b){return a-b}),use=s.length>=4?s.slice(1,-1):s,raw=use.reduce(function(a,b){return a+b},0)/use.length;
+  var h='평가자 '+L.length+'명 → '+(s.length>=4?'최고('+f1(s[s.length-1])+')·최저('+f1(s[0])+') 제외, '+use.length+'개 평균':'4명 미만이라 모두 평균')+' = <b>'+f1(raw)+'</b>';
+  if(av&&av>0)h+='<br>그룹 평균 '+f1(av)+'을 100으로 환산: '+f1(raw)+' × 100 ÷ '+f1(av)+' = <b class="big">'+f1(raw*100/av)+'점</b>';
+  o.innerHTML=h}
+ ['#q-list','#q-avg'].forEach(function(s){$(s).addEventListener('input',trim)});trim();
+ // 자기평가
+ function self(){var a=n('#s-avg'),b=n('#s-base'),w=n('#s-w'),o=$('#s-out');
+  if(a===null||b===null||w===null){o.textContent='값을 입력해 주세요.';return}
+  if(a<1||a>5){o.textContent='평균 점수는 1~5 사이입니다.';return}
+  w=Math.max(0,Math.min(100,w));var sc=(a-1)/4*100,t=b*(1-w/100)+sc*w/100;
+  o.innerHTML='환산: ('+f1(a)+' − 1) ÷ 4 × 100 = <b>'+f1(sc)+'점</b><br>총점: '+f1(b)+' × '+f1(1-w/100)+' + '+f1(sc)+' × '+f1(w/100)+' = <b class="big">'+f1(t)+'점</b>'+(w===0?' <span style="color:#5d6b82">(비중 0%: 총점에 변화 없음, 면담 참고용)</span>':'')}
+ ['#s-avg','#s-base','#s-w'].forEach(function(s){$(s).addEventListener('input',self)});self();
+ // 출근율
+ function att(){var r=n('#a-r'),f=n('#a-f'),o=$('#a-out');
+  if(r===null||f===null||f>=100){o.textContent='출근율과 하한(100 미만)을 입력해 주세요.';return}
+  var v=Math.max(0,Math.min(100,(r-f)/(100-f)*100));o.innerHTML='계산: ('+f1(r)+' − '+f1(f)+') ÷ (100 − '+f1(f)+') × 100<br>출근율 점수 <b class="big">'+f1(v)+'점</b>'}
+ ['#a-r','#a-f'].forEach(function(s){$(s).addEventListener('input',att)});att();
+ // 총점
+ function tot(){var T=$$('.tsc'),Wt=$$('.twt'),sw=0,sum=0,ok=true;
+  Wt.forEach(function(e,i){var w=parseFloat(e.value),t=parseFloat(T[i].value);if(isNaN(w)||isNaN(t)){ok=false;return}sw+=w;sum+=t*w});
+  var o=$('#t-out');if(!ok||sw<=0){o.textContent='점수와 비중을 모두 입력해 주세요.';return}
+  o.innerHTML='비중 합계 '+f1(sw)+(Math.abs(sw-100)>0.01?' (100이 아니면 도구는 오류로 안내하거나, 항목을 끈 경우에는 100으로 자동 환산합니다. 여기서는 환산해서 계산합니다)':'')+'<br>총점 = Σ(점수 × 비중) ÷ '+f1(sw)+' = <b class="big">'+f1(sum/sw)+'점</b>'}
+ $$('.tsc,.twt').forEach(function(e){e.addEventListener('input',tot)});tot();
+ // 배분
+ function bun(){var bud=n('#b-bud'),mn=n('#b-min'),g=n('#b-gap'),S=$$('.bs').map(function(e){return parseFloat(e.value)}),o=$('#b-out');
+  if(bud===null||mn===null||g===null||S.some(isNaN)){o.textContent='값을 입력해 주세요.';for(var i=0;i<4;i++){$('#b-p'+i).textContent='';$('#b-r'+i).textContent=''}return}
+  mn=Math.max(0,Math.min(100,mn))/100;var N=S.length,avg=S.reduce(function(a,b){return a+b},0)/N;
+  var w=S.map(function(t){var ratio=avg>0?t/avg:1;return Math.max(mn,mn+(1-mn)*(1+g*(ratio-1)))}),sw=w.reduce(function(a,b){return a+b},0);
+  var pay=w.map(function(x){return Math.round(bud*x/sw)}),diff=bud-pay.reduce(function(a,b){return a+b},0);pay[N-1]+=diff;
+  var base=bud/N;
+  pay.forEach(function(p,i){$('#b-p'+i).textContent=won(p);$('#b-r'+i).textContent=f1(p/base*100)+'%'});
+  o.innerHTML='부서 평균 총점 '+f1(avg)+'점 · 1인 평균 지급액 '+won(base)+'원 (지급률 100%의 기준)<br>지급액 합계 <b class="big">'+won(pay.reduce(function(a,b){return a+b},0))+'원</b> = 부서 재원'}
+ ['#b-bud','#b-min','#b-gap'].forEach(function(s){$(s).addEventListener('input',bun)});$$('.bs').forEach(function(e){e.addEventListener('input',bun)});bun();
+})();
+</script>
+</body>
+</html>
