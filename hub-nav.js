@@ -2,9 +2,9 @@
  * 사용법: 각 페이지의 </body> 바로 앞에 한 줄 추가
  *   <script src="/hub-nav.js"></script>
  * 메뉴를 늘리려면 아래 LINKS 배열에 한 줄만 추가하면 모든 페이지에 반영됩니다.
- * - 현재 위치는 주소(path)로 자동 판별해 연한 파란 배경으로 표시합니다.
+ * - 현재 위치는 주소(path)로 자동 판별해 흰 알약(오렌지 글자)으로 표시합니다.
  * - 다른 페이지 안에 iframe으로 들어간 경우(예: 성과평가 사용설명 창)에는 표시하지 않습니다.
- * - 공통 규격: 높이 56px · 흰 배경 · 테두리 #E2E7EF · 포인트 #315F96
+ * - 공통 규격: 높이 56px · 아이보리 배경 #FBF8F5 · 테두리 #E9E2DA · 포인트 #D66B45
  */
 (function () {
   if (document.getElementById('easyhr-hub-nav')) return;
@@ -21,22 +21,22 @@
   var path = location.pathname;
   var css = document.createElement('style');
   css.textContent =
-    '#easyhr-hub-nav{box-sizing:border-box;position:relative;z-index:50;width:100%;height:56px;background:#fff;' +
-    'border-bottom:1px solid #E2E7EF;display:flex;align-items:center;gap:20px;padding:0 20px;' +
-    'font:500 14px/1 "Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;color:#68768A}' +
-    '#easyhr-hub-nav .hub-brand{flex:none;display:flex;align-items:center;gap:9px;color:#202B3C;font-weight:700;font-size:15px;text-decoration:none;letter-spacing:-.01em}' +
-    '#easyhr-hub-nav .hub-logo{width:26px;height:26px;border-radius:7px;background:#315F96;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;letter-spacing:-.02em}' +
+    '#easyhr-hub-nav{box-sizing:border-box;position:relative;z-index:50;width:100%;height:56px;background:#FBF8F5;' +
+    'border-bottom:1px solid #E9E2DA;display:flex;align-items:center;gap:20px;padding:0 20px;' +
+    'font:500 14px/1 "Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;color:#6E675F}' +
+    '#easyhr-hub-nav .hub-brand{flex:none;display:flex;align-items:center;gap:9px;color:#292725;font-weight:700;font-size:15px;text-decoration:none;letter-spacing:-.01em}' +
+    '#easyhr-hub-nav .hub-logo{width:28px;height:28px;border-radius:50%;background:#D66B45;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;letter-spacing:-.02em}' +
     '#easyhr-hub-nav .hub-menu{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}' +
     '#easyhr-hub-nav .hub-menu::-webkit-scrollbar{display:none}' +
     '#easyhr-hub-nav .hub-menu a:first-child{margin-left:auto}' +
-    '#easyhr-hub-nav .hub-menu a{flex:none;white-space:nowrap;color:#68768A;text-decoration:none;padding:9px 14px;border-radius:8px;font-size:14px;font-weight:500;transition:background .15s,color .15s}' +
-    '#easyhr-hub-nav .hub-menu a:hover{background:#F0F4F9;color:#202B3C}' +
-    '#easyhr-hub-nav .hub-menu a.is-here{background:#E8EFF7;color:#315F96;font-weight:700}' +
-    'body.dark #easyhr-hub-nav{background:#17233a;border-bottom-color:rgba(255,255,255,.1);color:#aebbd0}' +
+    '#easyhr-hub-nav .hub-menu a{flex:none;white-space:nowrap;color:#6E675F;text-decoration:none;padding:9px 16px;border-radius:999px;border:1px solid transparent;font-size:14px;font-weight:500;transition:background .15s,color .15s}' +
+    '#easyhr-hub-nav .hub-menu a:hover{background:#EFE8E1;color:#292725}' +
+    '#easyhr-hub-nav .hub-menu a.is-here{background:#fff;border-color:#E9E2DA;color:#B4532F;font-weight:700}' +
+    'body.dark #easyhr-hub-nav{background:#1c1a18;border-bottom-color:rgba(255,255,255,.1);color:#bdb5ab}' +
     'body.dark #easyhr-hub-nav .hub-brand{color:#fff}' +
-    'body.dark #easyhr-hub-nav .hub-menu a{color:#aebbd0}' +
+    'body.dark #easyhr-hub-nav .hub-menu a{color:#bdb5ab}' +
     'body.dark #easyhr-hub-nav .hub-menu a:hover{background:rgba(255,255,255,.08);color:#fff}' +
-    'body.dark #easyhr-hub-nav .hub-menu a.is-here{background:rgba(255,255,255,.14);color:#fff}' +
+    'body.dark #easyhr-hub-nav .hub-menu a.is-here{background:rgba(255,255,255,.14);border-color:transparent;color:#fff}' +
     '@media(max-width:640px){#easyhr-hub-nav{gap:10px;padding:0 12px}#easyhr-hub-nav .hub-brand span.t{display:none}}' +
     '@media print{#easyhr-hub-nav{display:none!important}}';
   document.head.appendChild(css);

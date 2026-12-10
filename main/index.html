@@ -16607,48 +16607,85 @@ ${escaped}
 
 
 <style id="hub-design">
-/* ===== 공통 디자인 규격 (배경 #F5F7FA · 본문 #202B3C · 포인트 #315F96 · 테두리 #E2E7EF) ===== */
+/* ===== 공통 디자인 규격 (웜 뉴트럴 · 배경 #F2EDE7 · 본문 #292725 · 포인트 #D66B45 · 사이드바 #171717) ===== */
 :root{
-  --bg:#F5F7FA;--panel:#FFFFFF;--line:#E2E7EF;
-  --text:#202B3C;--muted:#68768A;
-  --primary:#315F96;--primary-hover:#284F7E;--primary-soft:#EAF0F7;
-  --shadow:0 1px 2px rgba(32,43,60,.04);
-  --radius:12px;--radius-card:12px;
+  --bg:#F2EDE7;--panel:#FFFFFF;--line:#E9E2DA;
+  --text:#292725;--muted:#6E675F;
+  --primary:#C25C38;--primary-hover:#A94B2A;--primary-soft:#FBE9E1;
+  --sidebar:#171717;--sidebar-text:#C9C3BC;--sidebar-text-active:#FFFFFF;
+  --green:#2F7A53;--green-soft:#E6F3EA;--amber:#8A5A00;--amber-soft:#FBF1DE;--red:#B42318;--red-soft:#FCE9E6;
+  --shadow:0 1px 2px rgba(41,39,37,.04);
+  --radius:16px;--radius-card:16px;--radius-control:12px;
   font-family:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif
 }
 body{font-size:15px;font-weight:400;background:var(--bg);color:var(--text)}
 .app-shell{min-height:calc(100vh - 56px)}
-/* 사이드바: 밝은 배경 + 현재 메뉴는 연한 파랑 (다크모드는 기존 유지) */
-body:not(.dark) .sidebar{background:#fff;color:#46546A;border-right:1px solid var(--line);box-shadow:none}
-body:not(.dark) .sidebar .brand{border-bottom-color:var(--line);color:var(--text)}
-body:not(.dark) .sidebar .nav-item{color:#46546A}
-body:not(.dark) .sidebar .nav-item:hover{background:#F0F4F9}
-body:not(.dark) .sidebar .nav-item.is-active{background:var(--primary-soft);color:var(--primary);font-weight:700}
-body:not(.dark) .sidebar .sidebar-bottom{border-top-color:var(--line)}
-body:not(.dark) .sidebar .side-credit{color:var(--muted)}
-body:not(.dark) .sidebar .side-credit a{color:var(--primary)}
+/* 사이드바: 검정 + 선택 메뉴는 흰 알약(오렌지 글자) */
+.sidebar{background:#171717;color:var(--sidebar-text);border-right:0}
+.sidebar .brand{border-bottom:1px solid rgba(255,255,255,.08);color:#fff}
+.sidebar .nav-item{color:#C9C3BC;border-radius:999px;padding:11px 16px}
+.sidebar .nav-item:hover{background:rgba(255,255,255,.08);color:#fff}
+.sidebar .nav-item.is-active{background:#fff;color:#C25C38;font-weight:700}
+.sidebar .sidebar-bottom{border-top:1px solid rgba(255,255,255,.08)}
+.sidebar .side-credit{color:#A39C93}
+.sidebar .side-credit a{color:#F0A48B}
 /* 상단 바와 제목 */
-.topbar{height:68px;box-shadow:none;border-bottom:1px solid var(--line)}
+.topbar{height:68px;box-shadow:none;border-bottom:1px solid var(--line);background:#F8F5F1}
 #view-title{font-size:24px;font-weight:700}
 main{padding:24px 28px}
-/* 카드·박스: 테두리 중심, 그림자 최소 */
-.stat-card,.card,.panel,.summary-card{border:1px solid var(--line);border-radius:12px;box-shadow:none}
-/* 버튼 높이 38~42 */
-.primary-button,.secondary-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 18px;border-radius:8px;font-size:14px;font-weight:600}
-.secondary-button{color:#2E3A4D;border:1px solid #CFD7E3}
-.secondary-button:hover{background:#F0F4F9}
+/* 카드: 둥근 16px, 얇은 테두리, 그림자 없음 */
+.stat-card,.content-card,.empty-state,.notice,dialog{border:1px solid var(--line);border-radius:16px;box-shadow:none}
+.stat-card{background:#FBF8F5}
+.stat-card strong{letter-spacing:-.01em}
+/* 버튼: 알약형, 높이 40 */
+.primary-button,.secondary-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 20px;border-radius:999px;font-size:14px;font-weight:600}
+.primary-button{background:#C25C38;color:#fff}
+.primary-button:hover{background:#A94B2A}
+.secondary-button{color:#3A3633;border:1px solid #D9CFC4;background:#fff}
+.secondary-button:hover{background:#F3EDE6}
 /* 입력창 */
-input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select{min-height:38px;border:1px solid #CFD7E3;border-radius:8px}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(49,95,150,.14)}
-/* 표 */
-th{background:#F3F6FA;color:#46546A;font-weight:600}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select{min-height:38px;border:1px solid #D9CFC4;border-radius:12px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#C25C38;box-shadow:0 0 0 3px rgba(214,107,69,.18)}
+/* 표: 머리글 아래에만 선 */
+.table-card thead,th{background:transparent}
+th{color:#6E675F;font-weight:600}
+.table-card th{border-bottom:1px solid var(--line)}
+.table-card td{border-bottom:1px solid #F0EAE3}
+.table-card tbody tr:hover{background:#FBF8F5}
+.status-pill{padding:4px 12px;font-weight:600}
 /* 안내 */
-.demo-notice{background:var(--primary-soft);border:1px solid #D3E0EF;border-radius:8px}
+.demo-notice,.notice{background:var(--primary-soft);border:1px solid #F3D6C9;border-radius:12px}
+/* 기존 곳곳의 파란색 강조를 포인트색으로 */
+.collapsible-toggle span,.attachment-view,#payroll .payroll-type-title,.pay-section h4,.link-button{color:#B4532F}
+.link-button:hover{color:#8F3F20}
+.contract-save-btn,#payroll .contract-save-btn{background:#C25C38;border-radius:999px}
+.contract-save-btn:hover,#payroll .contract-save-btn:hover{background:#A94B2A}
+.payroll-result-table .payroll-result-net th,.payroll-result-table .payroll-result-net td{color:#B4532F}
+.insurance-mode-button.is-active[data-mode="auto"]{background:#C25C38}
 /* 문자 도안 배너: 평평하게 */
-.brand-banner{background:var(--panel);border:1px solid var(--line);box-shadow:none;border-radius:12px}
-.bb-mark{background:var(--primary);box-shadow:none}
-.bb-name b{color:var(--primary)}
-body.dark .brand-banner{background:var(--panel)}
+.brand-banner{background:#FBF8F5;border:1px solid var(--line);box-shadow:none;border-radius:16px}
+.bb-mark{background:#D66B45;box-shadow:none;border-radius:50%}
+.bb-name b{color:#B4532F}
+/* 다크모드: 따뜻한 차콜 */
+body.dark{--bg:#1C1A18;--panel:#262320;--line:#3A352F;--text:#F2EDE7;--muted:#BDB5AB;--primary:#E07B55;--primary-hover:#EE8E6B;--primary-soft:#3A2A22;--sidebar:#0F0F0F;--green:#6DAD86;--amber:#D9A34F;--red:#F08787}
+body.dark .topbar{background:#262320}
+body.dark .stat-card{background:#2B2824}
+body.dark .sidebar{background:#0F0F0F}
+body.dark .sidebar .nav-item.is-active{background:#fff;color:#C25C38}
+body.dark .brand-banner{background:#262320}
+body.dark .table-card td{border-bottom-color:#332E29}
+body.dark .table-card tbody tr:hover{background:#2B2824}
+body.dark .link-button,body.dark .collapsible-toggle span,body.dark .attachment-view,body.dark #payroll .payroll-type-title,body.dark .pay-section h4,body.dark .payroll-result-table .payroll-result-net td,body.dark .payroll-result-table .payroll-result-net th{color:#F0A48B}
+body.dark .primary-button,body.dark .contract-save-btn{background:#C25C38;color:#fff}
+body.dark .demo-notice,body.dark .notice{background:#3A2A22;border-color:#5A3F31}
+body.dark .secondary-button{background:#2B2824;border-color:#4A433B;color:#F2EDE7}
+.cost-item-total{border-color:#F3D6C9}
+body.dark .cost-item{background:#2B2824}
+body.dark .cost-item-total{background:#3A2A22;border-color:#7A4A36}
+body.dark .insurance-mode-button{background:#2B2824;color:#BDB5AB;border-color:#4A433B}
+body.dark .status-재직{background:#1F3A2B;color:#7FD0A0}
+body.dark .status-휴직{background:#3A2E14;color:#E7B96B}
+body.dark .status-퇴사{background:#3E1F1C;color:#F08787}
 </style>
 <script src="/hub-nav.js"></script>
 </body>

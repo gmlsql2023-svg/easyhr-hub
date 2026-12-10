@@ -19,16 +19,16 @@
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#F5F7FA;--white:#ffffff;--border:#E2E7EF;--border2:#CFD7E3;
-  --text:#202B3C;--text2:#46546A;--text3:#68768A;
-  --blue:#315F96;--blue-light:#EAF0F7;--blue-border:#C9D8EA;
-  --green:#16a34a;--green-light:#f0fdf4;--green-border:#bbf7d0;
-  --yellow:#d97706;--yellow-light:#fffbeb;--yellow-border:#fde68a;
+  --bg:#F2EDE7;--white:#ffffff;--border:#E9E2DA;--border2:#D9CFC4;
+  --text:#292725;--text2:#4A4540;--text3:#6E675F;
+  --blue:#C25C38;--blue-light:#FBE9E1;--blue-border:#F3D6C9;
+  --green:#2F7A53;--green-light:#E6F3EA;--green-border:#BFE0CC;
+  --yellow:#d97706;--yellow-light:#FBF1DE;--yellow-border:#EFDDB5;
   --red:#dc2626;--red-light:#fef2f2;--red-border:#fecaca;
   --orange:#ea580c;
   --shadow:none;
   --shadow-md:none;
-  --radius:12px;--radius-sm:8px;
+  --radius:16px;--radius-sm:12px;
 }
 body{font-family:'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;min-height:100vh}
 .app{max-width:1440px;margin:0 auto;padding:16px}
@@ -59,13 +59,13 @@ input[type=text],input[type=date],input[type=number],select{
   width:100%;padding:9px 12px;border:1.5px solid var(--border2);border-radius:var(--radius-sm);
   font-size:13px;font-family:inherit;color:var(--text);background:#fff;
   transition:border-color .15s,box-shadow .15s}
-input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(49,95,150,.14)}
+input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(214,107,69,.18)}
 input::placeholder{color:var(--text3)}
 
 /* 버튼 */
 .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;border:none;transition:all .15s}
 .btn-primary{background:var(--blue);color:#fff;box-shadow:none}
-.btn-primary:hover{background:#284F7E}
+.btn-primary:hover{background:#A94B2A}
 .btn-outline{background:#fff;color:var(--text);border:1.5px solid var(--border2)}
 .btn-outline:hover{border-color:var(--blue);color:var(--blue)}
 .btn-danger{background:var(--red-light);color:var(--red);border:1px solid var(--red-border);padding:5px 10px;font-size:12px}
@@ -93,21 +93,21 @@ input::placeholder{color:var(--text3)}
 
 /* 비교 배너 */
 .compare-banner{padding:12px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;margin-top:12px}
-.compare-banner.info{background:var(--blue-light);border:1px solid var(--blue-border);color:#1e40af}
-.compare-banner.warn{background:var(--yellow-light);border:1px solid var(--yellow-border);color:#92400e}
+.compare-banner.info{background:var(--blue-light);border:1px solid var(--blue-border);color:#8F3F20}
+.compare-banner.warn{background:var(--yellow-light);border:1px solid var(--yellow-border);color:#8A5A00}
 .compare-banner.ok{background:var(--green-light);border:1px solid var(--green-border);color:#14532d}
 
 /* 테이블 */
 .table-wrap{overflow-x:auto;border-radius:var(--radius-sm);border:1px solid var(--border)}
 table{width:100%;border-collapse:collapse;font-size:13px;min-width:600px}
-thead{background:#f8fafc}
+thead{background:#FBF8F5}
 th{padding:10px 12px;text-align:left;font-weight:600;color:var(--text2);font-size:12px;border-bottom:1.5px solid var(--border);white-space:nowrap}
 td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text);white-space:nowrap}
 tbody tr:last-child td{border-bottom:none}
-tbody tr:hover{background:#f8fafc}
+tbody tr:hover{background:#FBF8F5}
 .row-warn1{background:#fffbeb!important}
 .row-warn2{background:#fef2f2!important}
-.row-expired{background:#f8fafc!important;color:var(--text3)!important}
+.row-expired{background:#FBF8F5!important;color:var(--text3)!important}
 
 /* 섹션 구분선 */
 .divider{height:1px;background:var(--border);margin:16px 0}
@@ -118,8 +118,8 @@ tbody tr:hover{background:#f8fafc}
 .info-box.yellow{background:var(--yellow-light);border-color:var(--yellow-border)}
 .info-box.green{background:var(--green-light);border-color:var(--green-border)}
 .info-box-title{font-size:13px;font-weight:700;margin-bottom:8px}
-.info-box.blue .info-box-title{color:#1e40af}
-.info-box.yellow .info-box-title{color:#92400e}
+.info-box.blue .info-box-title{color:#8F3F20}
+.info-box.yellow .info-box-title{color:#8A5A00}
 .info-box.green .info-box-title{color:#14532d}
 .info-box p,.info-box li{font-size:12px;color:var(--text2);line-height:1.7}
 .info-box ul{padding-left:16px}
@@ -160,7 +160,7 @@ tbody tr:hover{background:#f8fafc}
 
 /* 월별 입력 테이블 */
 .month-table{width:100%;border-collapse:collapse;font-size:12px}
-.month-table th{background:#f8fafc;padding:7px 10px;text-align:left;font-weight:600;color:var(--text2);border:1px solid var(--border)}
+.month-table th{background:#FBF8F5;padding:7px 10px;text-align:left;font-weight:600;color:var(--text2);border:1px solid var(--border)}
 .month-table td{padding:6px 8px;border:1px solid var(--border)}
 .month-table input{border:none;background:transparent;font-size:12px;width:100%;font-family:inherit;color:var(--text);text-align:right}
 .month-table input:focus{outline:none;background:var(--blue-light)}
@@ -175,7 +175,7 @@ tbody tr:hover{background:#f8fafc}
 
 /* 알림 */
 .alert{padding:10px 14px;border-radius:var(--radius-sm);font-size:12px;margin-top:8px}
-.alert.warn{background:var(--yellow-light);border:1px solid var(--yellow-border);color:#92400e}
+.alert.warn{background:var(--yellow-light);border:1px solid var(--yellow-border);color:#8A5A00}
 .alert.err{background:var(--red-light);border:1px solid var(--red-border);color:var(--red)}
 .alert.ok{background:var(--green-light);border:1px solid var(--green-border);color:#14532d}
 
@@ -190,7 +190,7 @@ tbody tr:hover{background:#f8fafc}
 /* ═══ 수익화·신뢰도 영역 ═══ */
 .author-bar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .author-chip{flex:1 1 320px;display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border-radius:var(--radius-sm);font-size:12.5px;line-height:1.6}
-.author-chip.profile{background:var(--blue-light);border:1px solid var(--blue-border);color:#1e3a8a}
+.author-chip.profile{background:var(--blue-light);border:1px solid var(--blue-border);color:#8F3F20}
 .author-chip.secure{background:var(--green-light);border:1px solid var(--green-border);color:#14532d}
 .author-chip .ico{font-size:18px;line-height:1.3}
 /* 애드센스 광고 자리 (실제 광고 코드로 교체 시 이 박스 안의 내용만 바꾸면 됩니다) */
@@ -208,14 +208,14 @@ tbody tr:hover{background:#f8fafc}
 .guide p{margin-bottom:10px}
 .guide ul,.guide ol{padding-left:20px;margin-bottom:10px}
 .guide table{min-width:0;margin:6px 0 14px}
-.guide .note{background:var(--yellow-light);border:1px solid var(--yellow-border);color:#92400e;padding:10px 14px;border-radius:var(--radius-sm);font-size:12.5px;margin:10px 0}
+.guide .note{background:var(--yellow-light);border:1px solid var(--yellow-border);color:#8A5A00;padding:10px 14px;border-radius:var(--radius-sm);font-size:12.5px;margin:10px 0}
 .guide details{border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:8px}
 .guide summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(--text)}
 .guide details p{margin:8px 0 0}
 .site-footer{margin-top:20px;padding:22px 24px;background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);font-size:12px;color:var(--text2);line-height:1.8}
 .site-footer h5{font-size:12.5px;font-weight:700;color:var(--text);margin:14px 0 4px}
 .site-footer h5:first-child{margin-top:0}
-.site-footer .disclaimer{background:var(--yellow-light);border:1px solid var(--yellow-border);color:#92400e;padding:10px 14px;border-radius:var(--radius-sm);font-weight:600}
+.site-footer .disclaimer{background:var(--yellow-light);border:1px solid var(--yellow-border);color:#8A5A00;padding:10px 14px;border-radius:var(--radius-sm);font-weight:600}
 .site-footer .copy{margin-top:14px;color:var(--text3);font-size:11px}
 @media(max-width:600px){.guide{padding:20px 16px}}
 /* ▼ 애드센스 승인 전: 광고 자리 박스 숨김. 승인 후 광고 코드를 넣을 때 아래 한 줄을 삭제하세요 */
@@ -225,7 +225,7 @@ tbody tr:hover{background:#f8fafc}
 .site-footer nav a:hover,.guide a:hover{text-decoration:underline}
 
 .top-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;padding:10px 14px;background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);font-size:12.5px}
-.top-nav a{color:var(--text2);text-decoration:none;padding:5px 11px;border-radius:6px;background:#f8fafc;border:1px solid var(--border);font-weight:600;transition:all .15s}
+.top-nav a{color:var(--text2);text-decoration:none;padding:5px 11px;border-radius:6px;background:#FBF8F5;border:1px solid var(--border);font-weight:600;transition:all .15s}
 .top-nav a:hover,.top-nav a.active-nav{color:var(--blue);border-color:var(--blue-border);background:var(--blue-light)}
 .main-guide-wrap{margin-top:24px}
 /* 가이드: 계산기 영역과 같은 너비로 펼치고, 넓은 화면에서는 2단으로 나눠 한 줄이 너무 길어지지 않게 함 */
@@ -246,6 +246,23 @@ tbody tr:hover{background:#f8fafc}
 .btn{min-height:40px;justify-content:center}
 input[type=text],input[type=date],input[type=number],select{min-height:40px}
 .card-title{text-transform:none;letter-spacing:0;font-size:14px}
+
+/* ===== 웜 뉴트럴 보강 ===== */
+a{color:#B4532F}
+.app-header{background:transparent;border:0;padding:12px 4px 8px}
+.card{border:1px solid var(--border);border-radius:16px}
+.tab-bar{border:1px solid var(--border);border-radius:999px;padding:4px}
+.tab-btn{border-radius:999px}
+.btn{border-radius:999px;padding:9px 20px;min-height:38px}
+.btn-sm{min-height:32px;padding:6px 14px}
+.result-card{background:#FBF8F5;border:1px solid var(--border);border-radius:16px}
+.result-card.blue{background:#FBE9E1;border-color:#F3D6C9}
+.result-card.green{background:#E6F3EA;border-color:#BFE0CC}
+.result-card .rc-value{font-size:28px;letter-spacing:-.01em}
+.result-card.blue .rc-value{color:#B4532F}
+thead{background:transparent}
+.table-wrap{border-radius:14px}
+.card-title::before{background:#D66B45}
 </style>
 </head>
 <body>
@@ -930,7 +947,7 @@ function calcFiscalBasis(hireDate, refDate) {
       const isCurF=row.bl==='회계연도'&&fr.current&&row.yearLabel===`${rd.getFullYear()}년`;
       const cur=isCurH||isCurF;
       tr.innerHTML=`<td>${row.yearLabel}</td><td>${row.bl}</td><td><b>${row.days.toFixed(1)}일</b></td><td>${fmt(row.expire)}</td>
-        <td><span style="font-size:11px;padding:2px 8px;border-radius:999px;background:${cur?'#dbeafe':'#f1f5f9'};color:${cur?'#1e40af':'#64748b'}">${cur?'◉ 현재 주기':row.tag==='firstyear'?'1년 미만':row.tag==='proportional'?'비례 산정':'정기 연차'}</span></td>`;
+        <td><span style="font-size:11px;padding:2px 8px;border-radius:999px;background:${cur?'#F6DCCF':'#f1f5f9'};color:${cur?'#8F3F20':'#64748b'}">${cur?'◉ 현재 주기':row.tag==='firstyear'?'1년 미만':row.tag==='proportional'?'비례 산정':'정기 연차'}</span></td>`;
       histBody.appendChild(tr);
     });
 
