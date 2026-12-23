@@ -40,7 +40,7 @@ body{
 }
 a{color:var(--pri-text);text-decoration:none}
 a:hover{text-decoration:underline}
-.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 56px}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 20px 56px}
 
 /* 소개 영역: 카드 없이 배경 위에 바로 */
 .hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:32px;padding:22px 4px 26px}
@@ -66,7 +66,7 @@ a:hover{text-decoration:underline}
 .hero h1 span{color:var(--pri-text)}
 .hero .lead{margin:0;font-size:15.5px;color:var(--mut);max-width:760px}
 
-/* 도구 카드: 4열 요약 카드 */
+/* 도구 카드: 5열 요약 카드 */
 .sec-head{
   display:flex;
   align-items:baseline;
@@ -79,8 +79,8 @@ a:hover{text-decoration:underline}
 .sec-head span{font-size:13.5px;color:var(--mut)}
 .tools{
   display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:16px;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:14px;
   margin-bottom:32px
 }
 .tool{
@@ -90,7 +90,7 @@ a:hover{text-decoration:underline}
   background:var(--tone);
   border:1px solid var(--line);
   border-radius:var(--radius);
-  padding:22px 22px 20px;
+  padding:22px 18px 20px;
   transition:background .18s ease,transform .18s ease,border-color .18s ease
 }
 .tool:hover{background:#fff;border-color:#DCCFC2;transform:translateY(-2px)}
@@ -105,7 +105,6 @@ a:hover{text-decoration:underline}
 .tool.t3 .ico{background:#6DAD86}
 .tool.t4 .ico{background:#D9A34F}
 .tool.t5 .ico{background:#8C7AA8}
-.tool.t5{grid-column:1/-1}
 .tool .no{display:none}
 .tool h3{margin:0 0 4px;font-size:19px;font-weight:700;letter-spacing:-.01em}
 .tool .one{margin:0 0 8px;font-size:14px;font-weight:600;color:var(--pri-text)}
@@ -192,7 +191,8 @@ footer{
   color:var(--mut)
 }
 
-@media(max-width:1000px){.tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1180px){.tools{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:860px){.tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){
   .wrap{padding:18px 14px 44px}
   .hero{padding:14px 2px 20px}
@@ -264,7 +264,7 @@ footer{
       <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg></div>
       <div class="no">05</div>
       <h3>노동법률사례검색</h3>
-      <p class="one">질의회시·사례 이야기</p>
+      <p class="one">궁금한 사항을 검색해보세요.</p>
       <p class="sub">해고예고, 연차수당, 퇴직금처럼 궁금한 말을 넣으면 고용노동부 질의회시 사례를 찾아 보여줍니다.</p>
       <a class="go" href="/qna/">사례검색 열기 →</a>
     </article>
