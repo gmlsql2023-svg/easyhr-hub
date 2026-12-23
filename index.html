@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>"어디에 물어보지?" 인사실무자인 지가 쓰려고 만들어 보는 도구박스 by 어잌후</title>
-<meta name="description" content="50인 이하 소규모 사업장 인사 실무자를 위한 참고용 웹 도구 모음. easyhr, 성과평가·성과배분, 연차계산, 직장생활패키지.">
+<meta name="description" content="50인 이하 소규모 사업장 인사 실무자를 위한 참고용 웹 도구 모음. easyhr, 성과평가·성과배분, 연차계산, 직장생활패키지, 노동법률사례검색.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/brand/face.png">
 <link rel="canonical" href="https://easyhr.co.kr/">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9140742139277136" crossorigin="anonymous"></script>
 <style>
@@ -41,7 +43,9 @@ a:hover{text-decoration:underline}
 .wrap{max-width:1120px;margin:0 auto;padding:28px 20px 56px}
 
 /* 소개 영역: 카드 없이 배경 위에 바로 */
-.hero{padding:22px 4px 26px}
+.hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:32px;padding:22px 4px 26px}
+.hero-owl{flex:none;width:190px;height:190px}
+.sign{display:inline-flex;align-items:center;gap:6px}
 .kicker{
   display:inline-block;
   font-size:13px;
@@ -100,6 +104,8 @@ a:hover{text-decoration:underline}
 .tool.t2 .ico{background:#638DB8}
 .tool.t3 .ico{background:#6DAD86}
 .tool.t4 .ico{background:#D9A34F}
+.tool.t5 .ico{background:#8C7AA8}
+.tool.t5{grid-column:1/-1}
 .tool .no{display:none}
 .tool h3{margin:0 0 4px;font-size:19px;font-weight:700;letter-spacing:-.01em}
 .tool .one{margin:0 0 8px;font-size:14px;font-weight:600;color:var(--pri-text)}
@@ -191,6 +197,7 @@ footer{
   .wrap{padding:18px 14px 44px}
   .hero{padding:14px 2px 20px}
   .hero h1{font-size:23px}
+  .hero-owl{position:absolute;top:0;right:0;width:88px;height:88px}
   .tools{grid-template-columns:1fr}
   .about{padding:22px 20px}
 }
@@ -200,12 +207,15 @@ footer{
 
 <main class="wrap">
   <section class="hero">
+    <div class="hero-text">
     <div class="kicker">인사실무자가 직접 쓰려고 만들어 보는 시리즈</div>
     <h1>“어디에 물어보지?”<br><span>인사실무자인 지가 쓰려고 만들어 보는 도구박스</span></h1>
     <p class="lead">
       인사 실무를 하다 보면 누구에게 뭘 묻기 참 애매한 순간들이 많습니다.
       복잡한 시스템 대신 브라우저 안에서 바로 열고 참고할 수 있는 실무용 도구를 하나씩 모았습니다.
     </p>
+    </div>
+    <img class="hero-owl" src="/brand/owl.png" alt="화들짝 놀란 안경 쓴 부엉이, 어잌후" width="190" height="190">
   </section>
 
   <div class="sec-head">
@@ -249,6 +259,15 @@ footer{
       <p class="sub">저연차·신입사원을 위한 웹 앱입니다. 근무기록, 연장근로수당, 연차 확인 등 회사생활에 필요한 도구를 모았습니다.</p>
       <a class="go" href="/office/">직장생활패키지 열기 →</a>
     </article>
+
+    <article class="tool t5">
+      <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg></div>
+      <div class="no">05</div>
+      <h3>노동법률사례검색</h3>
+      <p class="one">질의회시·사례 이야기</p>
+      <p class="sub">해고예고, 연차수당, 퇴직금처럼 궁금한 말을 넣으면 고용노동부 질의회시 사례를 찾아 보여줍니다.</p>
+      <a class="go" href="/qna/">사례검색 열기 →</a>
+    </article>
   </section>
 
   <section class="about">
@@ -257,7 +276,7 @@ footer{
       <li>인사업무를 20년 이상 하면서 본인이 경험했던 답답함에 대해 공유하고자 본 페이지를 만들어봅니다.</li>
       <li>생성형 AI 발전은 코딩을 몰라도 프로그램을 만들어 본인의 경험을 공유할 수 있다는 점이 매우 긍정적입니다.</li>
       <li>본 페이지는 <strong>50인 미만의 소규모 사업장</strong>에서 쓸만한 도구들로 구성해봤습니다.</li>
-      <li>앞으로 카테고리를 늘려갈 생각입니다만, 현재까지의 구성은 <strong>1. easyhr</strong> <strong>2. 성과급 배분 목적의 개인평가</strong> <strong>3. 연차계산</strong> <strong>4. 저연차 사원이나 신입사원을 위한 각종 계산 및 측정 도구모음</strong>입니다.</li>
+      <li>앞으로 카테고리를 늘려갈 생각입니다만, 현재까지의 구성은 <strong>1. easyhr</strong> <strong>2. 성과급 배분 목적의 개인평가</strong> <strong>3. 연차계산</strong> <strong>4. 저연차 사원이나 신입사원을 위한 각종 계산 및 측정 도구모음</strong> <strong>5. 노동법률사례검색</strong>입니다.</li>
       <li>필요할 때 참고용으로 써보시고, 경험상 대부분의 궁금증은 <strong>1350 고용노동부 콜 센터</strong>에서 해결되니 적극 활용해 보시길 바랍니다.</li>
     </ul>
 
@@ -267,7 +286,7 @@ footer{
     </div>
 
     <div class="author">
-      <span>제작 · <strong>어잌후</strong></span>
+      <span class="sign">제작 · <strong>어잌후</strong><img src="/brand/owl.png" alt="" width="44" height="44"></span>
       <span>50인 이하 사업장 실무 참고용</span>
     </div>
   </section>

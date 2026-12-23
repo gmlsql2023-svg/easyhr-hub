@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>어디에다 물어보지? 노동법률사례검색 | easyhr</title>
+<meta name="description" content="해고예고, 연차수당, 퇴직금 등 고용노동부 질의회시 사례를 검색합니다.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/brand/face.png">
+<link rel="canonical" href="https://easyhr.co.kr/qna/">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9140742139277136" crossorigin="anonymous"></script>
+<style>
+:root{color-scheme:light;--bg:#f2ede7;--card:#fcf9f7;--ink:#262423;--sub:#67605b;--line:#e2dad2;--main:#b5502c;--on:#fff;--soft:#f2ede7;--warn:#9c3f1c;--warnbg:#fce7df;--mark:#ffe58a;--markink:#262423}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+a{color:var(--main)}
+h1{font-size:clamp(25px,6vw,34px);line-height:1.35;margin:28px 0 8px;letter-spacing:-.02em;text-wrap:balance}
+h1 span{display:block;color:var(--main)}
+.lead{color:var(--sub);margin:0 0 20px}
+form{display:flex;gap:8px}
+input[type=search]{flex:1;min-width:0;font:inherit;padding:12px 14px;border:2px solid var(--main);border-radius:8px;background:var(--card);color:var(--ink)}
+button,select{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;min-height:44px}
+button.go{background:var(--main);color:var(--on);border-color:var(--main);font-weight:700}
+:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+.chips button,button.go{border-radius:999px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
+.notice{font-size:14px;color:var(--sub);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin:0 0 24px}
+.story{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin:0 0 20px}
+.story h2{font-size:22px;line-height:1.4;margin:0 0 4px}
+.meta{font-size:14px;color:var(--sub);margin:0}
+.scene{background:var(--soft);border-radius:8px;padding:12px 14px;margin:14px 0}
+.story ol{padding-left:22px;margin:0}
+.story li{margin:0 0 12px;padding-left:4px}
+.story li b{display:block}
+.story li.key{background:var(--warnbg);border-radius:8px;padding:10px 12px}
+.story li.key b{color:var(--warn)}
+.story li.key img{float:right;margin:0 0 4px 10px}
+.story h3{font-size:16px;margin:16px 0 4px}
+.story ul{margin:0;padding-left:20px}
+.story .law{font-size:14px;color:var(--sub);margin:14px 0 0}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:28px 0 8px}
+.bar h2{font-size:18px;margin:0}
+.also{font-size:14px;color:var(--sub);margin:0 0 12px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 0 10px}
+summary{cursor:pointer;padding:14px 16px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary strong{display:block;line-height:1.5}
+summary .pv{display:block;font-size:14px;color:var(--sub)}
+details[open] .pv{display:none}
+.date{font-size:14px;font-weight:700;color:var(--main);font-variant-numeric:tabular-nums}
+.body{padding:0 16px 16px}
+.body h4{margin:12px 0 4px;color:var(--main)}
+.body p{margin:0;white-space:pre-wrap}
+.body button{margin-top:14px}
+mark{background:var(--mark);color:var(--markink);border-radius:2px}
+.empty{padding:20px;border:1px dashed var(--line);border-radius:10px;color:var(--sub)}
+#more{width:100%}
+[hidden]{display:none!important}
+footer{margin-top:36px;font-size:14px;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>어디에다 물어보지? <span>노동법률사례검색</span></h1>
+<p class="lead">아래 검색을 해보세요.</p>
+<form id="f" role="search">
+<input type="search" id="q" aria-label="검색어" placeholder="예: 해고예고, 절차위반 해고" autocomplete="off">
+<button class="go">검색</button>
+</form>
+<div class="chips" id="chips"></div>
+<p class="notice">참고용 자료입니다. 이후 법 개정이나 판례로 해석이 달라졌을 수 있으니, 중요한 결정 전에는 고용노동부(1350)나 노무사에게 확인하세요.<span id="range"></span></p>
+<div id="setup" class="empty" hidden>
+<label for="file"><b>관리자용:</b> 질의회시 CSV 파일을 선택하면 이 화면에서 바로 시험할 수 있습니다.</label><br>
+<input type="file" id="file" accept=".csv">
+<div id="fileMsg" role="status"></div>
+</div>
+<main id="out" aria-live="polite"></main>
+<button id="more" hidden>사례 더 보기</button>
+<footer>질의회시 출처: 고용노동부, 공공데이터포털 「노동포털 질의회시」. 비식별화 과정에서 노동포털 원문과 일부 다를 수 있습니다. 이야기 카드의 인물과 상황은 가상입니다.</footer>
+</div>
+<script>
+/* ===== 설정 ===== */
+const CSV_FILE = "qna.csv";   // 이 파일과 같은 폴더에 올릴 CSV 이름
+
+/* ===== 이야기 카드 =====
+   reviewed: 직접 검수한 날짜를 "2026-12-28"처럼 적으세요. 비어 있으면 "검수 전 초안"으로 표시됩니다.
+   steps: [제목, 설명, 강조 여부] */
+const STORIES = [
+{ title:"해고예고", keys:["해고예고","해고예고수당","해고통보","해고통지","서면통지","당일해고"], reviewed:"",
+  scene:"회사는 5년 차 사원 S씨에게 “다음 주까지만 나오세요”라고 말했습니다.",
+  steps:[
+   ["돈 문제부터 보면","해고는 적어도 30일 전에 예고해야 합니다. 그러지 않았다면 30일분 이상의 통상임금을 줘야 합니다. 모자란 날수만큼만 주는 것이 아닙니다."],
+   ["그럼 해고는 무효일까요?","해고예고를 하지 않았다는 이유만으로 해고가 무조건 무효가 되지는 않습니다."],
+   ["진짜 중요한 것은 서면입니다","S씨는 말로만 통보받았습니다. 해고는 구체적인 사유와 해고 시기를 적어 서면으로 알려야 효력이 있습니다.",1],
+   ["서면을 줬다면 끝일까요?","아닙니다. 해고할 정당한 이유도 있어야 합니다. 수당을 줬다고 해고가 정당해지지는 않습니다."]],
+  notes:["계속 근로한 기간이 3개월 미만이면 해고예고 대상이 아닙니다. 천재지변 등으로 사업을 계속할 수 없거나, 근로자가 고의로 큰 손해를 끼친 경우에도 예외가 있습니다.","5인 미만 사업장에는 서면통지와 정당한 이유 규정이 적용되지 않지만, 해고예고는 적용됩니다.","업무상 재해로 쉬는 기간, 출산전후휴가 기간과 그 후 30일은 원칙적으로 해고할 수 없습니다. 5인 미만도 같습니다."],
+  law:"근로기준법 제11조, 제23조, 제26조, 제27조" },
+{ title:"연차수당", keys:["연차수당","연차","연차휴가","미사용연차","연차촉진","연차사용촉진"], reviewed:"",
+  scene:"S씨는 딱 1년(365일)을 일하고 퇴사하면서 “연차 26일치 수당을 주세요”라고 했습니다.",
+  steps:[
+   ["1년이 되기 전에 생긴 연차","한 달 개근할 때마다 하루씩, 최대 11일이 생깁니다."],
+   ["15일은 언제 생길까요?","1년간 80% 이상 출근하면 15일이 생기지만, 1년을 마친 다음 날에도 근로관계가 있어야 합니다.",1],
+   ["그래서 S씨는","365일만 일하고 끝났다면 최대 11일입니다. 하루 더 근무해 366일째가 되었다면 최대 26일입니다. 이미 쓴 날은 뺍니다."],
+   ["수당은 언제 줄까요?","퇴사하면 남은 연차를 수당으로 계산해 원칙적으로 14일 안에 지급합니다."]],
+  notes:["회사가 법에서 정한 연차 사용촉진 절차를 모두 지켰다면, 쓰지 않은 연차를 보상할 의무가 없습니다. 시기와 서면 요건을 지켜야 합니다.","3년 이상 근무하면 최초 1년을 넘는 2년마다 하루씩 늘어 최대 25일입니다.","5인 미만 사업장에는 법정 연차가 적용되지 않습니다. 다만 계약서나 취업규칙으로 약속했다면 지켜야 합니다."],
+  law:"근로기준법 제36조, 제60조, 제61조 / 대법원 2021다227100 판결" },
+{ title:"퇴직금", keys:["퇴직금","퇴직급여","퇴직정산","평균임금","퇴직금중간정산"], reviewed:"",
+  scene:"주 20시간씩 1년 2개월을 일한 아르바이트생 S씨에게 사장님이 “알바는 퇴직금이 없어요”라고 했습니다.",
+  steps:[
+   ["알바라서 없을까요?","고용형태는 상관없습니다. 계속 근로한 기간이 1년 이상이고 4주 평균 주 15시간 이상이면 받을 수 있습니다.",1],
+   ["얼마일까요?","계속근로 1년에 30일분 이상의 평균임금입니다. 1년이 넘는 기간도 비례해서 계산합니다. 평균임금이 통상임금보다 적으면 통상임금을 씁니다."],
+   ["언제까지 줘야 할까요?","퇴직한 날부터 14일 안에 줘야 합니다. 특별한 사정이 있으면 서로 합의해 늦출 수 있습니다."],
+   ["“월급에 퇴직금이 포함됐어요”","매달 퇴직금을 나눠 주기로 한 약정은 원칙적으로 퇴직금 지급으로 인정되지 않습니다."]],
+  notes:["5인 미만 사업장에도 적용됩니다.","퇴직금은 원칙적으로 근로자의 IRP 계좌로 보냅니다. 예외가 있으니 지급 전에 확인하세요.","2026년 12월 현재 1년 미만 근로자 적용과 퇴직연금 의무화 법안이 국회에 발의되어 있습니다. 통과 여부를 확인하세요."],
+  law:"근로자퇴직급여 보장법 제4조, 제8조, 제9조 / 근로기준법 제2조" },
+{ title:"주휴수당", keys:["주휴수당","주휴","주휴일","유급휴일","알바수당"], reviewed:"",
+  scene:"카페에서 하루 5시간, 주 3일을 일하는 S씨가 “저도 주휴수당을 받나요?”라고 물었습니다.",
+  steps:[
+   ["주 15시간이 기준입니다","실제 일한 시간이 아니라 계약으로 정한 소정근로시간을 봅니다. S씨는 딱 15시간이라 대상입니다.",1],
+   ["개근해야 합니다","그 주에 일하기로 한 날을 모두 출근해야 합니다. 지각이나 조퇴는 결근이 아닙니다."],
+   ["얼마일까요?","S씨는 15 ÷ 40 × 8 = 3시간분입니다. 최저임금이라면 2026년(10,320원)에는 30,960원, 2027년(10,700원)에는 32,100원입니다."],
+   ["퇴사하는 주에는?","개근했더라도 주휴일이 오기 전에 근로관계가 끝나면 생기지 않습니다. 근로관계가 주휴일까지 7일간 이어졌다면 생깁니다."]],
+  notes:["5인 미만 사업장에도 적용됩니다.","월급제는 보통 월급에 주휴수당이 포함되어 있습니다. 계약서와 임금명세서를 확인하세요."],
+  law:"근로기준법 제18조, 제55조 / 같은 법 시행령 제30조" },
+{ title:"징계절차", keys:["징계절차","징계","절차위반","절차위반해고","징계해고","소명기회","징계위원회","감봉","감급","정직"], reviewed:"",
+  scene:"지각이 잦은 S씨에게 회사가 징계위원회 없이 “정직 1개월”을 통보했습니다.",
+  steps:[
+   ["취업규칙부터 펼쳐보세요","징계위원회나 소명기회가 취업규칙, 단체협약에 정해져 있다면 반드시 지켜야 합니다. 어기면 징계 사유가 있어도 무효가 될 수 있습니다.",1],
+   ["규정이 없다면?","소명기회를 주지 않았다는 이유만으로 무효로 보지는 않는 것이 기존 판례입니다. 그래도 분쟁에 대비해 소명을 듣고 기록해 두는 편이 안전합니다."],
+   ["사유와 수위도 맞아야 합니다","절차를 지켰더라도 잘못에 비해 징계가 지나치면 부당한 징계가 될 수 있습니다."],
+   ["징계가 해고라면","구체적인 사유와 해고 시기를 적은 서면통지가 따로 필요합니다."]],
+  notes:["감봉은 1회 금액이 평균임금 1일분의 절반을, 총액이 한 번 받는 임금 총액의 10분의 1을 넘을 수 없습니다.","상시 10명 이상이면 취업규칙을 작성해 신고해야 합니다.","5인 미만 사업장에는 징계의 정당한 이유와 서면통지 규정이 적용되지 않습니다. 그래도 스스로 정한 규정이나 계약은 확인하세요."],
+  law:"근로기준법 제23조, 제27조, 제93조, 제95조 / 대법원 2008두2088 판결" }
+];
+
+/* ===== 연관어: 왼쪽 말을 검색하면 오른쪽 말도 함께 찾습니다 ===== */
+const SYN = {
+ "절차위반":["징계절차","소명기회","소명의기회","징계위원회","인사위원회","서면통지"],
+ "징계절차":["소명기회","징계위원회","인사위원회"],
+ "해고예고":["해고의예고","해고예고수당"],
+ "해고통보":["해고예고","해고통지","서면통지"],
+ "연차수당":["연차유급휴가미사용수당","연차휴가미사용수당","연차휴가근로수당","연차유급휴가근로수당"],
+ "연차":["연차휴가","연차유급휴가"],
+ "연차촉진":["연차휴가사용촉진","연차유급휴가의사용촉진","사용촉진"],
+ "퇴직금":["퇴직급여"],
+ "주휴수당":["주휴일","유급주휴"],
+ "감봉":["감급"],
+ "알바":["아르바이트","단시간근로자"],
+ "아르바이트":["단시간근로자"],
+ "서면통지":["서면으로통지","해고사유등의서면"],
+ "육아휴직급여":["육아휴직"],
+ "출산휴가":["출산전후휴가","산전후휴가"],
+ "출산전후휴가":["출산휴가","산전후휴가"],
+ "계약직":["기간제"],
+ "직장내괴롭힘":["직장내의괴롭힘"],
+ "괴롭힘":["직장내괴롭힘"],
+ "임금체불":["체불임금","임금을체불","체불"],
+ "급여명세서":["임금명세서","임금대장"],
+ "임금명세서":["급여명세서","임금대장"],
+ "중도퇴사":["중도퇴직","월도중퇴직","일할계산"],
+ "중도입사":["중도채용","일할계산"],
+ "일할계산":["일할"],
+ "대체휴일":["휴일대체","휴일의대체","대체공휴일"],
+ "휴일대체":["휴일의대체","대체휴일"],
+ "대체공휴일":["대체휴일"],
+ "보상휴가":["보상휴가제"],
+ "포괄임금":["포괄임금제","포괄산정"],
+ "4대보험":["사회보험"],
+ "하청":["하도급","수급인","도급"],
+ "연봉제":["연봉"],
+ "퇴사":["퇴직"],
+ "육휴":["육아휴직"],
+ "권고사직":["사직권고","합의해지"],
+ "야근":["연장근로","시간외근로","야간근로"],
+ "수습":["수습기간","시용"]
+};
+const CHIPS=["해고예고","연차수당","퇴직금","주휴수당","징계절차","절차위반 해고","육아휴직"];
+
+/* ===== 동작 ===== */
+const $=id=>document.getElementById(id), norm=s=>String(s||"").toLowerCase().replace(/\s+/g,"");
+const esc=s=>String(s||"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+let rows=null,hits=[],shown=0,words=[],loading=true,sort="rel",cur="";
+
+function parseCSV(t){
+ const out=[];let r=[],c="",q=false;t=t.replace(/^\uFEFF/,"");
+ for(let i=0;i<t.length;i++){const ch=t[i];
+  if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+  else if(ch==='"')q=true;
+  else if(ch===","){r.push(c);c=""}
+  else if(ch==="\n"){r.push(c);out.push(r);r=[];c=""}
+  else if(ch!=="\r")c+=ch}
+ if(c||r.length){r.push(c);out.push(r)}
+ return out;
+}
+function load(buf){
+ let t;try{t=new TextDecoder("utf-8",{fatal:true}).decode(buf)}catch(e){t=new TextDecoder("euc-kr").decode(buf)}
+ const a=parseCSV(t),h=(a.shift()||[]).map(norm);
+ const col=(...n)=>h.findIndex(x=>n.includes(x));
+ const d=col("회시일","회시일자"),ti=col("질의제목","제목"),q=col("질의","질의내용"),an=col("회시","회시내용"),no=col("문서번호");
+ if(ti<0||an<0)throw Error("질의제목, 회시 항목을 찾지 못했습니다. 파일을 확인해 주세요.");
+ rows=a.filter(r=>r[ti]||r[an]).map(r=>{
+  const o={d:(r[d]||"").trim(),t:(r[ti]||"").trim(),q:(r[q]||"").trim(),a:(r[an]||"").trim(),n:(r[no]||"").trim()};
+  o.nt=norm(o.t);o.nb=norm(o.q+o.a);
+  const m=o.d.match(/(\d{4})\D*(\d{1,2})?\D*(\d{1,2})?/);o.k=m?m[1]+(m[2]||"").padStart(2,"0")+(m[3]||"").padStart(2,"0"):"0";
+  return o});
+ const ks=rows.map(r=>r.k).filter(k=>k.length>=6).sort(),f=k=>k.slice(0,4)+"년 "+Number(k.slice(4,6))+"월";
+ if(ks.length)$("range").textContent=` 수록 기간: ${f(ks[0])}~${f(ks[ks.length-1])}, ${rows.length.toLocaleString()}건.`;
+}
+const count=w=>rows.reduce((n,r)=>n+(r.nt.includes(w)||r.nb.includes(w)?1:0),0);
+/* "절차위반해고"처럼 붙여 쓴 말이 그대로는 안 나오면 둘로 나눠 찾습니다 */
+function split(t){
+ if(!rows||SYN[t]||t.length<4||count(t))return [t];
+ let best=null,top=0;
+ for(let i=2;i<=t.length-2;i++){const p=[t.slice(0,i),t.slice(i)],c=Math.min(...p.map(x=>SYN[x]?1e6:count(x)));if(c>top){top=c;best=p}}
+ return best||[t];
+}
+/* 원자료에서 줄바꿈이 사라진 곳만 화면에서 줄을 나눕니다. 글자는 바꾸지 않습니다 */
+const lines=t=>t.replace(/([^\s(「“‘])(?=(?:따라서|다만|한편|아울러)[,\s])/g,"$1\n").replace(/([임함음됨요다?)]|[^\d\s]\.)(?=(?:\d{1,2}|[가나다라마바사])\.\s)/g,"$1\n").replace(/([임함음됨요다?.),])(?=- )/g,"$1\n");
+function search(v){
+ cur=v.trim();const terms=cur.replace(/[?!.,]+(?=\s|$)/g,"").split(/\s+/).map(norm).filter(Boolean).flatMap(split);
+ const groups=terms.map(t=>[t,...(SYN[t]||[])]);
+ words=[...new Set(groups.flat())];hits=[];
+ if(rows&&terms.length)for(const r of rows){
+  let s=0,ok=true;
+  for(const g of groups){let b=0;g.forEach((w,i)=>{if(r.nt.includes(w))b=Math.max(b,i?5:10);else if(r.nb.includes(w))b=Math.max(b,i?1:3)});if(!b){ok=false;break}s+=b}
+  if(ok)hits.push([s,r]);
+ }
+ order();render(terms,groups);
+}
+function order(){hits.sort((a,b)=>sort==="rel"?b[0]-a[0]||b[1].k.localeCompare(a[1].k):b[1].k.localeCompare(a[1].k))}
+function findStory(){
+ const n=norm(cur);if(n.length<2)return null;
+ return STORIES.find(s=>s.keys.includes(n))||STORIES.find(s=>s.keys.some(k=>n.includes(k)))||STORIES.find(s=>s.keys.some(k=>k.startsWith(n)));
+}
+function storyHTML(s){return `<article class="story"><h2>${esc(s.title)}: 사원 S씨 이야기</h2>
+<p class="meta">${s.reviewed?"검수일 "+esc(s.reviewed):"검수 전 초안"}</p><p class="scene">${esc(s.scene)}</p>
+<ol>${s.steps.map(x=>`<li${x[2]?' class="key"':""}>${x[2]?'<img src="/brand/face.png" alt="" width="36" height="36">':""}<b>${esc(x[0])}</b>${esc(x[1])}</li>`).join("")}</ol>
+<h3>이런 경우도 확인하세요</h3><ul>${s.notes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="law">근거: ${esc(s.law)}</p></article>`}
+function hl(t){
+ if(!words.length)return esc(t);
+ const re=new RegExp("("+[...words].sort((a,b)=>b.length-a.length).map(w=>[...w].map(c=>c.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("\\s*")).join("|")+")","gi");
+ return String(t).split(re).map((p,i)=>i%2?`<mark>${esc(p)}</mark>`:esc(p)).join("");
+}
+function render(terms,groups){
+ const o=$("out");shown=0;$("more").hidden=true;
+ if(!terms.length){o.innerHTML=storyHTML(STORIES[0]);return}
+ const s=findStory();let h=s?storyHTML(s):"";
+ if(!rows)h+=`<p class="empty">${loading?"질의회시 사례를 불러오는 중입니다.":"질의회시 사례가 아직 연결되지 않았습니다."}</p>`;
+ else{
+  const ex=[...new Set(groups.flatMap(g=>g.slice(1)))];
+  h+=`<div class="bar"><h2>질의회시 ${hits.length.toLocaleString()}건</h2><select id="sort" aria-label="정렬"><option value="rel">관련순</option><option value="new">최신순</option></select></div>`;
+  if(ex.length)h+=`<p class="also">함께 찾은 말: ${ex.map(esc).join(", ")}</p>`;
+  h+=hits.length?`<div id="list"></div>`:`<p class="empty">맞는 사례가 없습니다. 검색어를 줄이거나 비슷한 말로 바꿔보세요.</p>`;
+ }
+ o.innerHTML=h;
+ if($("sort")){$("sort").value=sort;$("sort").onchange=e=>{sort=e.target.value;order();$("list")&&($("list").innerHTML="");shown=0;more()}}
+ if(hits.length)more();
+}
+function more(){
+ if(!$("list"))return;
+ for(const [,r] of hits.slice(shown,shown+20)){
+  const d=document.createElement("details");
+  d.innerHTML=`<summary><span class="date">회시일 ${esc(r.d||"미상")}</span><strong>${hl(r.t)}</strong><span class="pv">${esc((r.q||r.a).slice(0,90))}…</span></summary>`;
+  d.addEventListener("toggle",()=>{if(!d.open||d.querySelector(".body"))return;
+   const b=document.createElement("div");b.className="body";
+   b.innerHTML=(r.q?`<h4>질의</h4><p>${hl(lines(r.q))}</p>`:"")+`<h4>회시</h4><p>${hl(lines(r.a||"내용 없음"))}</p><h4>문서번호</h4><p>${esc(r.n||"표시 없음")}</p><button type="button">내용 복사</button>`;
+   b.querySelector("button").onclick=async e=>{try{await navigator.clipboard.writeText(`${r.t}\n회시일: ${r.d}\n문서번호: ${r.n}\n\n[질의]\n${r.q}\n\n[회시]\n${r.a}`);e.target.textContent="복사했습니다"}catch(x){e.target.textContent="복사하지 못했습니다. 직접 선택해 주세요"}};
+   d.append(b)});
+  $("list").append(d);
+ }
+ shown+=20;$("more").hidden=shown>=hits.length;
+}
+function go(v,push=true){$("q").value=v;if(push)try{history.replaceState(null,"",v?"#q="+encodeURIComponent(v):"#")}catch(e){}search(v)}
+$("f").onsubmit=e=>{e.preventDefault();go($("q").value)};
+$("more").onclick=more;
+CHIPS.forEach(c=>{const b=document.createElement("button");b.type="button";b.textContent=c;b.onclick=()=>go(c);$("chips").append(b)});
+$("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{load(await f.arrayBuffer());$("fileMsg").textContent=rows.length.toLocaleString()+"건을 불러왔습니다.";search(cur)}catch(x){$("fileMsg").textContent=x.message}};
+let start="";try{start=decodeURIComponent((location.hash.match(/^#q=(.*)/)||[])[1]||"")}catch(e){}
+go(start,false);
+(async()=>{
+ try{const r=await fetch(CSV_FILE);if(!r.ok)throw 0;load(await r.arrayBuffer())}catch(e){rows=null}
+ loading=false;if(!rows&&(location.protocol==="file:"||location.hash==="#setup"))$("setup").hidden=false;
+ search(cur);
+})();
+</script>
+<script src="/hub-nav.js"></script>
+</body>
+</html>

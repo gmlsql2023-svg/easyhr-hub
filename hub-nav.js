@@ -15,7 +15,8 @@
     { href: '/main/',       label: 'easyhr',           match: 'prefix' },
     { href: '/evaluation/', label: '성과평가',         match: 'prefix' },
     { href: '/leave/',      label: '연차계산',         match: 'prefix' },
-    { href: '/office/',     label: '직장생활 패키지',  match: 'prefix' }
+    { href: '/office/',     label: '직장생활 패키지',  match: 'prefix' },
+    { href: '/qna/',        label: '사례검색',         match: 'prefix' }
   ];
 
   var path = location.pathname;
@@ -25,7 +26,7 @@
     'border-bottom:1px solid #E9E2DA;display:flex;align-items:center;gap:20px;padding:0 20px;' +
     'font:500 14px/1 "Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;color:#6E675F}' +
     '#easyhr-hub-nav .hub-brand{flex:none;display:flex;align-items:center;gap:9px;color:#292725;font-weight:700;font-size:15px;text-decoration:none;letter-spacing:-.01em}' +
-    '#easyhr-hub-nav .hub-logo{width:28px;height:28px;border-radius:50%;background:#D66B45;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;letter-spacing:-.02em}' +
+    '#easyhr-hub-nav .hub-logo{width:34px;height:34px;max-width:none;margin:0;display:block;border-radius:50%}' +
     '#easyhr-hub-nav .hub-menu{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}' +
     '#easyhr-hub-nav .hub-menu::-webkit-scrollbar{display:none}' +
     '#easyhr-hub-nav .hub-menu a:first-child{margin-left:auto}' +
@@ -50,7 +51,7 @@
   var brand = document.createElement('a');
   brand.className = 'hub-brand';
   brand.href = '/';
-  brand.innerHTML = '<span class="hub-logo" aria-hidden="true">E</span><span class="t">EasyHR 도구 박스</span>';
+  brand.innerHTML = '<img class="hub-logo" src="/brand/face.png" alt="" width="34" height="34"><span class="t">EasyHR 도구 박스</span>';
   bar.appendChild(brand);
 
   var menu = document.createElement('div');
