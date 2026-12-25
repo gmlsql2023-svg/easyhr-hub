@@ -263,6 +263,15 @@ a{color:#B4532F}
 thead{background:transparent}
 .table-wrap{border-radius:14px}
 .card-title::before{background:#D66B45}
+/* 휴대폰: 고정 폭 레이아웃을 한 열로 */
+@media(max-width:800px){
+  #tab1>div,#tab2>.card>div[style*="grid-template-columns"]{grid-template-columns:minmax(0,1fr)!important}
+  .tab-bar{display:grid;grid-template-columns:1fr 1fr;border-radius:20px}
+  .tab-btn{white-space:nowrap}
+  #tab2 *,#tab3 *{min-width:0}
+  #tab2 .card,#tab3 .card{max-width:100%;overflow-x:auto}
+  #tab2 table{min-width:640px}
+}
 </style>
 </head>
 <body>
@@ -278,16 +287,6 @@ thead{background:transparent}
   </div>
 
 
-  <!-- 주요 가이드 및 사이트 안내 내비게이션 -->
-  <nav class="top-nav" aria-label="주요 가이드 및 안내">
-    <a href="index.html" class="active-nav">🗓 연차·수당 계산기</a>
-    <a href="guide-promotion.html">📋 연차 사용촉진 가이드</a>
-    <a href="guide-hire-vs-fiscal.html">⚖️ 입사일 vs 회계연도 기준</a>
-    <a href="guide-allowance.html">💰 미사용 연차수당 계산법</a>
-    <a href="about.html">ℹ️ 사이트 소개</a>
-    <a href="privacy.html">🔒 개인정보처리방침</a>
-    <a href="contact.html">✉️ 문의</a>
-  </nav>
 
   <!-- 제작자 프로필 & 보안 배지 -->
   <div class="author-bar">
@@ -303,7 +302,7 @@ thead{background:transparent}
     <button class="tab-btn active" data-tab="tab1">🗓 연차 계산기</button>
     <button class="tab-btn" data-tab="tab2">👥 인사관리</button>
     <button class="tab-btn" data-tab="tab3">💰 수당 계산기</button>
-    <button class="tab-btn" data-tab="tab4">📖 실무 가이드</button>
+    <button class="tab-btn" data-tab="tab4">📖 실무 가이드·사례</button>
   </div>
 
   <!-- ══════════════════════════════════════════
@@ -632,7 +631,7 @@ thead{background:transparent}
             </section>
             <section>
               <div class="section-title">▶ 통상임금이란?</div>
-              <p>정기적·일률적·고정적으로 지급되는 기본급+고정수당+월환산상여금<br>시간급 = 합계 ÷ 209시간 / 일급 = 시간급 × 8시간</p>
+              <p>소정근로의 대가로 정기적·일률적으로 지급하는 임금(기본급+고정수당+월환산상여금)<br>시간급 = 합계 ÷ 209시간 / 일급 = 시간급 × 8시간</p>
             </section>
             <section>
               <div class="section-title">▶ 통상임금 보장 원칙</div>
@@ -653,11 +652,12 @@ thead{background:transparent}
   </div><!-- /tab3 -->
 
   <!-- ══════════════════════════════════════════
-       탭4: 실무 가이드 (애드센스 '가치 있는 콘텐츠' 확보용 설명서)
+       탭4: 실무 가이드
   ══════════════════════════════════════════ -->
   <section class="main-guide-wrap" id="tab4">
     <article class="guide">
       <h2>연차휴가·연차수당 실무 가이드</h2>
+      <p class="updated" style="font-size:13px;color:var(--text3)">2026년 근로기준법 기준 · 최종 업데이트 2026-12-25 · 작성 어잌후(인사 실무 20년 이상)</p>
       <p class="lead">총무·인사 담당자가 매년 다시 찾아보게 되는 연차 계산 기준을 한 곳에 정리했습니다. (근로기준법 제60조·제61조 및 고용노동부 행정해석 기준 / 실제 적용 전 최신 법령과 회사 취업규칙을 함께 확인하세요.)</p>
 
       <h3>1. 연차휴가는 어떻게 발생하나요?</h3>
@@ -718,9 +718,9 @@ thead{background:transparent}
       </ol>
 
       <h3>6. 자주 묻는 질문</h3>
-      <details><summary>Q. 입사 1년 차에 사용한 연차는 2년 차 연차에서 빼나요?</summary><p>2020년 3월 31일 개정 근로기준법 시행 이후에는 입사 1년 미만 기간에 발생한 연차(최대 11일)를 사용하더라도 1년 근속 후 발생하는 15일에서 차감하지 않습니다.</p></details>
-      <details><summary>Q. 휴직·결근 기간이 있으면 80% 출근율은 어떻게 보나요?</summary><p>출근율은 소정근로일수 대비 출근일수로 판단합니다. 업무상 부상·질병, 산전후휴가, 육아휴직 등 법에서 출근한 것으로 보는 기간이 있으므로 해당 기간은 출근으로 처리해 계산합니다. 사안별로 판단이 달라질 수 있어 확인이 필요합니다.</p></details>
-      <details><summary>Q. 연차수당을 안 주고 싶어서 연차 소멸을 기다려도 되나요?</summary><p>사용촉진 절차를 법에서 정한 방식과 기한대로 이행하지 않았다면 소멸 후에도 수당 지급 의무가 남을 수 있습니다. 촉진 서면 기록을 반드시 보관하세요.</p></details>
+      <details open><summary>Q. 입사 1년 차에 사용한 연차는 2년 차 연차에서 빼나요?</summary><p>2018년 5월 29일 시행된 개정 근로기준법에 따라 2017년 5월 30일 이후 입사자는 1년 미만 기간에 발생한 연차(최대 11일)를 사용하더라도 1년 근속 후 발생하는 15일에서 차감하지 않습니다.</p></details>
+      <details open><summary>Q. 휴직·결근 기간이 있으면 80% 출근율은 어떻게 보나요?</summary><p>출근율은 소정근로일수 대비 출근일수로 판단합니다. 업무상 부상·질병, 산전후휴가, 육아휴직 등 법에서 출근한 것으로 보는 기간이 있으므로 해당 기간은 출근으로 처리해 계산합니다. 사안별로 판단이 달라질 수 있어 확인이 필요합니다.</p></details>
+      <details open><summary>Q. 연차수당을 안 주고 싶어서 연차 소멸을 기다려도 되나요?</summary><p>사용촉진 절차를 법에서 정한 방식과 기한대로 이행하지 않았다면 소멸 후에도 수당 지급 의무가 남을 수 있습니다. 촉진 서면 기록을 반드시 보관하세요.</p></details>
       <details><summary>Q. 회사가 회계연도 기준으로 운영하면 퇴사 때 문제가 없나요?</summary><p>퇴사 시점에 입사일 기준 연차가 더 많다면 그 차액을 정산해야 할 수 있습니다. 「연차 계산기」 탭의 비교 배너가 이 차이를 보여줍니다.</p></details>
       <details><summary>Q. 입력한 직원 정보는 어디에 저장되나요?</summary><p>외부 서버로 전송되지 않고 현재 사용 중인 브라우저의 로컬 저장소에만 보관됩니다. 공용 PC에서 사용했다면 직원 정보를 삭제한 뒤 종료하세요.</p></details>
 
@@ -729,6 +729,18 @@ thead{background:transparent}
         <li><a href="guide-promotion.html">연차 사용촉진 제도 실무 가이드 (서면 촉구 절차·기한·사례)</a></li>
         <li><a href="guide-hire-vs-fiscal.html">입사일 기준 vs 회계연도 기준 연차, 무엇이 유리할까</a></li>
         <li><a href="guide-allowance.html">미사용 연차수당 계산법 (통상임금·평균임금 비교)</a></li>
+      </ul>
+      <h4>인사담당자용: 정산과 증빙</h4>
+      <ul>
+        <li><a href="/qna/#q=%EC%97%B0%EC%B0%A8%EC%B4%89%EC%A7%84">연차 사용촉진 질의회시 사례 찾기</a></li>
+        <li><a href="/qna/#q=%EC%97%B0%EC%B0%A8%EC%88%98%EB%8B%B9">연차수당 정산 질의회시 사례 찾기</a></li>
+        <li><a href="/evaluation/intro.html">성과평가·성과급 배분 도구와 엑셀 양식 사용법</a></li>
+      </ul>
+      <h4>소상공인용: 직원·알바 기준</h4>
+      <ul>
+        <li><a href="/qna/#q=%EC%A3%BC%ED%9C%B4%EC%88%98%EB%8B%B9">알바 주휴수당 사례 찾기</a></li>
+        <li><a href="/office/overtime/">연장·야간·휴일수당 계산기</a></li>
+        <li><a href="/office/guide/before-resign/">직원이 퇴사할 때 정산 항목 확인</a></li>
       </ul>
 
       <div class="note">본 가이드는 일반적인 실무 참고 자료이며 개별 사업장의 특수 규정, 최신 개정 사항, 판례 변경에 따라 달라질 수 있습니다. 분쟁이 예상되거나 판단이 어려운 경우 공인노무사의 자문을 받으시기 바랍니다.</div>
@@ -740,8 +752,8 @@ thead{background:transparent}
 
   <footer class="site-footer">
     <nav aria-label="사이트 메뉴">
-      <a href="about.html">사이트 소개</a><a href="privacy.html">개인정보처리방침</a><a href="contact.html">문의</a>
-      <a href="guide-promotion.html">연차 사용촉진 가이드</a><a href="guide-hire-vs-fiscal.html">입사일 vs 회계연도 기준</a><a href="guide-allowance.html">연차수당 계산법</a>
+      <a href="/">도구 박스 홈</a><a href="/leave/guide-promotion.html">연차 사용촉진 가이드</a><a href="/leave/guide-hire-vs-fiscal.html">입사일 vs 회계연도 기준</a><a href="/leave/guide-allowance.html">연차수당 계산법</a><a href="/qna/">노동법률사례검색</a>
+      <a href="/about/">사이트 소개</a><a href="/privacy/">개인정보처리방침</a><a href="/contact/">문의</a>
     </nav>
     <h5>설명서 요약</h5>
     <p>① 「연차 계산기」에서 입사일 기준과 회계연도 기준 연차를 비교하고, ② 「인사관리」에서 직원 명부를 등록해 일괄 산정하며, ③ 「수당 계산기」에서 통상임금·평균임금 기준 미사용 연차수당을 계산합니다. 더 자세한 법령 설명과 계산 예시는 「실무 가이드」 탭을 참고하세요.</p>
@@ -1410,6 +1422,12 @@ function wgRefreshEmpSelect(){
 
   wgRefreshEmpSelect();
   buildMonthTable();
+})();
+
+// 다른 페이지에서 #tab2 처럼 들어오면 해당 탭을 엽니다
+(function(){
+  const open=()=>{const b=/^#tab[1-4]$/.test(location.hash)&&document.querySelector('.tab-btn[data-tab="'+location.hash.slice(1)+'"]');if(b)b.click();};
+  window.addEventListener('hashchange',open);open();
 })();
 </script>
 <script src="/hub-nav.js"></script>

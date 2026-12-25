@@ -192,6 +192,13 @@ footer{
 }
 
 .story{word-break:keep-all}
+.guides{margin-top:18px}
+.guides .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 32px}
+.guides h3{margin:6px 0;font-size:15px;color:#B4532F}
+.guides ul{margin:0;padding-left:18px}
+.guides li{margin:4px 0}
+.guides a{color:inherit}
+@media(max-width:860px){.guides .cols{grid-template-columns:1fr}}
 .story p{margin:0}
 .story p+p{margin-top:8px}
 .story .parts{list-style:none;counter-reset:part;margin:10px 0 2px;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
@@ -311,7 +318,32 @@ footer{
     </div>
   </section>
 
+  <section class="about guides">
+    <h2>실무 가이드</h2>
+    <div class="cols">
+      <div>
+        <h3>인사담당자용</h3>
+        <ul>
+          <li><a href="/leave/guide-promotion.html">연차 사용촉진: 서면 촉구 절차와 기한</a></li>
+          <li><a href="/leave/guide-hire-vs-fiscal.html">입사일 기준과 회계연도 기준, 퇴사 정산</a></li>
+          <li><a href="/leave/guide-allowance.html">미사용 연차수당 계산법</a></li>
+          <li><a href="/evaluation/intro.html">성과평가와 성과급 배분 방법</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>소상공인·직원용</h3>
+        <ul>
+          <li><a href="/office/guide/overtime-basics/">연장·야간·휴일수당 기준</a></li>
+          <li><a href="/office/guide/before-resign/">퇴사할 때 정산 항목</a></li>
+          <li><a href="/office/guide/leave-expiry/">연차 소멸과 수당</a></li>
+          <li><a href="/office/holiday/">2027 공휴일·휴일근로 확인</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <footer>
+    <div><a href="/about/">사이트 소개</a> · <a href="/privacy/">개인정보처리방침</a> · <a href="/contact/">문의</a></div>
     <div>all reserved copyright by <strong>어잌후</strong>® · 궁금증은 <strong>1350 고용노동부 콜 센터</strong> 참고</div>
     <div>문의 <a href="mailto:gmlsql2023@gmail.com">gmlsql2023@gmail.com</a> · 브라우저 로컬 처리 · 참고용 도구(법적 효력 없음)</div>
   </footer>
