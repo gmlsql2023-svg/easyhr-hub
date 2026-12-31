@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>"어디에 물어보지?" 인사실무자인 지가 쓰려고 만들어 보는 도구박스 by 어잌후</title>
-<meta name="description" content="50인 이하 소규모 사업장 인사 실무자를 위한 참고용 웹 도구 모음. easyhr, 성과평가·성과배분, 연차계산, 직장생활패키지, 노동법률사례검색.">
+<meta name="description" content="50인 이하 소규모 사업장 인사 실무자를 위한 참고용 웹 도구 모음. easyhr, 성과평가·성과배분, 연차계산, 직장생활패키지, 노동법률사례검색, 인사서식.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/brand/face.png">
 <link rel="canonical" href="https://easyhr.co.kr/">
@@ -66,7 +66,7 @@ a:hover{text-decoration:underline}
 .hero h1 span{color:var(--pri-text)}
 .hero .lead{margin:0;font-size:15.5px;color:var(--mut);max-width:760px}
 
-/* 도구 카드: 5열 요약 카드 */
+/* 도구 카드: 3열 요약 카드 */
 .sec-head{
   display:flex;
   align-items:baseline;
@@ -79,7 +79,7 @@ a:hover{text-decoration:underline}
 .sec-head span{font-size:13.5px;color:var(--mut)}
 .tools{
   display:grid;
-  grid-template-columns:repeat(5,minmax(0,1fr));
+  grid-template-columns:repeat(3,minmax(0,1fr));
   gap:14px;
   margin-bottom:32px
 }
@@ -105,6 +105,7 @@ a:hover{text-decoration:underline}
 .tool.t3 .ico{background:#6DAD86}
 .tool.t4 .ico{background:#D9A34F}
 .tool.t5 .ico{background:#8C7AA8}
+.tool.t6 .ico{background:#5F9EA0}
 .tool .no{display:none}
 .tool h3{margin:0 0 4px;font-size:19px;font-weight:700;letter-spacing:-.01em}
 .tool .one{margin:0 0 8px;font-size:14px;font-weight:600;color:var(--pri-text)}
@@ -201,7 +202,7 @@ footer{
 @media(max-width:860px){.guides .cols{grid-template-columns:1fr}}
 .story p{margin:0}
 .story p+p{margin-top:8px}
-.story .parts{list-style:none;counter-reset:part;margin:10px 0 2px;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.story .parts{list-style:none;counter-reset:part;margin:10px 0 2px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .story .parts li{counter-increment:part;display:flex;flex-direction:column;gap:2px;padding:12px 14px;background:#FBF8F5;border:1px solid #E9E2DA;border-radius:12px;font-weight:700;line-height:1.5}
 .story .parts li::before{content:counter(part);position:static;width:auto;height:auto;background:none;border-radius:0;color:#B4532F;font-weight:700}
 @media(max-width:860px){
@@ -306,6 +307,15 @@ footer{
       <p class="sub">해고예고, 연차수당, 퇴직금처럼 궁금한 말을 넣으면 고용노동부 질의회시 사례를 찾아 보여줍니다.</p>
       <a class="go" href="/qna/">사례검색 열기 →</a>
     </article>
+
+    <article class="tool t6">
+      <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4M9 12h6M9 16h6"/></svg></div>
+      <div class="no">06</div>
+      <h3>인사서식(참고용)</h3>
+      <p class="one">근로계약서·연차촉진·신청서</p>
+      <p class="sub">근로계약서, 연차 사용촉진 통지서, 휴가신청서 등 21종입니다. 워드나 PDF로 받아 회사 사정에 맞게 고쳐 쓰세요.</p>
+      <a class="go" href="/forms/">인사서식 열기 →</a>
+    </article>
   </section>
 
   <section class="about">
@@ -323,6 +333,7 @@ footer{
           <li>연차계산</li>
           <li>저연차 사원이나 신입사원을 위한 각종 계산 및 측정 도구모음</li>
           <li>노동법률사례검색</li>
+          <li>인사서식(참고용)</li>
         </ol>
       </li>
       <li>필요할 때 참고용으로 써보시고, 경험상 대부분의 궁금증은 <strong>1350 고용노동부 콜 센터</strong>에서 해결되니 적극 활용해 보시길 바랍니다.</li>
