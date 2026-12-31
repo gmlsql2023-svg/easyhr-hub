@@ -5159,7 +5159,7 @@ hidden>
 </p>
 
 <p class="muted settings-backup-note" id="app-build-stamp" style="color:#9ca3af;">
-빌드 버전: 2026-12-31 (연차·퇴직·통상시급 계산 수정) — 이 화면에 표시되는 시각이 새로고침 전과 동일하다면, 아직 새 파일이 적용되지 않은 것입니다.
+빌드 버전: 2026-12-31 (퇴직 전 3개월 기간 계산 수정) — 이 화면에 표시되는 시각이 새로고침 전과 동일하다면, 아직 새 파일이 적용되지 않은 것입니다.
 </p>
 
 </div>
@@ -5189,7 +5189,7 @@ hidden>
 <span class="leave-guide-title">퇴직정산 처리 순서 안내</span>
 <ol class="leave-guide-list">
 <li><span class="leave-guide-num">1.</span><span>아래 목록에서 퇴직(예정) 직원을 선택하고 <strong>[퇴직정산 시작]</strong>을 누릅니다.</span></li>
-<li><span class="leave-guide-num">2.</span><span>평균임금 산정기간(퇴직 전 3개월) 임금이 급여관리에 저장되어 있으면 자동으로 불러옵니다. 없으면 직접 입력하세요.</span></li>
+<li><span class="leave-guide-num">2.</span><span>평균임금 산정기간은 퇴직일 전날까지 3개월입니다(퇴직일 10월 16일이면 7월 16일~10월 15일). 급여관리에 저장된 급여를 날짜에 맞춰 불러오고, 없으면 직접 입력하세요.</span></li>
 <li><span class="leave-guide-num">3.</span><span>상여금·연차수당은 평균임금 포함 여부에 따라 3/12만 반영되고, 나머지는 실제 지급액에만 포함됩니다.</span></li>
 <li><span class="leave-guide-num">4.</span><span>계산이 끝나면 저장 후 정산서를 인쇄하거나 첨부파일로 보관할 수 있습니다.</span></li>
 </ol>
@@ -6517,6 +6517,13 @@ aria-label="닫기">
 <input id="ret-avg-wage-total" type="text" inputmode="numeric" class="leave-money-input">
 </label>
 </div>
+<label id="ret-last-month-wrap" style="display:none;margin-top:8px;">
+<span class="ret-label-text">퇴직하는 달에 저장한 급여는</span>
+<select id="ret-last-month-mode">
+<option value="full">한 달 치 전체 금액입니다 (일한 날만큼 나눠 넣기)</option>
+<option value="worked">마지막 근무일까지 일한 만큼의 금액입니다 (그대로 넣기)</option>
+</select>
+</label>
 <button type="button" class="secondary-button" id="ret-avg-auto-btn" style="margin-top:8px;">🔄 급여이력에서 자동 불러오기</button>
 </div>
 
@@ -14021,6 +14028,22 @@ function estimateAverageWage(employeeId) {
         };
     }
 
+    // 퇴사일이 등록된 직원은 퇴직정산과 같은 기간·금액을 쓴다.
+    const leaving = getEmployees().find(function (e) { return e.id === employeeId; });
+    if (leaving && leaving.retireDate && typeof window.estimateRetirementAverageWage === "function") {
+        const est = window.estimateRetirementAverageWage(employeeId, leaving.retireDate);
+        if (est && est.complete && est.totalDays > 0) {
+            const bonusPart = Math.round(getAnnualSeparateBonus(employeeId) * 3 / 12);
+            return {
+                daily: Math.round((est.totalPay + bonusPart) / est.totalDays),
+                monthsAvailable: records.length,
+                hint: "퇴직 전 3개월(" + est.periodStart + " ~ " + est.periodEnd + ") 임금 " + (est.totalPay + bonusPart).toLocaleString("ko-KR") + "원" +
+                    (bonusPart > 0 ? "(상여금 3/12 포함)" : "") + " ÷ " + est.totalDays + "일 = 자동계산됨" +
+                    (est.missingMonths.length ? " (퇴직하는 달은 앞 달 급여로 어림)" : "")
+            };
+        }
+    }
+
     const latest3 = records.slice(0, 3);
     let totalPay = 0;
     let totalDays = 0;
@@ -15585,64 +15608,173 @@ function formatServicePeriod(hireStr, retireStr) {
 }
 
 // -------------------- 평균임금 산정기간 자동계산 (퇴직 전 3개월, 급여이력 활용) --------------------
-function estimateRetirementAverageWage(employeeId, retireDateStr) {
+// 산정기간은 퇴직일의 3개월 전 같은 날부터 퇴직일 전날까지다. (퇴직일 10/16 → 7/16~10/15)
+// 같은 날이 없는 달이면 그 달 말일부터 센다. 연차계산기(leave)와 같은 기준이다.
+function getAverageWagePeriod(retireDateStr) {
     const retire = parseDateOnly(retireDateStr);
     if (!retire) return null;
+    const first = new Date(retire.getFullYear(), retire.getMonth() - 3, 1);
+    const lastDay = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    return {
+        start: fmtISODate(new Date(first.getFullYear(), first.getMonth(), Math.min(retire.getDate(), lastDay))),
+        end: shiftISODate(retireDateStr, -1)
+    };
+}
 
-    const retireYm = retireDateStr.slice(0, 7);
-    // 퇴직월 직전 3개월(예: 퇴직일 2026-10-15 → 2026-07,08,09)
-    const targetMonths = [ymAdd(retireYm, -3), ymAdd(retireYm, -2), ymAdd(retireYm, -1)];
+// 저장된 한 달 급여(별도 상여 제외)를 고정급과 연장·야간·휴일수당으로 나눈다.
+// 수당의 근무 날짜를 모두 알 때만 나누고, 아니면 전체를 날짜 수로 나누도록 ot를 0으로 둔다.
+function splitMonthPay(employeeId, rec, fromDate, toDate) {
+    const pay = (Number(rec.totalPay) || 0) - getSeparateBonusOfRecord(rec);
+    const whole = { pay: pay, base: pay, ot: 0, otInRange: 0 };
+    const emp = getEmployees().find(function (e) { return e.id === employeeId; });
+    const found = getPayrollSettingForMonth(employeeId, rec.yearMonth);
+    const entries = found.fromSnapshot && Array.isArray(found.setting.otEntries) ? found.setting.otEntries : [];
+    if (!emp || !entries.length) return whole;
+    if (!entries.every(function (e) { return String(e.date || "").slice(0, 7) === rec.yearMonth; })) return whole;
+
+    const row = buildLedgerRow(emp, found.setting, rec.yearMonth);
+    if (Math.abs(row.totalPay - (Number(rec.totalPay) || 0)) > 1) return whole;
+    const otOf = function (r) { return r.extraPay + r.nightPay + r.holidayPay; };
+    const inRange = entries.filter(function (e) { return e.date >= fromDate && e.date <= toDate; });
+    const ot = otOf(row);
+    return {
+        pay: pay, base: pay - ot, ot: ot,
+        otInRange: inRange.length
+            ? otOf(buildLedgerRow(emp, Object.assign({}, found.setting, { otEntries: inRange }), rec.yearMonth))
+            : 0
+    };
+}
+
+// lastMonthMode: 퇴직하는 달에 저장된 급여가 한 달 치("full")인지, 일한 날만큼 계산한 금액("worked")인지. 비우면 금액을 보고 고른다.
+function estimateRetirementAverageWage(employeeId, retireDateStr, lastMonthMode) {
+    const period = getAverageWagePeriod(retireDateStr);
+    if (!period) return null;
+
+    const endYm = period.end.slice(0, 7);
+    const targetMonths = [];
+    for (let ym = period.start.slice(0, 7); ym <= endYm; ym = ymAdd(ym, 1)) targetMonths.push(ym);
 
     const history = (typeof getPayrollHistory === "function") ? getPayrollHistory() : [];
-    const records = history.filter(function (r) {
-        return r.employeeId === employeeId && targetMonths.indexOf(r.yearMonth) !== -1;
-    });
+    const won0 = function (n) { return n.toLocaleString("ko-KR") + "원"; };
+    const md = function (d) { return Number(d.slice(5, 7)) + "/" + Number(d.slice(8, 10)); };
 
     let totalPay = 0;
     let totalDays = 0;
     let excludedBonus = 0;
+    let prevBase = null;
+    let estimatedMonth = "";
+    let lastMonthUsed = "";
     const foundMonths = [];
+    const missingMonths = [];
+    const lines = [];
+
     targetMonths.forEach(function (ym) {
         const parts = ym.split("-");
-        const year = Number(parts[0]), month = Number(parts[1]);
-        totalDays += (typeof window.daysInMonth === "function")
-            ? window.daysInMonth(year, month)
-            : new Date(year, month, 0).getDate();
-        const rec = records.find(function (r) { return r.yearMonth === ym; });
-        if (rec) {
-            const separateBonus = getSeparateBonusOfRecord(rec);
-            totalPay += (Number(rec.totalPay) || 0) - separateBonus;
-            excludedBonus += separateBonus;
-            foundMonths.push(ym);
+        const monthDays = new Date(Number(parts[0]), Number(parts[1]), 0).getDate();
+        const monthEnd = ym + "-" + String(monthDays).padStart(2, "0");
+        const from = period.start > ym + "-01" ? period.start : ym + "-01";
+        const to = period.end < monthEnd ? period.end : monthEnd;
+        const days = Number(to.slice(8, 10)) - Number(from.slice(8, 10)) + 1;
+        const partial = days < monthDays;
+        const leftMidMonth = ym === endYm && period.end < monthEnd;
+        const label = md(from) + "~" + md(to) + " (" + days + "일) ";
+        totalDays += days;
+
+        const rec = history.find(function (r) { return r.employeeId === employeeId && r.yearMonth === ym; });
+        if (!rec) {
+            missingMonths.push(ym);
+            // 퇴직하는 달의 급여는 아직 저장하지 않은 경우가 많아 앞 달 고정급으로 어림한다.
+            if (leftMidMonth && prevBase !== null) {
+                const guess = Math.round(prevBase * days / monthDays);
+                totalPay += guess;
+                estimatedMonth = ym;
+                lines.push(label + won0(guess) + " [앞 달 급여로 어림]");
+            } else {
+                lines.push(label + "급여 저장 없음");
+            }
+            return;
         }
+
+        foundMonths.push(ym);
+        excludedBonus += getSeparateBonusOfRecord(rec);
+        const split = splitMonthPay(employeeId, rec, from, to);
+        let amount = split.pay;
+        if (partial) {
+            let worked = false;
+            if (leftMidMonth) {
+                worked = lastMonthMode === "worked" || (lastMonthMode !== "full" && prevBase !== null &&
+                    split.base < prevBase * (1 + days / monthDays) / 2);
+                lastMonthUsed = worked ? "worked" : "full";
+            }
+            if (!worked) amount = Math.round(split.base * days / monthDays) + split.otInRange;
+            lines.push(label + won0(amount) + (worked ? " [저장된 금액 그대로]"
+                : " [" + won0(split.pay) + " 중 " + days + "/" + monthDays + "일분" + (split.ot ? ", 연장·야간·휴일수당은 일한 날짜대로" : "") + "]"));
+        } else {
+            lines.push(label + won0(amount));
+        }
+        prevBase = split.base;
+        totalPay += amount;
     });
 
-    const periodStart = targetMonths[0] + "-01";
-    const lastParts = targetMonths[2].split("-");
-    const periodEndDate = new Date(Number(lastParts[0]), Number(lastParts[1]), 0);
-    const periodEnd = fmtISODate(periodEndDate);
+    const complete = missingMonths.length === 0 || (missingMonths.length === 1 && missingMonths[0] === estimatedMonth);
+    let hint = (missingMonths.length ? "⚠ " + missingMonths.join(", ") + " 급여가 저장되어 있지 않습니다. " +
+            (complete ? "앞 달 급여로 어림한 금액이니 실제 금액으로 고쳐 주세요." : "아래 임금 총액을 직접 입력해 주세요.")
+        : "저장된 급여로 계산했습니다.") + "\n" + lines.join("\n");
+    if (excludedBonus > 0) {
+        hint += "\n이 기간에 지급한 상여금 " + won0(excludedBonus) + "은 아래 ③에서 3/12로 반영하므로 여기서는 뺐습니다.";
+    }
 
     return {
-        periodStart: periodStart,
-        periodEnd: periodEnd,
+        periodStart: period.start,
+        periodEnd: period.end,
         totalDays: totalDays,
         totalPay: totalPay,
         monthsFound: foundMonths.length,
         targetMonths: targetMonths,
-        hint: foundMonths.length === 3
-            ? "급여 저장 이력(" + targetMonths.join(", ") + ") 기준 자동 계산됨" + (excludedBonus > 0
-                ? ". 이 기간에 지급한 상여금 " + excludedBonus.toLocaleString("ko-KR") + "원은 아래 ③에서 3/12로 반영하므로 여기서는 뺐습니다."
-                : "")
-            : "⚠ 급여 저장 이력 " + foundMonths.length + "/3개월만 확인됨(" + targetMonths.join(", ") +
-              "). 나머지 금액은 직접 입력해 주세요."
+        missingMonths: missingMonths,
+        complete: complete,
+        lastMonthUsed: lastMonthUsed,
+        hint: hint
     };
 }
+window.estimateRetirementAverageWage = estimateRetirementAverageWage;
+
+// 자동으로 넣은 금액인지 기억한다. 직접 입력한 금액은 불러올 급여가 없을 때 지우지 않는다.
+let retireWageAuto = false;
+document.querySelector("#ret-avg-wage-total")?.addEventListener("input", function () { retireWageAuto = false; });
+
+function applyRetirementAverageWage(est) {
+    document.querySelector("#ret-avg-period-start").value = est.periodStart;
+    document.querySelector("#ret-avg-period-end").value = est.periodEnd;
+    document.querySelector("#ret-avg-total-days").value = est.totalDays;
+    if (est.complete) {
+        document.querySelector("#ret-avg-wage-total").value = fmtMoney(est.totalPay);
+        retireWageAuto = true;
+    } else if (retireWageAuto) {
+        document.querySelector("#ret-avg-wage-total").value = "";
+    }
+    const modeWrap = document.querySelector("#ret-last-month-wrap");
+    if (modeWrap) modeWrap.style.display = est.lastMonthUsed ? "" : "none";
+    if (est.lastMonthUsed) document.querySelector("#ret-last-month-mode").value = est.lastMonthUsed;
+    setAvgHint(est);
+}
+function hideLastMonthMode() {
+    const modeWrap = document.querySelector("#ret-last-month-wrap");
+    if (modeWrap) modeWrap.style.display = "none";
+}
+document.querySelector("#ret-last-month-mode")?.addEventListener("change", function () {
+    const retireDate = document.querySelector("#ret-retire-date").value;
+    if (!currentRetireEmployee || !retireDate) return;
+    applyRetirementAverageWage(estimateRetirementAverageWage(currentRetireEmployee.id, retireDate, this.value));
+    recalcRetirement();
+});
 
 function setAvgHint(est) {
     const el = document.querySelector("#ret-avg-auto-hint");
     if (!el || !est) return;
     el.textContent = est.hint;
-    el.classList.toggle("ret-avg-hint-warn", est.monthsFound < 3);
+    el.style.whiteSpace = "pre-line";
+    el.classList.toggle("ret-avg-hint-warn", est.missingMonths.length > 0);
 }
 
 // -------------------- 퇴직소득세 계산 (고정 기준, 임의 변경 금지) --------------------
@@ -15982,23 +16114,13 @@ document.querySelector("#ret-avg-auto-btn")?.addEventListener("click", function 
     if (!retireDate) { alert("먼저 퇴직일을 입력해 주세요."); return; }
     const est = estimateRetirementAverageWage(currentRetireEmployee.id, retireDate);
     if (!est) return;
-    document.querySelector("#ret-avg-period-start").value = est.periodStart;
-    document.querySelector("#ret-avg-period-end").value = est.periodEnd;
-    document.querySelector("#ret-avg-total-days").value = est.totalDays;
-    document.querySelector("#ret-avg-wage-total").value = fmtMoney(est.totalPay);
-    setAvgHint(est);
-    if (est.monthsFound === 0) {
+    applyRetirementAverageWage(est);
+    if (est.missingMonths.length) {
         alert(
-            "급여관리에 저장된 급여 이력이 없어 자동으로 불러올 금액이 없습니다 (0원으로 설정됨).\n" +
-            "대상 월: " + est.targetMonths.join(", ") + "\n\n" +
-            "급여관리 화면에서 해당 월 급여를 저장한 뒤 다시 눌러주시거나,\n" +
-            "'퇴직 전 3개월 임금 총액' 칸에 직접 금액을 입력해 주세요."
-        );
-    } else if (est.monthsFound < 3) {
-        alert(
-            "급여관리 이력이 " + est.monthsFound + "/3개월만 확인되어, 나머지 달은 0원으로 합산되었습니다 (" +
-            est.targetMonths.join(", ") + " 중 일부 누락).\n" +
-            "정확한 계산을 위해 '퇴직 전 3개월 임금 총액'을 직접 확인·수정해 주세요."
+            est.missingMonths.join(", ") + " 급여가 저장되어 있지 않습니다.\n\n" +
+            (est.complete
+                ? "앞 달 급여로 어림한 금액을 넣었습니다. 실제 금액과 다르면 '퇴직 전 3개월 임금 총액'을 고쳐 주세요."
+                : "급여관리에서 그 달 급여를 저장한 뒤 다시 누르거나,\n'퇴직 전 3개월 임금 총액' 칸에 직접 입력해 주세요.")
         );
     }
     recalcRetirement();
@@ -16009,15 +16131,7 @@ document.querySelector("#ret-retire-date")?.addEventListener("change", function 
     const retireDate = this.value;
     if (!retireDate) return;
     const est = estimateRetirementAverageWage(currentRetireEmployee.id, retireDate);
-    if (est) {
-        document.querySelector("#ret-avg-period-start").value = est.periodStart;
-        document.querySelector("#ret-avg-period-end").value = est.periodEnd;
-        document.querySelector("#ret-avg-total-days").value = est.totalDays;
-        if (est.monthsFound === 3) {
-            document.querySelector("#ret-avg-wage-total").value = fmtMoney(est.totalPay);
-        }
-        setAvgHint(est);
-    }
+    if (est) applyRetirementAverageWage(est);
     if (retireLeaveAuto) fillRetirementLeaveDays(currentRetireEmployee, retireDate);
     recalcRetirement();
 });
@@ -16081,6 +16195,9 @@ function openRetirementDialog(employeeId, existingSettlementId) {
 
     document.querySelector("#ret-bonus-rows").innerHTML = "";
     retireLeaveAuto = !existing;
+    retireWageAuto = false;
+    if (!existing) document.querySelector("#ret-avg-wage-total").value = "";
+    hideLastMonthMode();
 
     if (existing) {
         document.querySelector("#ret-retire-date").value = existing.retireDate || emp.retireDate || "";
@@ -16106,13 +16223,7 @@ function openRetirementDialog(employeeId, existingSettlementId) {
 
         if (retireDate) {
             const est = estimateRetirementAverageWage(emp.id, retireDate);
-            if (est) {
-                document.querySelector("#ret-avg-period-start").value = est.periodStart;
-                document.querySelector("#ret-avg-period-end").value = est.periodEnd;
-                document.querySelector("#ret-avg-total-days").value = est.totalDays;
-                document.querySelector("#ret-avg-wage-total").value = est.totalPay ? fmtMoney(est.totalPay) : "";
-                setAvgHint(est);
-            }
+            if (est) applyRetirementAverageWage(est);
         } else {
             document.querySelector("#ret-avg-period-start").value = "";
             document.querySelector("#ret-avg-period-end").value = "";
