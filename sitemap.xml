@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://easyhr.co.kr/</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://easyhr.co.kr/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://easyhr.co.kr/2027/</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://easyhr.co.kr/main/</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://easyhr.co.kr/evaluation/intro.html</loc><lastmod>2026-12-10</lastmod></url>
@@ -18,7 +18,24 @@
   <url><loc>https://easyhr.co.kr/office/holiday/</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://easyhr.co.kr/qna/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://easyhr.co.kr/office/leave/</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://easyhr.co.kr/about/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://easyhr.co.kr/about/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://easyhr.co.kr/privacy/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://easyhr.co.kr/contact/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://easyhr.co.kr/forms/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://easyhr.co.kr/forms/regular-contract/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://easyhr.co.kr/forms/probation-contract/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://easyhr.co.kr/forms/trial-contract/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://easyhr.co.kr/forms/salary-contract/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://easyhr.co.kr/forms/fixed-ot-contract/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://easyhr.co.kr/forms/leave-promotion-1/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://easyhr.co.kr/forms/leave-promotion-2/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://easyhr.co.kr/forms/leave-work-refusal/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://easyhr.co.kr/forms/leave-request/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://easyhr.co.kr/forms/sick-leave/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://easyhr.co.kr/forms/overtime-approval/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://easyhr.co.kr/forms/employee-rep/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://easyhr.co.kr/forms/trial-evaluation/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://easyhr.co.kr/forms/nda/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://easyhr.co.kr/forms/nda-service/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://easyhr.co.kr/forms/dismissal-notice/</loc><lastmod>2026-12-31</lastmod></url>
 </urlset>
