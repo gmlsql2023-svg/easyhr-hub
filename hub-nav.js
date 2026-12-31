@@ -16,7 +16,8 @@
     { href: '/evaluation/', label: '성과평가',         match: 'prefix' },
     { href: '/leave/',      label: '연차계산',         match: 'prefix' },
     { href: '/office/',     label: '직장생활 패키지',  match: 'prefix' },
-    { href: '/qna/',        label: '사례검색',         match: 'prefix' }
+    { href: '/qna/',        label: '사례검색',         match: 'prefix' },
+    { href: '/forms/',      label: '인사서식(참고용)', match: 'prefix' }
   ];
 
   var path = location.pathname;
