@@ -3937,12 +3937,22 @@ placeholder="사번 / 이름 / 부서 검색">
             소득 처리 방식
             <select id="payroll-income-type">
                 <option value="wage">근로소득 (4대보험 + 근로소득세)</option>
-                <option value="business">사업소득 (3.3% 원천징수, 도급/프리랜서)</option>
+                <option value="business">사업소득 (원천징수, 도급/프리랜서)</option>
             </select>
         </label>
 
         <div class="form-span-3" id="payroll-income-type-notice" style="display:none;font-size:12px;color:#b7791f;background:#fff7df;border:1px solid #f0d999;border-radius:8px;padding:8px 12px;margin-top:-8px;">
-            💡 사업소득(3.3%) 방식에서는 4대보험을 적용하지 않고, 소득세 3% + 지방소득세 0.3%(소득세의 10%)만 원천징수합니다. 실제로 근로자성이 인정되는 경우(출퇴근 관리, 지휘·감독 등)에는 근로소득으로 처리해야 할 수 있으니 노무 전문가와 확인하세요.
+            💡 사업소득 방식에서는 4대보험을 적용하지 않고, 소득세와 지방소득세(소득세의 10%)만 원천징수합니다.
+            소득세율은 <b>2027년 1월 1일 이후 지급분부터 3%에서 2%</b>로 바뀝니다(소득세법 제129조). 2026년에 일한 대가라도 2027년에 지급하면 2%입니다.
+            보험모집·방문판매·음료품 배달 수당과 대통령령으로 정하는 의료보건용역은 계속 3%입니다.
+            <label style="display:block;margin:6px 0;">사업소득세율
+                <select id="business-tax-rate">
+                    <option value="auto">급여연월에 따라 자동 (2026년까지 3%, 2027년부터 2%)</option>
+                    <option value="2">2% (지방소득세 포함 2.2%)</option>
+                    <option value="3">3% (지방소득세 포함 3.3%)</option>
+                </select>
+            </label>
+            실제로 근로자성이 인정되는 경우(출퇴근 관리, 지휘·감독 등)에는 근로소득으로 처리해야 할 수 있으니 노무 전문가와 확인하세요.
         </div>
 
         <label>
@@ -4517,8 +4527,8 @@ placeholder="사번 / 이름 / 부서 검색">
     <h3>세금 · 기타공제 설정</h3>
 
     <p class="muted insurance-settings-note">
-        소득세는 직원등록의 부양가족 수(본인 포함)와 19세 이하 자녀 수를 기준으로 근로소득 간이세액표를
-        근사 계산합니다. 실제 국세청 간이세액표와 소액의 차이가 있을 수 있으니 확정 전 확인해 주세요.
+        소득세는 직원등록의 부양가족 수(본인은 빼고 등록, 계산할 때 본인 1명을 자동으로 더함)와 19세 이하 자녀 수를 기준으로 근로소득 간이세액표를
+        계산합니다(2026.2.27. 개정 간이세액표 기준). 표가 개정되면 금액이 달라질 수 있으니 확정 전 확인해 주세요.
         [수정]을 누르면 공란이 되며 직접 입력한 금액이 저장됩니다.
     </p>
 
@@ -4974,9 +4984,18 @@ EasyHR Office 환경설정 화면입니다.
 <h2>4대보험 요율</h2>
 
 <p class="muted">
-매년 바뀌는 보험료율을 코드 수정 없이 여기서 직접 관리합니다. 저장하면
-급여관리의 4대보험 자동계산에 바로 반영됩니다. (단위: %)
+급여연월에 맞는 해의 요율이 자동으로 적용됩니다. 2026년 12월 급여는 2026년 요율로, 2027년 1월 급여부터는 2027년 요율로 계산합니다.
+사업장 요율이 다르면 연도를 고른 뒤 고쳐서 저장하세요. (단위: %)
 </p>
+<p class="muted">
+국민연금은 기준소득월액 상한(659만원, 2026년 7월부터)과 하한(41만원)을 자동으로 적용합니다.
+2026년 12월 업데이트 전에 저장한 달은 저장 당시 금액 그대로 보이며, 그 달을 다시 계산해 저장하면 새 계산으로 바뀝니다.
+</p>
+
+<label style="display:block;max-width:240px;margin-bottom:14px;">
+요율 적용 연도
+<select id="rate-year"></select>
+</label>
 
 <div class="settings-grid insurance-rate-grid">
 
@@ -5020,13 +5039,13 @@ EasyHR Office 환경설정 화면입니다.
 <label>
 산재보험료율 (%, 사업주 전용, 업종별 상이)
 <input id="rate-industrialAccident" type="number" step="0.001" min="0">
-<span class="muted" style="font-size:12px;">⚠️ 업종에 따라 0.6%(금융·보험업)~18.5%(석탄광업)까지 크게 다릅니다. 2026년 평균요율 1.47%를 기본값으로 넣어뒀지만, 반드시 근로복지공단이 통지한 사업장 실제 산재보험료율로 직접 수정하세요.</span>
+<span class="muted" style="font-size:12px;">⚠️ 업종에 따라 0.6%(금융·보험업)~18.5%(석탄광업)까지 크게 다릅니다. 평균요율 1.47%를 기본값으로 넣어뒀지만, 반드시 근로복지공단이 통지한 사업장 실제 산재보험료율로 직접 수정하세요.</span>
 </label>
 
 <label>
 시간급 최저임금(원)
 <input id="rate-minimumWage" type="number" step="10" min="0">
-<span class="muted" style="font-size:12px;">2026년 기준 10,320원이 기본값입니다. 매년 8월 고시되는 다음해 최저임금으로 갱신해 주세요. 고정 O/T(포괄임금) 최저임금 경고에 사용됩니다.</span>
+<span class="muted" style="font-size:12px;">2026년 10,320원, 2027년 10,700원이 기본값입니다. 고정 O/T(포괄임금) 최저임금 경고에 사용됩니다.</span>
 </label>
 
 </div>
@@ -5138,7 +5157,7 @@ hidden>
 </p>
 
 <p class="muted settings-backup-note" id="app-build-stamp" style="color:#9ca3af;">
-빌드 버전: 2026-08-28 11:25:48 UTC — 이 화면에 표시되는 시각이 새로고침 전과 동일하다면, 아직 새 파일이 적용되지 않은 것입니다.
+빌드 버전: 2026-12-30 최종본 (2027년 요율, 간이세액표 반영) — 이 화면에 표시되는 시각이 새로고침 전과 동일하다면, 아직 새 파일이 적용되지 않은 것입니다.
 </p>
 
 </div>
@@ -6687,9 +6706,22 @@ function isBusinessIncomeType() {
     return payrollIncomeType && payrollIncomeType.value === "business";
 }
 
-// 사업소득세(3%) - 원단위 절사
-function calculateBusinessIncomeTax(taxable) {
-    return Math.floor(Math.max(0, Number(taxable) || 0) * 0.03);
+// 사업소득세율(%) - 2027.1.1. 이후 지급분부터 3% → 2% (소득세법 제129조제1항제3호, 법률 제22151호).
+// "auto"는 급여연월로 정하고, 지급일이 다르거나 3%가 유지되는 업종이면 직접 고른 세율을 쓴다.
+function getBusinessTaxRate(mode, yearMonth) {
+    if (mode === "2" || mode === "3") return Number(mode);
+    const ym = resolveRateYearMonth(yearMonth);
+    return ym >= "2027-01" ? 2 : 3;
+}
+
+function getSelectedBusinessTaxRate() {
+    return document.querySelector("#business-tax-rate")?.value || "auto";
+}
+
+// 사업소득세 - 원단위 절사
+function calculateBusinessIncomeTax(taxable, mode, yearMonth) {
+    const amount = Math.max(0, Number(taxable) || 0);
+    return Math.floor(getBusinessTaxRate(mode, yearMonth) === 2 ? amount * 2 / 100 : amount * 0.03);
 }
 // 참고: 사업소득자의 지방소득세(=소득세의 10%, 즉 과세대상의 0.3%)는 근로소득과 동일하게
 // 기존 calculateLocalTax(incomeTax)를 그대로 재사용한다 (수식이 완전히 같으므로 별도 함수 불필요).
@@ -6722,6 +6754,10 @@ function updatePayrollIncomeTypeUI() {
         if (typeof updateNetTargetCardVisibility === "function") updateNetTargetCardVisibility();
     }
 }
+
+document.querySelector("#business-tax-rate")?.addEventListener("change", function () {
+    recalculateAutoInsuranceAmounts();
+});
 
 payrollIncomeType?.addEventListener("change", function () {
     updatePayrollIncomeTypeUI();
@@ -6937,6 +6973,7 @@ function upsertPayrollMonthlySnapshot(employeeId, yearMonth, setting){
         employeeId: employeeId,
         yearMonth: yearMonth,
         setting: JSON.parse(JSON.stringify(setting)),
+        calcVersion: 2, // 2 = 국민연금 상한·소득세 계산을 고친 뒤 저장한 달
         savedAt: new Date().toISOString()
     };
     if (index >= 0) {
@@ -6954,7 +6991,10 @@ function getPayrollMonthlySnapshot(employeeId, yearMonth){
     const found = snapshots.find(function(item){
         return item.employeeId === employeeId && item.yearMonth === yearMonth;
     });
-    return found ? found.setting : null;
+    if (!found) return null;
+    // 고치기 전에 저장한 달은 이미 지급한 명세서와 금액이 달라지지 않도록 예전 방식으로 보여준다.
+    // (그 달을 다시 계산해 저장하면 새 방식으로 바뀐다)
+    return found.calcVersion === 2 ? found.setting : Object.assign({}, found.setting, { legacyCalc: true });
 }
 
 // 급여대장/급여명세서에서 "그 달 실제 값"을 구할 때 쓰는 공용 함수.
@@ -7038,6 +7078,8 @@ const payrollIncomeType = document.querySelector("#payroll-income-type");
 if (payrollIncomeType) {
     payrollIncomeType.value = setting.incomeType || "wage";
 }
+const businessTaxRateEl = document.querySelector("#business-tax-rate");
+if (businessTaxRateEl) businessTaxRateEl.value = setting.businessTaxRate || "auto";
 if (typeof updatePayrollIncomeTypeUI === "function") updatePayrollIncomeTypeUI();
 
 const payNetAnnual = document.querySelector("#pay-net-annual");
@@ -7546,6 +7588,8 @@ function savePayrollCalculation(){
 
         incomeType: document.querySelector("#payroll-income-type")?.value || "wage",
 
+        businessTaxRate: getSelectedBusinessTaxRate(),
+
         payrollStructure: document.querySelector("#payroll-structure").value,
 
         fixedOtHours: Number(document.querySelector("#fixed-ot-hours")?.value) || 0,
@@ -7614,6 +7658,8 @@ function savePayrollCalculation(){
                 employeeId: employeeIdValue,
                 yearMonth: payrollMonth.value,
                 totalPay: payslip.totalPay,
+                // 급여와 별도로 지급한 상여금. 평균임금에서는 3개월 임금에서 빼고 12개월분의 3/12로 따로 반영한다.
+                separateBonus: payslip.addBonus ? (Number(payslip.bonus) || 0) : 0,
                 savedAt: new Date().toISOString()
             };
 
@@ -7700,7 +7746,53 @@ const DEFAULT_INSURANCE_RATE = {
     minimumWage: 10320                    // 2026년 시간급 최저임금(원). 매년 8월 고시 갱신 필요.
 };
 
+// 2027년 1월 급여부터 적용되는 요율. 급여연월의 "연도"를 보고 자동으로 골라 쓴다.
+// - 국민연금 10%(근로자 5%): 국민연금법 부칙의 연도별 인상 일정
+// - 건강보험 7.19%(근로자 3.595%): 동결 / 장기요양: 건강보험료의 13.90%
+// - 고용보험 실업급여 2.0%(근로자 1.0%): 2026-12-29 국무회의 의결, 2027-01-01 시행
+// - 최저임금 10,700원: 고용노동부 고시(2026-08-05)
+// 다음 해 요율이 나오면 INSURANCE_RATE_BY_YEAR에 한 줄을 추가하면 된다. (없는 해는 가장 최근 해의 요율을 쓴다)
+const INSURANCE_RATE_BY_YEAR = {
+    2026: DEFAULT_INSURANCE_RATE,
+    2027: Object.assign({}, DEFAULT_INSURANCE_RATE, {
+        nationalPension: 0.05,
+        longTermCare: 0.1390,
+        employmentInsurance: 0.0100,
+        minimumWage: 10700
+    })
+};
+const INSURANCE_RATE_YEARS = Object.keys(INSURANCE_RATE_BY_YEAR).map(Number).sort();
+const INSURANCE_BASE_YEAR = INSURANCE_RATE_YEARS[0];
+
+// 사업장마다 다른 사업주 전용 요율. 그 해 값을 따로 저장하지 않았으면 2026년에 저장해 둔 값을 이어서 쓴다.
+const WORKPLACE_RATE_KEYS = ["employmentInsuranceEmployer", "industrialAccident"];
+
+// 국민연금 기준소득월액 하한·상한 (매년 7월에 바뀐다. 새 고시가 나오면 맨 위에 추가)
+const PENSION_BASE_LIMITS = [
+    { from: "2026-07", min: 410000, max: 6590000 },
+    { from: "0000-00", min: 400000, max: 6370000 }
+];
+
 const insuranceRateKey = "easyhr-office-insurance-rate-v1";
+
+// 계산에 쓸 급여연월. 따로 넘겨받지 않으면 급여관리 화면에서 고른 달, 그것도 없으면 오늘 기준.
+function resolveRateYearMonth(yearMonth) {
+    const ym = String(yearMonth || (payrollMonth && payrollMonth.value) || "");
+    if (/^\d{4}-\d{2}/.test(ym)) return ym.slice(0, 7);
+    const now = new Date();
+    return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+}
+
+function resolveRateYear(yearMonth) {
+    const year = Number(resolveRateYearMonth(yearMonth).slice(0, 4));
+    const last = INSURANCE_RATE_YEARS[INSURANCE_RATE_YEARS.length - 1];
+    return Math.min(last, Math.max(INSURANCE_BASE_YEAR, year));
+}
+
+function getPensionBaseLimits(yearMonth) {
+    const ym = resolveRateYearMonth(yearMonth);
+    return PENSION_BASE_LIMITS.find(function (item) { return ym >= item.from; });
+}
 
 // 항목별 계산 규칙 (기준 금액 / 절사 단위) - 새 보험 항목을 추가할 때도 이 설정만 늘리면 된다.
 const INSURANCE_CONFIG = {
@@ -7717,24 +7809,32 @@ const INSURANCE_CONFIG = {
 // - 항목별로 개별 검증한다: 저장된 값이 없거나, 숫자가 아니거나, 0 이하이면
 //   그 항목만 기본값으로 대체한다. (예: 예전에 입력칸이 비어있는 채로 저장되어
 //   특정 항목만 0%로 저장된 경우에도 계산이 조용히 0원이 되지 않도록 방지)
-function getInsuranceRateSetting() {
-
-    let saved = null;
-
+// - 저장 형식: 2026년 값은 예전과 같은 자리에, 2027년 이후 값은 byYear 안에 연도별로 둔다.
+//   (예전 백업 파일도 그대로 열리고, 그 안의 요율은 2026년 요율로 취급된다)
+function readInsuranceRateStore() {
     try {
-        saved = JSON.parse(localStorage.getItem(insuranceRateKey));
+        const saved = JSON.parse(localStorage.getItem(insuranceRateKey));
+        return (saved && typeof saved === "object") ? saved : {};
     } catch {
-        saved = null;
+        return {};
     }
+}
+
+function getInsuranceRateSetting(yearMonth) {
+
+    const store = readInsuranceRateStore();
+    const year = resolveRateYear(yearMonth);
+    const defaults = INSURANCE_RATE_BY_YEAR[year];
+    const saved = (year === INSURANCE_BASE_YEAR) ? store : ((store.byYear && store.byYear[year]) || {});
+
+    const usable = function (v) { const n = Number(v); return (isFinite(n) && n > 0) ? n : 0; };
 
     const result = {};
 
-    Object.keys(DEFAULT_INSURANCE_RATE).forEach(function (key) {
-
-        const value = (saved && typeof saved === "object") ? Number(saved[key]) : NaN;
-
-        result[key] = (isFinite(value) && value > 0) ? value : DEFAULT_INSURANCE_RATE[key];
-
+    Object.keys(defaults).forEach(function (key) {
+        result[key] = usable(saved[key]) ||
+            (WORKPLACE_RATE_KEYS.includes(key) ? usable(store[key]) : 0) ||
+            defaults[key];
     });
 
     return result;
@@ -7742,6 +7842,25 @@ function getInsuranceRateSetting() {
 
 function saveInsuranceRateSetting(rates) {
     localStorage.setItem(insuranceRateKey, JSON.stringify(rates));
+}
+
+// 환경설정에서 고른 연도의 요율만 저장하거나(rates) 기본값으로 되돌린다(null). 다른 연도는 건드리지 않는다.
+function saveInsuranceRatesForYear(year, rates) {
+    const store = readInsuranceRateStore();
+    const byYear = Object.assign({}, store.byYear || {});
+    if (Number(year) === INSURANCE_BASE_YEAR) {
+        saveInsuranceRateSetting(Object.assign({}, rates || {}, { byYear: byYear }));
+        return;
+    }
+    if (rates) byYear[year] = rates; else delete byYear[year];
+    saveInsuranceRateSetting(Object.assign({}, store, { byYear: byYear }));
+}
+
+// 백업·데이터 파일에 넣을 요율 (2026년 값 + 연도별로 직접 저장한 값)
+function getInsuranceRatesForBackup() {
+    return Object.assign({}, getInsuranceRateSetting(INSURANCE_BASE_YEAR + "-01"), {
+        byYear: readInsuranceRateStore().byYear || {}
+    });
 }
 
 // ========================================
@@ -7754,7 +7873,10 @@ function calculateInsurance(type, taxable, context) {
 
     if (!config) return 0;
 
-    const rates = getInsuranceRateSetting();
+    // context.yearMonth: 어느 달 급여인지 / context.legacy: 계산식을 고치기 전에 저장한 달(저장 당시 방식 유지)
+    const legacy = !!(context && context.legacy);
+    const yearMonth = context && context.yearMonth;
+    const rates = getInsuranceRateSetting(legacy ? INSURANCE_BASE_YEAR + "-01" : yearMonth);
     const rate = Number(rates[type]) || 0;
 
     let base = taxable;
@@ -7765,7 +7887,16 @@ function calculateInsurance(type, taxable, context) {
             : calculateInsurance("healthInsurance", taxable, context);
     }
 
-    return Math.floor((base * rate) / config.roundTo) * config.roundTo;
+    if (legacy) return Math.floor((base * rate) / config.roundTo) * config.roundTo;
+
+    // 국민연금은 기준소득월액 상한·하한 안에서만 계산한다.
+    if (type === "nationalPension" && base > 0) {
+        const limits = getPensionBaseLimits(yearMonth);
+        base = Math.min(limits.max, Math.max(limits.min, base));
+    }
+
+    // 0.000001: 3,000,000 × 0.9%가 컴퓨터 계산 오차로 26,999원이 되는 것을 막는다.
+    return Math.floor((base * rate) / config.roundTo + 0.000001) * config.roundTo;
 }
 
 // ========================================
@@ -7856,7 +7987,89 @@ function childMonthlyTaxCredit(childCount) {
     return 45830 + (n - 2) * 33330;
 }
 
-function calculateIncomeTax(monthlyTaxable, familyCount, childCount, monthlyPension) {
+// 간이세액표 계산 (2026.2.27 개정 별표2)
+// - 월급여가 속한 구간의 중간값으로 계산하고, 표에 반영된 연금보험료공제(월 449만원 한도의 4.5%)를 그대로 쓴다.
+//   표의 세액은 실제 국민연금 요율이 올라도 바뀌지 않으므로 실제 공제액(monthlyPension)은 쓰지 않는다.
+const TAX_TABLE_PENSION_RATE = 0.045;
+const TAX_TABLE_PENSION_BASE_MAX = 4490000;
+
+function taxTableMidpoint(monthly) {
+    if (monthly >= 10000000) return 10000000;
+    const step = monthly < 1500000 ? 5000 : (monthly < 3000000 ? 10000 : 20000);
+    return Math.floor(monthly / step) * step + step / 2;
+}
+
+function calculateTaxTableBase(monthly, familyCount) {
+
+    // 공제대상가족 11명 초과: 11명 세액 - (10명 세액 - 11명 세액) × 초과 인원
+    if (Number(familyCount) > 11) {
+        const eleven = calculateTaxTableBase(monthly, 11);
+        const gap = calculateTaxTableBase(monthly, 10) - eleven;
+        return Math.max(0, eleven - gap * (Number(familyCount) - 11));
+    }
+
+    const family = Math.max(1, Number(familyCount) || 1);
+    const annualSalary = monthly * 12;
+
+    // 공제대상가족 3명 이상: 총급여 4,000만원 초과분의 4%를 더 공제한다.
+    const extraDeduction = family >= 3
+        ? Math.max(0, Math.min(annualSalary, 120000000) - 40000000) * 0.04
+        : 0;
+
+    // 연금보험료: 기준소득월액은 천원 미만, 월 보험료는 10원 미만을 버린다.
+    const pensionBase = Math.floor(Math.min(monthly, TAX_TABLE_PENSION_BASE_MAX) / 1000) * 1000;
+    const pensionMonthly = Math.floor(pensionBase * TAX_TABLE_PENSION_RATE / 10 + 0.000001) * 10;
+
+    const taxBase = Math.max(0, annualSalary - earnedIncomeDeductionAnnual(annualSalary) -
+        family * 1500000 -
+        pensionMonthly * 12 -
+        specialDeductionOfficial(annualSalary, family) - extraDeduction);
+
+    const bracket = INCOME_TAX_BRACKETS_ANNUAL.find(function (b) { return taxBase <= b.limit; });
+    const calculatedTax = Math.max(0, taxBase * bracket.rate - bracket.deduction);
+
+    // 표에 쓰인 근로소득세액공제: 산출세액 50만원까지 55%, 초과분 30%.
+    // 한도는 총급여 5,500만원 이하 66만원, 7,000만원 이하 63만원, 초과 50만원(경계 바로 위는 초과분의 1/2씩 줄어든다).
+    // (이 값으로 계산해야 공식 표의 금액과 10원 단위까지 같다. 연말정산 때의 공제식과는 다르다.)
+    const limit = annualSalary <= 55000000 ? 660000 : (annualSalary <= 70000000
+        ? Math.max(630000, 660000 - (annualSalary - 55000000) * 0.5)
+        : Math.max(500000, 630000 - (annualSalary - 70000000) * 0.5));
+
+    const credit = calculatedTax <= 500000
+        ? calculatedTax * 0.55
+        : 275000 + (calculatedTax - 500000) * 0.3;
+
+    const tax = Math.floor(Math.max(0, calculatedTax - Math.min(credit, limit)) / 12 / 10 + 0.000001) * 10;
+
+    // 월 1,000원 미만은 표에 "-"로 표시된다(소액부징수).
+    return tax < 1000 ? 0 : tax;
+}
+
+// 월급여 1,000만원 초과분 가산 (별표2 표 하단)
+function taxTableExcess(monthly) {
+    if (monthly <= 10000000) return 0;
+    if (monthly <= 14000000) return (monthly - 10000000) * 0.98 * 0.35 + 25000;
+    if (monthly <= 28000000) return 1397000 + (monthly - 14000000) * 0.98 * 0.38;
+    if (monthly <= 30000000) return 6610600 + (monthly - 28000000) * 0.98 * 0.40;
+    if (monthly <= 45000000) return 7394600 + (monthly - 30000000) * 0.40;
+    if (monthly <= 87000000) return 13394600 + (monthly - 45000000) * 0.42;
+    return 31034600 + (monthly - 87000000) * 0.45;
+}
+
+function calculateIncomeTax(monthlyTaxable, familyCount, childCount, monthlyPension, legacy) {
+
+    if (legacy) return calculateIncomeTaxLegacy(monthlyTaxable, familyCount, childCount, monthlyPension);
+
+    const monthly = Math.max(0, Number(monthlyTaxable) || 0);
+    if (monthly <= 0) return 0;
+
+    const tax = calculateTaxTableBase(taxTableMidpoint(monthly), familyCount) + taxTableExcess(monthly);
+
+    return Math.floor(Math.max(0, tax - childMonthlyTaxCredit(childCount)) / 10 + 0.000001) * 10;
+}
+
+// 계산식을 고치기 전(2026년 12월까지)의 방식. 그때 저장한 급여를 "저장 당시 값 그대로" 다시 보여줄 때만 쓴다.
+function calculateIncomeTaxLegacy(monthlyTaxable, familyCount, childCount, monthlyPension) {
 
     const taxable = Math.max(0, Number(monthlyTaxable) || 0);
 
@@ -8264,7 +8477,7 @@ function recalculateAutoInsuranceAmounts() {
 
     if (incomeTaxEl && incomeTaxEl.disabled) {
         incomeTaxEl.value = businessIncome
-            ? calculateBusinessIncomeTax(taxable).toLocaleString("ko-KR")
+            ? calculateBusinessIncomeTax(taxable, getSelectedBusinessTaxRate()).toLocaleString("ko-KR")
             : calculateIncomeTax(taxable, familyCount, childCount, pensionForTax).toLocaleString("ko-KR");
     }
 
@@ -8411,17 +8624,36 @@ const insuranceRateStatusEl = document.querySelector("#insurance-rate-status");
 
 // 소수 요율(0.0475) <-> 화면에 보여줄 % 값(4.75) 변환
 // minimumWage(최저임금, 원 단위)만 예외적으로 %변환 없이 그대로 표시/저장한다. 나머지는 요율(%)이라 ×100/÷100 변환이 필요하다.
-function fillInsuranceRateInputs(rates) {
+const insuranceRateYearSelect = document.querySelector("#rate-year");
+if (insuranceRateYearSelect) {
+    insuranceRateYearSelect.innerHTML = INSURANCE_RATE_YEARS.map(function (year) {
+        return '<option value="' + year + '">' + year + "년</option>";
+    }).join("");
+    const today = new Date();
+    insuranceRateYearSelect.value = String(resolveRateYear(today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0")));
+    insuranceRateYearSelect.addEventListener("change", function () {
+        fillInsuranceRateInputs();
+        if (insuranceRateStatusEl) insuranceRateStatusEl.textContent = "";
+    });
+}
+
+function getSelectedRateYear() {
+    return Number(insuranceRateYearSelect?.value) || INSURANCE_BASE_YEAR;
+}
+
+// 위에서 고른 연도의 요율을 입력칸에 채운다.
+function fillInsuranceRateInputs() {
+    const rates = getInsuranceRateSetting(getSelectedRateYear() + "-01");
     Object.keys(insuranceRateInputs).forEach(function (key) {
         const input = insuranceRateInputs[key];
         if (!input) return;
         input.value = (key === "minimumWage")
             ? Number(rates[key]).toString()
-            : (Number(rates[key]) * 100).toString();
+            : Number((Number(rates[key]) * 100).toFixed(6)).toString();
     });
 }
 
-fillInsuranceRateInputs(getInsuranceRateSetting());
+fillInsuranceRateInputs();
 
 saveInsuranceRateButton?.addEventListener("click", function () {
 
@@ -8440,7 +8672,7 @@ saveInsuranceRateButton?.addEventListener("click", function () {
         if (key === "minimumWage") {
             rates[key] = isNaN(raw) ? 0 : raw;
         } else {
-            rates[key] = (isNaN(raw) ? 0 : raw) / 100;
+            rates[key] = Number(((isNaN(raw) ? 0 : raw) / 100).toFixed(8));
         }
     });
 
@@ -8449,11 +8681,11 @@ saveInsuranceRateButton?.addEventListener("click", function () {
         return;
     }
 
-    saveInsuranceRateSetting(rates);
+    saveInsuranceRatesForYear(getSelectedRateYear(), rates);
 
     if (insuranceRateStatusEl) {
         insuranceRateStatusEl.textContent =
-            "✔ 저장되었습니다 (" + new Date().toLocaleString("ko-KR") + ")";
+            "✔ " + getSelectedRateYear() + "년 요율이 저장되었습니다 (" + new Date().toLocaleString("ko-KR") + ")";
     }
 
     // 요율이 바뀌었으니, 현재 급여관리 화면에 Net 방식 직원이 열려 있다면
@@ -8466,11 +8698,11 @@ saveInsuranceRateButton?.addEventListener("click", function () {
 
 resetInsuranceRateButton?.addEventListener("click", function () {
 
-    if (!confirm("4대보험 요율을 기본값으로 되돌릴까요?")) return;
+    if (!confirm(getSelectedRateYear() + "년 4대보험 요율을 기본값으로 되돌릴까요?")) return;
 
-    localStorage.removeItem(insuranceRateKey);
+    saveInsuranceRatesForYear(getSelectedRateYear(), null);
 
-    fillInsuranceRateInputs(DEFAULT_INSURANCE_RATE);
+    fillInsuranceRateInputs();
 
     if (insuranceRateStatusEl) {
         insuranceRateStatusEl.textContent = "기본값으로 초기화되었습니다.";
@@ -8631,6 +8863,9 @@ payrollMonth?.addEventListener("change", function () {
     if (typeof updatePayrollTaxableDisplay === "function") {
         updatePayrollTaxableDisplay();
     }
+    // 급여연월에 따라 요율과 최저임금이 달라지므로 Net 역산과 고정 O/T 최저임금 안내도 함께 다시 계산한다.
+    if (typeof recalculateFixedOtBasic === "function") recalculateFixedOtBasic();
+    if (typeof autoApplyNetBasicIfNeeded === "function") autoApplyNetBasicIfNeeded();
 });
 function showView(viewId) {
 
@@ -9425,6 +9660,8 @@ function loadEmployeeIntoPayrollScreen(employeeId) {
                 ? "business"
                 : "wage";
         }
+        const businessTaxRateEl = document.querySelector("#business-tax-rate");
+        if (businessTaxRateEl) businessTaxRateEl.value = "auto";
     }
     if (typeof updatePayrollIncomeTypeUI === "function") updatePayrollIncomeTypeUI();
 
@@ -9559,6 +9796,7 @@ function buildPayslipData() {
         incomeType: document.querySelector("#payroll-income-type")?.value || "wage",
         fixedOtAllowance: fixedOtAllowance, fixedOtHours: fixedOtHoursForPayslip,
         incomeType: (typeof isBusinessIncomeType === "function" && isBusinessIncomeType()) ? "business" : "wage",
+        businessTaxRate: getBusinessTaxRate(getSelectedBusinessTaxRate()),
         overtime: overtime,
         pension: pension, health: health, longTerm: longTerm, employment: employment,
         incomeTax: incomeTax, localTax: localTax,
@@ -9578,6 +9816,7 @@ function renderPayslipBodyHtml(d) {
     const ot = d.overtime;
     const company = d.company || {};
     const isBusiness = d.incomeType === "business";
+    const businessRate = d.businessTaxRate || 3;
 
     const otTypeLabel = function (type) {
         if (type === "extra") return "연장근로(1.5배)";
@@ -9638,9 +9877,9 @@ function renderPayslipBodyHtml(d) {
     </table>
 
     <table>
-        <tr><th colspan="2" class="section-title">공제내역${isBusiness ? ` <span class="memo">(사업소득 3.3% 원천징수)</span>` : ""}</th></tr>
-        <tr><th>${isBusiness ? "사업소득세(3%)" : "소득세"}</th><td class="num">${won(d.incomeTax)}</td></tr>
-        <tr><th>${isBusiness ? "지방소득세(0.3%)" : "주민세"}</th><td class="num">${won(d.localTax)}</td></tr>
+        <tr><th colspan="2" class="section-title">공제내역${isBusiness ? ` <span class="memo">(사업소득 ${businessRate}.${businessRate}% 원천징수)</span>` : ""}</th></tr>
+        <tr><th>${isBusiness ? `사업소득세(${businessRate}%)` : "소득세"}</th><td class="num">${won(d.incomeTax)}</td></tr>
+        <tr><th>${isBusiness ? `지방소득세(0.${businessRate}%)` : "주민세"}</th><td class="num">${won(d.localTax)}</td></tr>
         <tr><th>국민연금${isBusiness ? ` <span class="memo">(해당없음)</span>` : ""}</th><td class="num">${won(d.pension)}</td></tr>
         <tr><th>건강보험${isBusiness ? ` <span class="memo">(해당없음)</span>` : ""}</th><td class="num">${won(d.health)}</td></tr>
         <tr><th>장기요양보험${isBusiness ? ` <span class="memo">(해당없음)</span>` : ""}</th><td class="num">${won(d.longTerm)}</td></tr>
@@ -9663,7 +9902,7 @@ function renderPayslipBodyHtml(d) {
 </table>
 
 <p class="memo">※ 월소정근로시간 209시간 기준 통상시급으로 계산한 값이며, 실제 취업규칙·근로계약과 다를 경우 확인이 필요합니다. 계산금액은 원단위 절상됩니다.<br>
-※ 소득세는 근로소득 간이세액표 근사 계산값입니다. 확정 전 국세청 홈택스 간이세액표로 대조 확인을 권장합니다.${d.fixedOtAllowance > 0 ? `<br>
+※ 소득세는 근로소득 간이세액표(2026.2.27. 개정) 기준으로 계산한 값입니다. 확정 전 국세청 홈택스 간이세액표로 대조 확인을 권장합니다.${d.fixedOtAllowance > 0 ? `<br>
 ※ 고정 O/T 수당은 월 ${d.fixedOtHours}시간분의 연장·야간·휴일근로를 미리 포함해 지급하는 금액입니다. 실제 근로시간이 이를 초과하면 그 차액은 별도로 지급해야 합니다.` : ""}</p>
 
 <p class="signoff">귀하의 노고에 감사합니다.</p>
@@ -9743,6 +9982,7 @@ function buildPayslipDataFromSnapshot(employee, setting, yearMonth) {
         bonus: row.bonus, addBonus: isBonusAddedToTaxable(employee.id), weeklyHolidayPay: row.weeklyHolidayPay,
         fixedOtAllowance: row.fixedOtAllowance, fixedOtHours: row.fixedOtHours,
         incomeType: row.incomeType || "wage",
+        businessTaxRate: row.businessTaxRate,
         overtime: overtime,
         pension: row.pension, health: row.health, longTerm: row.longTerm, employment: row.employment,
         incomeTax: row.incomeTax, localTax: row.localTax,
@@ -10028,17 +10268,23 @@ function buildLedgerRow(employee, setting, monthOverride) {
 
     const taxable = basic + fixedOtAllowance + (addBonus ? bonus : 0) + extraPay + nightPay + holidayPay + weeklyHolidayPay;
 
-    // 사업소득(3.3%) 방식이면 4대보험은 전부 미적용, 소득세는 3% 단일세율로 계산한다.
+    // 사업소득(3.3%) 방식이면 4대보험은 전부 미적용, 소득세는 단일세율(2026년 3%, 2027년부터 2%)로 계산한다.
     const isBusinessIncome = setting.incomeType === "business";
 
     const insurance = setting.insurance || getDefaultInsuranceSetting();
+
+    // 이 급여가 어느 달 것인지에 따라 요율이 정해진다.
+    const calcContext = {
+        yearMonth: monthOverride || (payrollMonth && payrollMonth.value),
+        legacy: !!setting.legacyCalc
+    };
 
     function insValue(key, calcType, ctx) {
         if (isBusinessIncome) return 0;
         const it = insurance[key] || { enabled: true, auto: true, amount: 0 };
         if (it.enabled === false) return 0;
         if (it.auto === false) return Number(it.amount) || 0;
-        return calculateInsurance(calcType, taxable, ctx);
+        return calculateInsurance(calcType, taxable, Object.assign({}, calcContext, ctx));
     }
 
     const pension = insValue("nationalPension", "nationalPension");
@@ -10058,12 +10304,12 @@ function buildLedgerRow(employee, setting, monthOverride) {
         const it = insurance[key] || { enabled: true };
         return it.enabled !== false;
     };
-    const employerPension = isInsEnabled("nationalPension") ? calculateInsurance("nationalPension", taxable) : 0;
-    const employerHealth = isInsEnabled("healthInsurance") ? calculateInsurance("healthInsurance", taxable) : 0;
-    const employerLongTerm = isInsEnabled("longTermCare") ? calculateInsurance("longTermCare", taxable, { healthInsurance: employerHealth }) : 0;
-    const employerEmployment = isInsEnabled("employmentInsurance") ? calculateInsurance("employmentInsurance", taxable) : 0;
-    const employerEmploymentStability = isInsEnabled("employmentInsurance") ? calculateInsurance("employmentInsuranceEmployer", taxable) : 0;
-    const employerIndustrialAccident = isBusinessIncome ? 0 : calculateInsurance("industrialAccident", taxable);
+    const employerPension = isInsEnabled("nationalPension") ? calculateInsurance("nationalPension", taxable, calcContext) : 0;
+    const employerHealth = isInsEnabled("healthInsurance") ? calculateInsurance("healthInsurance", taxable, calcContext) : 0;
+    const employerLongTerm = isInsEnabled("longTermCare") ? calculateInsurance("longTermCare", taxable, Object.assign({}, calcContext, { healthInsurance: employerHealth })) : 0;
+    const employerEmployment = isInsEnabled("employmentInsurance") ? calculateInsurance("employmentInsurance", taxable, calcContext) : 0;
+    const employerEmploymentStability = isInsEnabled("employmentInsurance") ? calculateInsurance("employmentInsuranceEmployer", taxable, calcContext) : 0;
+    const employerIndustrialAccident = isBusinessIncome ? 0 : calculateInsurance("industrialAccident", taxable, calcContext);
     const employerInsuranceTotal = employerPension + employerHealth + employerLongTerm +
         employerEmployment + employerEmploymentStability + employerIndustrialAccident;
 
@@ -10072,12 +10318,12 @@ function buildLedgerRow(employee, setting, monthOverride) {
 
     const tax = setting.tax || getDefaultTaxSetting();
     const incomeTax = isBusinessIncome
-        ? calculateBusinessIncomeTax(taxable)
+        ? calculateBusinessIncomeTax(taxable, setting.businessTaxRate, calcContext.yearMonth)
         : (tax.incomeTax?.enabled === false
             ? 0
             : (tax.incomeTax?.auto === false
                 ? Number(tax.incomeTax.amount) || 0
-                : calculateIncomeTax(taxable, familyCount, childCount, pension)));
+                : calculateIncomeTax(taxable, familyCount, childCount, pension, calcContext.legacy)));
     const localTax = isBusinessIncome
         ? calculateLocalTax(incomeTax)
         : (tax.localTax?.enabled === false
@@ -10100,6 +10346,7 @@ function buildLedgerRow(employee, setting, monthOverride) {
         extraPay: extraPay, nightPay: nightPay, holidayPay: holidayPay,
         bonus: addBonus ? bonus : 0,
         incomeType: setting.incomeType || "wage",
+        businessTaxRate: getBusinessTaxRate(setting.businessTaxRate, calcContext.yearMonth),
         pension: pension, health: health, longTerm: longTerm, employment: employment,
         incomeTax: incomeTax, localTax: localTax, socialTotal: socialTotal,
         otherTotal: otherTotal, totalPay: totalPay, totalDeduction: totalDeduction, netPay: netPay,
@@ -10162,7 +10409,7 @@ function buildLedgerPayload(selectedMonth) {
 
     const memoHtml = '※ "✔ 저장값" 행은 ' + monthLabel + '에 실제로 [급여 저장]된 값 그대로입니다. "⚠ 현재설정" 행은 그 달에 저장된 기록이 없어 현재 급여설정 기준으로 다시 계산한 참고용 값이니, 실제 그 달 지급액과 다를 수 있습니다.' +
         (hasFallbackRow ? " (⚠ 표시가 있는 직원은 해당 월에 급여를 저장한 적이 없습니다.)" : "") +
-        '<br>※ 소득세는 근로소득 간이세액표 근사 계산값입니다. 확정 전 국세청 홈택스 간이세액표로 대조 확인을 권장합니다.';
+        '<br>※ 소득세는 근로소득 간이세액표(2026.2.27. 개정) 기준으로 계산한 값입니다. 확정 전 국세청 홈택스 간이세액표로 대조 확인을 권장합니다.';
 
     return { yearMonth: selectedMonth, monthLabel: monthLabel, bodyRows: bodyRows, totalRow: totalRow, memoHtml: memoHtml };
 }
@@ -10563,7 +10810,7 @@ function printLedgerReturnString(ym){
     })();
     const rows = employees.map(function(emp){
         const setting = settings.find(function(s){ return s.employeeId === emp.id; }) || {};
-        return buildLedgerRow(emp, setting);
+        return buildLedgerRow(emp, setting, ym);
     });
     const sum = function(k){ return rows.reduce(function(a,r){ return a + (r[k]||0); }, 0); };
     const cell = function(n){ return '<td class="num">' + won(n) + "</td>"; };
@@ -10767,7 +11014,7 @@ async function writeDataFile() {
             payrollMonthlySnapshots: (typeof getPayrollMonthlySnapshots === "function") ? getPayrollMonthlySnapshots() : [],
             leaveUsage: (typeof window.getLeaveUsageMap === "function") ? window.getLeaveUsageMap() : {},
             companyInfo: getCompanyInfo(),
-            insuranceRates: (typeof getInsuranceRateSetting === "function") ? getInsuranceRateSetting() : null,
+            insuranceRates: getInsuranceRatesForBackup(),
             retirementSettlements: (typeof window.getRetirementSettlements === "function") ? window.getRetirementSettlements() : []
         };
 
@@ -10809,7 +11056,7 @@ async function loadDataFileIntoApp(handle) {
 
     if (payload.insuranceRates && typeof payload.insuranceRates === "object" && typeof saveInsuranceRateSetting === "function") {
         saveInsuranceRateSetting(payload.insuranceRates);
-        if (typeof fillInsuranceRateInputs === "function") fillInsuranceRateInputs(payload.insuranceRates);
+        if (typeof fillInsuranceRateInputs === "function") fillInsuranceRateInputs();
     }
 
     if (typeof window.saveRetirementSettlements === "function") {
@@ -10998,7 +11245,7 @@ exportDataButton?.addEventListener("click", function () {
         payrollMonthlySnapshots: (typeof getPayrollMonthlySnapshots === "function") ? getPayrollMonthlySnapshots() : [],
         leaveUsage: (typeof window.getLeaveUsageMap === "function") ? window.getLeaveUsageMap() : {},
         companyInfo: getCompanyInfo(),
-        insuranceRates: (typeof getInsuranceRateSetting === "function") ? getInsuranceRateSetting() : null,
+        insuranceRates: getInsuranceRatesForBackup(),
         retirementSettlements: (typeof window.getRetirementSettlements === "function") ? window.getRetirementSettlements() : []
     };
 
@@ -11078,7 +11325,7 @@ importDataInput?.addEventListener("change", function () {
 
         if (payload.insuranceRates && typeof payload.insuranceRates === "object" && typeof saveInsuranceRateSetting === "function") {
             saveInsuranceRateSetting(payload.insuranceRates);
-            if (typeof fillInsuranceRateInputs === "function") fillInsuranceRateInputs(payload.insuranceRates);
+            if (typeof fillInsuranceRateInputs === "function") fillInsuranceRateInputs();
         }
 
         if (typeof window.saveRetirementSettlements === "function") {
@@ -11870,6 +12117,21 @@ function getCurrentMonthBonus(employeeId, payrollMonthValue) {
 // - 연봉에 포함(included): 상여금이 이미 계약급여(기본급)에 녹아있으므로 추가하지 않는다.
 // - 연봉에 미포함(excluded): 계약급여와 별도로 지급되므로 추가한다.
 // ========================================
+// 저장된 급여 이력 한 건에 들어 있는 "별도 지급 상여금".
+// 예전에 저장한 이력에는 이 값이 없으므로 직원의 상여금 설정(지급월·지급액)으로 구한다.
+function getSeparateBonusOfRecord(record) {
+    if (!record) return 0;
+    if (record.separateBonus !== undefined) return Number(record.separateBonus) || 0;
+    if (!isBonusAddedToTaxable(record.employeeId)) return 0;
+    return Math.min(Number(record.totalPay) || 0, getCurrentMonthBonus(record.employeeId, record.yearMonth));
+}
+
+// 최근 12개월 정기상여금 (급여와 별도 지급으로 설정한 직원만). 평균임금에는 이 금액의 3/12을 반영한다.
+function getAnnualSeparateBonus(employeeId) {
+    const setting = getEmployeePayrollSetting(employeeId);
+    return isBonusAddedToTaxable(employeeId) ? (Number(setting.bonusAmount) || 0) : 0;
+}
+
 function isBonusAddedToTaxable(employeeId) {
 
     const setting = getEmployeePayrollSetting(employeeId);
@@ -12841,7 +13103,7 @@ function solveNetTargetBasic(targetTotalTakeHome) {
             : 0;
 
         const incomeTax = isBusinessIncomeType()
-            ? calculateBusinessIncomeTax(taxable)
+            ? calculateBusinessIncomeTax(taxable, getSelectedBusinessTaxRate())
             : (incomeTaxEnabled
                 ? (incomeTaxManual ? val("tax-income-amount") : calculateIncomeTax(taxable, familyCount, childCount, pension))
                 : 0);
@@ -13618,7 +13880,7 @@ function estimateAverageWage(employeeId) {
         const parts = String(r.yearMonth).split("-");
         const year = Number(parts[0]);
         const month = Number(parts[1]);
-        totalPay += Number(r.totalPay) || 0;
+        totalPay += (Number(r.totalPay) || 0) - getSeparateBonusOfRecord(r);
         if (year && month) totalDays += daysInMonth(year, month);
         labels.push(r.yearMonth);
     });
@@ -13627,6 +13889,10 @@ function estimateAverageWage(employeeId) {
         return { daily: null, monthsAvailable: records.length, hint: "급여 이력의 연월 정보가 올바르지 않아 자동계산할 수 없습니다." };
     }
 
+    // 별도 지급 상여금은 3개월 안에 지급했는지와 상관없이 12개월분의 3/12을 반영한다.
+    const bonus312 = Math.round(getAnnualSeparateBonus(employeeId) * 3 / 12);
+    totalPay += bonus312;
+
     const daily = Math.round(totalPay / totalDays);
     const orderedLabels = labels.slice().sort();
 
@@ -13634,7 +13900,7 @@ function estimateAverageWage(employeeId) {
         daily: daily,
         monthsAvailable: records.length,
         hint: "최근 3개월(" + orderedLabels[0] + " ~ " + orderedLabels[orderedLabels.length - 1] + ") 지급총액 " +
-            totalPay.toLocaleString("ko-KR") + "원 ÷ " + totalDays + "일 = 자동계산됨"
+            totalPay.toLocaleString("ko-KR") + "원" + (bonus312 > 0 ? "(상여금 3/12 포함)" : "") + " ÷ " + totalDays + "일 = 자동계산됨"
     };
 }
 
@@ -15168,6 +15434,7 @@ function estimateRetirementAverageWage(employeeId, retireDateStr) {
 
     let totalPay = 0;
     let totalDays = 0;
+    let excludedBonus = 0;
     const foundMonths = [];
     targetMonths.forEach(function (ym) {
         const parts = ym.split("-");
@@ -15177,7 +15444,9 @@ function estimateRetirementAverageWage(employeeId, retireDateStr) {
             : new Date(year, month, 0).getDate();
         const rec = records.find(function (r) { return r.yearMonth === ym; });
         if (rec) {
-            totalPay += Number(rec.totalPay) || 0;
+            const separateBonus = getSeparateBonusOfRecord(rec);
+            totalPay += (Number(rec.totalPay) || 0) - separateBonus;
+            excludedBonus += separateBonus;
             foundMonths.push(ym);
         }
     });
@@ -15195,7 +15464,9 @@ function estimateRetirementAverageWage(employeeId, retireDateStr) {
         monthsFound: foundMonths.length,
         targetMonths: targetMonths,
         hint: foundMonths.length === 3
-            ? "급여 저장 이력(" + targetMonths.join(", ") + ") 기준 자동 계산됨"
+            ? "급여 저장 이력(" + targetMonths.join(", ") + ") 기준 자동 계산됨" + (excludedBonus > 0
+                ? ". 이 기간에 지급한 상여금 " + excludedBonus.toLocaleString("ko-KR") + "원은 아래 ③에서 3/12로 반영하므로 여기서는 뺐습니다."
+                : "")
             : "⚠ 급여 저장 이력 " + foundMonths.length + "/3개월만 확인됨(" + targetMonths.join(", ") +
               "). 나머지 금액은 직접 입력해 주세요."
     };
@@ -15212,10 +15483,11 @@ function setAvgHint(est) {
 function calcServiceYears(hireStr, retireStr) {
     const hire = parseDateOnly(hireStr), retire = parseDateOnly(retireStr);
     if (!hire || !retire) return 0;
-    const totalDays = Math.max(0, Math.round((retire - hire) / 86400000));
-    const years = Math.floor(totalDays / 365);
-    const remainder = totalDays - years * 365;
-    return remainder > 0 ? years + 1 : Math.max(years, 1);
+    // 달력으로 센다. (365일로 나누면 윤년 때문에 꼭 10년 근속이 11년으로 계산된다)
+    let years = Math.max(0, retire.getFullYear() - hire.getFullYear());
+    const anniversary = new Date(hire.getFullYear() + years, hire.getMonth(), hire.getDate());
+    if (retire > anniversary) years++;
+    return Math.max(years, 1);
 }
 
 function calcServiceYearDeduction(serviceYears, grossPay) {
@@ -15232,12 +15504,13 @@ function calcServiceYearDeduction(serviceYears, grossPay) {
     return Math.min(deduction, grossPay);
 }
 
+// 환산급여공제 (소득세법 제48조)
 function calcConvertedIncomeDeduction(convertedIncome) {
     if (convertedIncome <= 8000000) return convertedIncome;
-    if (convertedIncome <= 24000000) return 8000000 + (convertedIncome - 8000000) * 0.6;
-    if (convertedIncome <= 70000000) return 17600000 + (convertedIncome - 24000000) * 0.55;
-    if (convertedIncome <= 130000000) return 42900000 + (convertedIncome - 70000000) * 0.45;
-    return 69900000 + (convertedIncome - 130000000) * 0.35;
+    if (convertedIncome <= 70000000) return 8000000 + (convertedIncome - 8000000) * 0.6;
+    if (convertedIncome <= 100000000) return 45200000 + (convertedIncome - 70000000) * 0.55;
+    if (convertedIncome <= 300000000) return 61700000 + (convertedIncome - 100000000) * 0.45;
+    return 151700000 + (convertedIncome - 300000000) * 0.35;
 }
 
 function calcConvertedTax(taxBase) {
@@ -15627,7 +15900,8 @@ function openRetirementDialog(employeeId, existingSettlementId) {
         }
 
         const payroll = (typeof getPayrollSettingFor === "function") ? getPayrollSettingFor(emp.id) : null;
-        if (payroll && Number(payroll.bonusAmount) > 0) {
+        // "연봉 포함" 상여금은 이미 월급에 들어 있으므로 다시 더하지 않는다.
+        if (payroll && payroll.bonusIncluded === "excluded" && Number(payroll.bonusAmount) > 0) {
             addBonusRow({
                 name: "정기상여금(급여설정 참고값 - 확인 필요)",
                 payDate: "",
