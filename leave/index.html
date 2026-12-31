@@ -262,6 +262,7 @@ a{color:#B4532F}
 .result-card.blue .rc-value{color:#B4532F}
 thead{background:transparent}
 .table-wrap{border-radius:14px}
+#tab2 .card,#tab2 .card>*,#tab2 [class*=grid]>*{min-width:0}
 .card-title::before{background:#D66B45}
 /* 휴대폰: 고정 폭 레이아웃을 한 열로 */
 @media(max-width:800px){
@@ -621,7 +622,7 @@ thead{background:transparent}
               <div class="section-title">▶ 평균임금 vs 통상임금 상여금 차이</div>
               <ul>
                 <li><b>평균임금:</b> 최근 12개월 정기상여금 총액의 3/12 포함<br>(근로기준정책과-1217)</li>
-                <li><b>통상임금:</b> 약정된 연간 상여금 ÷12 포함<br>(대법원 2013다11226 전합)</li>
+                <li><b>통상임금:</b> 약정된 연간 상여금 ÷12 포함<br>(대법원 2024.12.19. 선고 2020다247190 전합)</li>
               </ul>
               <p style="margin-top:4px;color:var(--orange)">※ 이 차이로 통상임금 &gt; 평균임금이 될 수 있으며, 이 경우 통상임금을 평균임금으로 적용합니다.</p>
             </section>
@@ -653,7 +654,7 @@ thead{background:transparent}
   <section class="main-guide-wrap" id="tab4">
     <article class="guide">
       <h2>연차휴가·연차수당 실무 가이드</h2>
-      <p class="updated" style="font-size:13px;color:var(--text3)">2026년 근로기준법 기준 · 최종 업데이트 2026-12-30 · 작성 어잌후(인사 실무 20년 이상)</p>
+      <p class="updated" style="font-size:13px;color:var(--text3)">2026년 근로기준법 기준 · 최종 업데이트 2026-12-31 · 작성 어잌후(인사 실무 20년 이상)</p>
       <p class="lead">총무·인사 담당자가 매년 다시 찾아보게 되는 연차 계산 기준을 한 곳에 정리했습니다. (근로기준법 제60조·제61조 및 고용노동부 행정해석 기준 / 실제 적용 전 최신 법령과 회사 취업규칙을 함께 확인하세요.)</p>
 
       <h3>1. 연차휴가는 어떻게 발생하나요?</h3>
@@ -681,14 +682,15 @@ thead{background:transparent}
       </ul>
 
       <h3>3. 연차는 언제 소멸하고, 미사용 연차는 어떻게 되나요?</h3>
-      <p>연차휴가는 발생한 날부터 1년간 사용하지 않으면 소멸합니다. 다만 사용자의 귀책사유로 쓰지 못한 경우는 예외입니다. 소멸된 연차에 대해서는 원칙적으로 <b>미사용 연차휴가수당</b>을 청구할 수 있습니다.</p>
+      <p>연차휴가는 발생한 날부터 1년간 사용하지 않으면 소멸합니다. 입사 1년 미만일 때 매월 생긴 연차는 입사일부터 1년이 되면 한꺼번에 소멸합니다. 다만 사용자의 귀책사유로 쓰지 못한 경우는 예외입니다. 소멸된 연차에 대해서는 원칙적으로 <b>미사용 연차휴가수당</b>을 청구할 수 있습니다.</p>
       <h4>연차 사용촉진 제도 (제61조)</h4>
       <p>회사가 아래 절차를 서면으로 정확히 밟으면 소멸하는 연차에 대한 수당 지급 의무를 면할 수 있습니다.</p>
       <ol>
         <li>연차 소멸 6개월 전 기준 10일 이내에 근로자별로 남은 연차일수를 알리고 사용 시기를 정해 통보하도록 서면 촉구</li>
         <li>근로자가 시기를 정해 알리지 않으면, 소멸 2개월 전까지 회사가 사용 시기를 지정해 서면 통보</li>
       </ol>
-      <p>구두 안내나 단체 메일만으로는 인정받기 어려우므로, 근로자별 서면(또는 전자문서) 기록을 남기는 것이 분쟁 예방의 핵심입니다. 입사 1년 미만 근로자의 연차에는 별도의 촉진 기한이 적용됩니다.</p>
+      <p>구두 안내나 단체 메일만으로는 인정받기 어려우므로, 근로자별 서면(또는 전자문서) 기록을 남기는 것이 분쟁 예방의 핵심입니다. </p>
+      <p><b>입사 1년 미만 근로자:</b> 먼저 생긴 9일은 입사 1년이 끝나기 3개월 전을 기준으로 10일 이내에 1차 촉구, 1개월 전까지 2차 통보를 합니다. 나중에 생긴 2일은 1개월 전을 기준으로 5일 이내에 1차 촉구, 10일 전까지 2차 통보를 합니다.</p>
 
       <h3>4. 미사용 연차수당, 이렇게 계산합니다</h3>
       <p><b>연차수당 = 1일 임금 × 미사용 연차일수</b></p>
@@ -821,26 +823,44 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 // ════════════════════════════════════════
 // 연차 계산 로직
 // ════════════════════════════════════════
+// 만 개월수·연수 (날짜가 아직 안 됐으면 한 달을 뺀다)
+const fullMonths = (h,r) => Math.max(0,(r.getFullYear()-h.getFullYear())*12+(r.getMonth()-h.getMonth())-(r.getDate()<h.getDate()?1:0));
+const fullYears = (h,r) => Math.floor(fullMonths(h,r)/12);
+// n달 전 같은 날 (그 달에 같은 날이 없으면 말일)
+const monthsBefore = (d,n) => { const f=new Date(d.getFullYear(),d.getMonth()-n,1); const last=new Date(f.getFullYear(),f.getMonth()+1,0).getDate(); return new Date(f.getFullYear(),f.getMonth(),Math.min(d.getDate(),last)); };
+
+// 사용촉진 시기 (근로기준법 제61조). expire = 연차를 쓸 수 있는 마지막 날
+function promotionPlan(expire, isMonthly) {
+  const end=addDays(expire,1);
+  if (isMonthly) {
+    const s9=monthsBefore(end,3), s2=monthsBefore(end,1);
+    return {start:s9, second:addDays(s2,-1),
+      first:[`9일분 ${fmt(s9)}~${fmt(addDays(s9,9))}`,`2일분 ${fmt(s2)}~${fmt(addDays(s2,4))}`],
+      last:[`9일분 ${fmt(addDays(s2,-1))}까지`,`2일분 ${fmt(addDays(expire,-10))}까지`]};
+  }
+  const s=monthsBefore(end,6), d=addDays(monthsBefore(end,2),-1);
+  return {start:s, second:d, first:[`${fmt(s)}~${fmt(addDays(s,9))}`], last:[`${fmt(d)}까지`]};
+}
+
 function calcHireBasis(hireDate, refDate) {
   const history = [];
   const oneYearLater = addYears(hireDate, 1);
   if (refDate >= hireDate) {
     const firstExpire = addDays(oneYearLater, -1);
-    const sy=hireDate.getFullYear(), sm=hireDate.getMonth();
-    const ey=oneYearLater.getFullYear(), em=oneYearLater.getMonth();
-    const monthsTotal = (ey-sy)*12+(em-sm);
-    const firstAccrual = accrualCap(clamp(monthsTotal,0,11));
-    history.push({start:hireDate, yearLabel:`${sy}~${ey}`, basis:'입사일', days:firstAccrual, expire:firstExpire, note:'1년 미만 월차 (매월 1일, 최대 11일)', tag:'firstyear'});
+    const sy=hireDate.getFullYear();
+    const ey=oneYearLater.getFullYear();
+    const firstAccrual = Math.min(11,fullMonths(hireDate,refDate)); // 기준일까지 실제로 생긴 일수
+    history.push({start:hireDate, yearLabel:`${sy}~${ey}`, basis:'입사일', days:firstAccrual, expire:firstExpire, note:'1년 미만: 개근한 달마다 1일, 최대 11일', tag:'firstyear'});
   }
   if (refDate < oneYearLater) {
-    return {current:{start:hireDate,expire:addDays(oneYearLater,-1),days:history[0]?history[0].days:0,label:'1년 미만 주기'}, history};
+    return {current:{start:hireDate,expire:addDays(oneYearLater,-1),days:history[0]?history[0].days:0,label:'1년 미만 주기',monthly:true}, history};
   }
   let periodStart = oneYearLater;
   let current = null;
   while (periodStart <= refDate) {
     const periodEnd = addYears(periodStart,1);
     const expire = addDays(periodEnd,-1);
-    const serviceYears = Math.floor(daysBetween(hireDate, periodStart)/365);
+    const serviceYears = fullYears(hireDate, periodStart);
     let base = 15;
     if (serviceYears >= 3) base = accrualCap(15 + Math.floor((serviceYears-1)/2));
     const accrual = accrualCap(base);
@@ -863,9 +883,12 @@ function calcFiscalBasis(hireDate, refDate) {
     const expire = addDays(fiscalEnd,-1);
     let accrual=0, note='', tag='';
     if (year===hireYear) {
-      const months = 12-hireDate.getMonth();
-      accrual = accrualCap(clamp(months,0,11));
-      note='입사 첫해: 입사월~12/31 매월 1일, 최대 11일'; tag='firstyear';
+      // 1년 미만 연차는 회계연도와 상관없이 입사일부터 1년 동안 쓴다
+      const firstExpire=addDays(addYears(hireDate,1),-1);
+      accrual=Math.min(11,fullMonths(hireDate,refDate));
+      history.push({start:hireDate, yearLabel:`${year}년 입사`, basis:'회계연도', days:accrual, expire:firstExpire, note:'1년 미만: 개근한 달마다 1일, 최대 11일', tag:'firstyear'});
+      if (year===currentYear) current={start:hireDate,expire:firstExpire,days:accrual,label:'1년 미만 주기',monthly:true};
+      continue;
     } else if (year===hireYear+1) {
       const pStart=new Date(year-1,0,1), pEnd=new Date(year,0,1);
       const empStart = hireDate<pStart?pStart:hireDate;
@@ -873,14 +896,18 @@ function calcFiscalBasis(hireDate, refDate) {
       accrual = accrualCap(round1(15*daysWorked/365));
       note=`전년도 재직 ${Math.round(daysWorked)}일 비례 (15×재직일수/365)`; tag='proportional';
     } else if (year>hireYear+1) {
-      const svcYrs = Math.floor(daysBetween(hireDate,fiscalStart)/365);
+      const svcYrs = fullYears(hireDate,fiscalStart);
       let base=15;
       if (svcYrs>=3) base=accrualCap(15+Math.floor((svcYrs-1)/2));
       accrual=accrualCap(base); note='15일+근속 가산, 상한 25일'; tag='annual';
     } else continue;
     if (!accrual) continue;
     history.push({start:fiscalStart, yearLabel:`${year}년`, basis:'회계연도', days:accrual, expire, note, tag});
-    if (year===currentYear) current={start:fiscalStart,expire,days:accrual,label:`${year}년 연도 주기`};
+    if (year===currentYear) {
+      current={start:fiscalStart,expire,days:accrual,label:`${year}년 연도 주기`};
+      // 입사 1년이 되기 전에는 월 단위 연차도 따로 살아 있다
+      if (refDate<addYears(hireDate,1)) { current.extraMonthly=Math.min(11,fullMonths(hireDate,refDate)); current.extraExpire=addDays(addYears(hireDate,1),-1); }
+    }
   }
   return {current, history};
 }
@@ -931,19 +958,22 @@ function calcFiscalBasis(hireDate, refDate) {
     document.getElementById('t1FiscalAccrual').textContent=`${fAcc.toFixed(1).replace(/\.0$/,'')}일`;
     document.getElementById('t1FiscalRemain').textContent=`잔여: ${fRem.toFixed(1).replace(/\.0$/,'')}일 (사용 ${used}일)`;
     document.getElementById('t1FiscalPeriod').textContent=`주기: ${fmt(fr.current.start)} ~ ${fmt(fr.current.expire)}`;
-    document.getElementById('t1FiscalExpire').textContent=`소멸일: ${fmt(fr.current.expire)}`;
+    document.getElementById('t1FiscalExpire').textContent=`소멸일: ${fmt(fr.current.expire)}`+(fr.current.extraMonthly?` · 1년 미만 연차 ${fr.current.extraMonthly}일은 ${fmt(fr.current.extraExpire)}까지 따로 사용`:'');
 
     const banner=document.getElementById('t1CompareBanner');
-    const diff=round1(hAcc-fAcc);
+    // 퇴사 정산은 올해 일수가 아니라 입사일부터 기준일까지 전체 발생일수로 비교한다
+    const total=list=>round1(list.reduce((a,r)=>a+r.days,0));
+    const hTot=total(hr.history), fTot=total(fr.history), diff=round1(hTot-fTot);
+    const totTxt=`입사일부터 기준일까지 전체 발생일수: 입사일 기준 ${hTot}일, 회계연도 기준 ${fTot}일.`;
     if(diff>0){
       banner.className='compare-banner warn';
-      banner.innerHTML=`⚠️ 입사일 기준(${hAcc}일)이 회계연도 기준(${fAcc}일)보다 <b>${diff}일 유리</b>합니다. 불이익 금지 원칙 적용, 퇴사 시 차액 수당 발생 가능.`;
+      banner.innerHTML=`⚠️ ${totTxt} 회계연도 기준으로 관리했다면 퇴사할 때 모자란 <b>${diff}일</b>을 수당으로 더 정산해야 합니다. 이미 더 주거나 정산한 날은 빼세요.`;
     } else if(diff<0){
       banner.className='compare-banner ok';
-      banner.innerHTML=`✅ 회계연도 기준(${fAcc}일)이 입사일 기준(${hAcc}일)보다 <b>${Math.abs(diff)}일 유리</b>합니다.`;
+      banner.innerHTML=`✅ ${totTxt} 회계연도 기준이 <b>${Math.abs(diff)}일 더 많습니다</b>. 퇴사할 때 입사일 기준으로 다시 정산한다는 규정이 없으면 회계연도 기준을 따릅니다.`;
     } else {
       banner.className='compare-banner info';
-      banner.textContent=`두 기준의 발생일수가 동일합니다 (${hAcc}일).`;
+      banner.textContent=`${totTxt} 두 기준이 같습니다.`;
     }
 
     // 히스토리
@@ -952,7 +982,7 @@ function calcFiscalBasis(hireDate, refDate) {
     rows.filter(r=>r.start<=rd).sort((a,b)=>a.start-b.start).slice(-8).forEach(row=>{
       const tr=document.createElement('tr');
       const isCurH=row.bl==='입사일'&&hr.current&&fmt(hr.current.start)===fmt(row.start);
-      const isCurF=row.bl==='회계연도'&&fr.current&&row.yearLabel===`${rd.getFullYear()}년`;
+      const isCurF=row.bl==='회계연도'&&fr.current&&fmt(fr.current.start)===fmt(row.start);
       const cur=isCurH||isCurF;
       tr.innerHTML=`<td>${row.yearLabel}</td><td>${row.bl}</td><td><b>${row.days.toFixed(1)}일</b></td><td>${fmt(row.expire)}</td>
         <td><span style="font-size:11px;padding:2px 8px;border-radius:999px;background:${cur?'#F6DCCF':'#f1f5f9'};color:${cur?'#8F3F20':'#64748b'}">${cur?'◉ 현재 주기':row.tag==='firstyear'?'1년 미만':row.tag==='proportional'?'비례 산정':'정기 연차'}</span></td>`;
@@ -1011,13 +1041,11 @@ const saveSettings=s=>localStorage.setItem(SET_KEY,JSON.stringify(s));
     if(!res.current) return null;
     const acc=accrualCap(res.current.days);
     const exp=res.current.expire;
-    const n1=new Date(exp); n1.setMonth(n1.getMonth()-6);
-    const n2=new Date(exp); n2.setMonth(n2.getMonth()-2);
-    // 당해연도 입사자 판별: 입사 1주년 미만이면 firstYear
-    const oneYearLater=addYears(h,1);
-    const isFirstYear=refDate<oneYearLater;
+    const isFirstYear=!!res.current.monthly;
+    const plan=promotionPlan(exp,isFirstYear);
     return {
-      accrual:acc, remaining:acc, expire:exp, notice1:n1, notice2:n2,
+      accrual:acc, remaining:acc, expire:exp, notice1:plan.start, notice2:plan.second, plan,
+      extraMonthly:res.current.extraMonthly||0, extraExpire:res.current.extraExpire,
       isFirstYear,
       yearLabel:basis==='hire'?`${fmt(res.current.start)}~${fmt(exp)}`:`${refDate.getFullYear()}년`
     };
@@ -1025,7 +1053,7 @@ const saveSettings=s=>localStorage.setItem(SET_KEY,JSON.stringify(s));
 
   function classifyRow(s){
     const now=new Date();
-    if(now>s.expire) return 'expired';
+    if(now>=addDays(s.expire,1)) return 'expired';
     if(now>=s.notice2) return '2';
     if(now>=s.notice1) return '1';
     return '0';
@@ -1040,7 +1068,6 @@ const saveSettings=s=>localStorage.setItem(SET_KEY,JSON.stringify(s));
     employees.filter(e=>kw?(e.name||'').toLowerCase().includes(kw):true).forEach((emp,idx)=>{
       const st=computeEmp(emp,rd,basis);
       const wg=wages[emp.id]||{};
-      const unusedVal=wg.unusedDays!=null?wg.unusedDays:'';
       const tr=document.createElement('tr');
       const cls=st?classifyRow(st):'0';
       if(cls==='1') tr.classList.add('row-warn1');
@@ -1049,16 +1076,20 @@ const saveSettings=s=>localStorage.setItem(SET_KEY,JSON.stringify(s));
 
       const maxAccrual=st?st.accrual:999;
       const usedVal=wg.usedDays!=null?wg.usedDays:'';
+      // 1년 미만 직원은 매월 일수가 늘어나므로, 수당 계산에 넘기는 미사용 일수도 함께 갱신한다
+      if(st&&wg.unusedAuto&&wg.usedDays!=null&&wg.unusedDays!==round1(st.accrual-wg.usedDays)){
+        wg.unusedDays=round1(st.accrual-wg.usedDays); wages[emp.id]=wg; saveWages(wages);
+      }
       const remainVal=st&&wg.usedDays!=null ? round1(st.accrual-(wg.usedDays||0)) : (st?st.accrual:'');
       tr.innerHTML=`
         <td><b>${emp.name||''}</b></td>
         <td>${emp.dept||''}</td>
         <td>${emp.title||''}</td>
         <td>${emp.hireDate||''}</td>
-        ${st?`<td>${st.yearLabel}</td><td><b>${st.accrual.toFixed(1).replace(/\.0$/,'')}일</b>${st.isFirstYear?` <span title="입사 첫해 매월 1일씩 최대 11일 사전부여. 사용 시 차감되며 잔여분만 수당 지급. 다음 연도로 이월·적치되지 않습니다." style="cursor:help;display:inline-block;font-size:10px;padding:1px 6px;border-radius:999px;background:#fef9c3;border:1px solid #fde047;color:#854d0e;margin-left:4px">🔔 사전부여</span>`:''}</td>`:'<td>-</td><td>-</td>'}
+        ${st?`<td>${st.yearLabel}</td><td><b>${st.accrual.toFixed(1).replace(/\.0$/,'')}일</b>${st.isFirstYear?` <span title="개근한 달마다 1일씩 생기고 입사 1년이 되면 최대 11일입니다. 입사일부터 1년 안에 써야 합니다." style="cursor:help;display:inline-block;font-size:10px;padding:1px 6px;border-radius:999px;background:#fef9c3;border:1px solid #fde047;color:#854d0e;margin-left:4px">1년 미만 · 매월 1일</span>`:''}${st.extraMonthly?`<br><span style="font-size:11px;color:var(--text3)">1년 미만 연차 ${st.extraMonthly}일 별도 (${fmt(st.extraExpire)}까지)</span>`:''}</td>`:'<td>-</td><td>-</td>'}
         <td><input type="number" class="used-input" value="${usedVal}" min="0" max="${maxAccrual}" step="0.5" data-empid="${emp.id}" data-max="${maxAccrual}" placeholder="0"/></td>
         <td class="remain-cell" data-empid="${emp.id}" style="font-weight:600;color:${remainVal<0?'var(--red)':'var(--green)'}">${remainVal!==''?remainVal+'일':'-'}</td>
-        ${st?`<td>${fmt(st.expire)}</td><td>${fmt(st.notice1)}</td><td>${fmt(st.notice2)}</td>`:'<td>-</td><td>-</td><td>-</td>'}
+        ${st?`<td>${fmt(st.expire)}</td><td>${st.plan.first.join('<br>')}</td><td>${st.plan.last.join('<br>')}</td>`:'<td>-</td><td>-</td><td>-</td>'}
         <td><button class="btn btn-danger" data-del="${emp.id}">삭제</button></td>`;
       tableBody.appendChild(tr);
     });
@@ -1084,6 +1115,7 @@ const saveSettings=s=>localStorage.setItem(SET_KEY,JSON.stringify(s));
         wages[id]=wages[id]||{};
         wages[id].usedDays=v;
         wages[id].unusedDays=rem; // 잔여=미사용으로 수당계산에 연동
+        wages[id].unusedAuto=true;
         saveWages(wages);
       });
     });
@@ -1140,7 +1172,7 @@ const saveSettings=s=>localStorage.setItem(SET_KEY,JSON.stringify(s));
         emp.name||'',emp.hireDate||'',emp.dept||'',emp.title||'',
         st?st.yearLabel:'',st?st.accrual.toFixed(1).replace(/\.0$/,''):'',
         usedDays, remainDays,
-        st?fmt(st.expire):'',st?fmt(st.notice1):'',st?fmt(st.notice2):''
+        st?fmt(st.expire):'',st?st.plan.first.join(' / '):'',st?st.plan.last.join(' / '):''
       ];
       lines.push(row.map(v=>{const s=String(v||'');return s.includes(',')?`"${s}"`:s;}).join(','));
     });
@@ -1397,6 +1429,7 @@ function wgRefreshEmpSelect(){
       ...(wages[id]||{}),
       months:readMonths(),
       unusedDays:parseFloat(unusedEl.value)||0,
+      unusedAuto:!!((wages[id]||{}).unusedAuto&&(wages[id].unusedDays||0)===(parseFloat(unusedEl.value)||0)),
       eventDate:eventEl.value,
       excludeDays:parseInt(excludeEl.value)||0,
       monthBasic:parseComma(document.getElementById('wgMonthBasic').value),
