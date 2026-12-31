@@ -4077,6 +4077,8 @@ placeholder="사번 / 이름 / 부서 검색">
         아닙니다 — 계약조건과 실제 근로시간을 확인하시기 바랍니다.
     </div>
 
+    <div id="fixed-ot-bonus-notice" class="form-notice" style="display:none;margin-top:12px;"></div>
+
     <table class="payroll-result-table" style="margin-top:14px;">
         <tbody>
             <tr>
@@ -4210,7 +4212,7 @@ placeholder="사번 / 이름 / 부서 검색">
     <div id="ot-entry-body" style="display:none;">
 
     <p class="muted insurance-settings-note">
-        통상시급 = 기본급 ÷ 209시간(월소정근로시간). 아래에 근무일자와 시작~종료 시각을 입력하면
+        통상시급 = 통상임금 월액(기본급 + 통상임금 포함 항목 + 별도 지급 정기상여금 ÷ 12) ÷ 209시간(월소정근로시간). 아래에 근무일자와 시작~종료 시각을 입력하면
         연장·휴일은 통상시급×1.5, 22:00~06:00 사이 야간근무 시간은 통상시급×0.5가 가산되어 자동 계산됩니다.
         (연장+야간, 휴일+야간처럼 겹치는 경우 각각 중복 지급됩니다.) 계산금액은 원단위 절상됩니다.
     </p>
@@ -5157,7 +5159,7 @@ hidden>
 </p>
 
 <p class="muted settings-backup-note" id="app-build-stamp" style="color:#9ca3af;">
-빌드 버전: 2026-12-30 최종본 (2027년 요율, 간이세액표 반영) — 이 화면에 표시되는 시각이 새로고침 전과 동일하다면, 아직 새 파일이 적용되지 않은 것입니다.
+빌드 버전: 2026-12-31 (연차·퇴직·통상시급 계산 수정) — 이 화면에 표시되는 시각이 새로고침 전과 동일하다면, 아직 새 파일이 적용되지 않은 것입니다.
 </p>
 
 </div>
@@ -5703,6 +5705,7 @@ type="date">
 <input
 id="employee-retire-date"
 type="date">
+<span class="field-hint">마지막 근무일의 다음 날을 넣으세요.</span>
 
 </label>
 <label id="retire-reason-wrap" style="display:none;">
@@ -5928,6 +5931,16 @@ type="submit">
         <input type="checkbox" id="setting-ordinary-nontax2" checked>
         기타비과세2 통상임금 포함
     </label>
+
+    <label style="display:flex;align-items:center;gap:6px;">
+        <input type="checkbox" id="setting-ordinary-bonus" checked>
+        정기상여금(연간 ÷ 12) 통상임금 포함
+    </label>
+
+    <p class="form-notice" style="grid-column:1/-1;margin:0;">
+        정기상여금은 재직 조건이 붙어 있어도 통상임금에 들어갑니다(대법원 2024.12.19. 선고 2020다247190 전원합의체).
+        실적에 따라 지급 여부나 금액이 달라지는 성과급이라면 체크를 푸세요. "연봉에 포함"된 상여금은 이미 월 급여에 들어 있어 더하지 않습니다.
+    </p>
 
 </div>
 
@@ -6461,10 +6474,20 @@ aria-label="닫기">
 <div id="ret-eligibility-notice" class="form-notice" style="display:none;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-weight:600;">
 ⚠ 퇴직정산시 1년 미만 근속자는 퇴직금 정산대상이 아닙니다.
 </div>
+<div id="ret-last-day-check" class="form-notice" style="display:none;margin-bottom:12px;">
+<span id="ret-last-day-check-text"></span>
+<button type="button" class="secondary-button" id="ret-last-day-fix" style="margin-top:6px;">네, 마지막 근무일이었어요 (퇴직일을 하루 뒤로)</button>
+</div>
 <div class="form-grid ret-align-grid">
 <label>
-<span class="ret-label-text">퇴직일</span>
+<span class="ret-label-text">마지막 근무일</span>
+<input id="ret-last-work-date" type="date">
+<span class="field-hint">넣으면 퇴직일이 다음 날로 자동 입력됩니다.</span>
+</label>
+<label>
+<span class="ret-label-text">퇴직일 (마지막 근무일의 다음 날)</span>
 <input id="ret-retire-date" type="date">
+<span class="field-hint">이 날짜로 근속기간과 퇴직금을 계산합니다.</span>
 </label>
 <label>
 <span class="ret-label-text">퇴직사유</span>
@@ -6973,7 +6996,7 @@ function upsertPayrollMonthlySnapshot(employeeId, yearMonth, setting){
         employeeId: employeeId,
         yearMonth: yearMonth,
         setting: JSON.parse(JSON.stringify(setting)),
-        calcVersion: 2, // 2 = 국민연금 상한·소득세 계산을 고친 뒤 저장한 달
+        calcVersion: 3, // 2 = 국민연금 상한·소득세 계산을 고친 뒤, 3 = 통상시급에 정기상여금을 넣은 뒤 저장한 달
         savedAt: new Date().toISOString()
     };
     if (index >= 0) {
@@ -6994,7 +7017,9 @@ function getPayrollMonthlySnapshot(employeeId, yearMonth){
     if (!found) return null;
     // 고치기 전에 저장한 달은 이미 지급한 명세서와 금액이 달라지지 않도록 예전 방식으로 보여준다.
     // (그 달을 다시 계산해 저장하면 새 방식으로 바뀐다)
-    return found.calcVersion === 2 ? found.setting : Object.assign({}, found.setting, { legacyCalc: true });
+    const version = Number(found.calcVersion) || 1;
+    if (version >= 3) return found.setting;
+    return Object.assign({}, found.setting, { ordinaryBonusOff: true }, version < 2 ? { legacyCalc: true } : {});
 }
 
 // 급여대장/급여명세서에서 "그 달 실제 값"을 구할 때 쓰는 공용 함수.
@@ -11799,6 +11824,8 @@ function applyPayrollSettings(employeeId) {
         if (settingOrdinaryCar) settingOrdinaryCar.checked = true;
         if (settingOrdinaryNontax1) settingOrdinaryNontax1.checked = true;
         if (settingOrdinaryNontax2) settingOrdinaryNontax2.checked = true;
+        const settingOrdinaryBonus = document.querySelector("#setting-ordinary-bonus");
+        if (settingOrdinaryBonus) settingOrdinaryBonus.checked = true;
 
         if (settingBonusIncluded) settingBonusIncluded.value = "included";
         updateBonusFieldsVisibility();
@@ -11852,6 +11879,8 @@ function applyPayrollSettings(employeeId) {
     if (settingOrdinaryCar) settingOrdinaryCar.checked = inclusion.car !== false;
     if (settingOrdinaryNontax1) settingOrdinaryNontax1.checked = inclusion.nontax1 !== false;
     if (settingOrdinaryNontax2) settingOrdinaryNontax2.checked = inclusion.nontax2 !== false;
+    const settingOrdinaryBonus = document.querySelector("#setting-ordinary-bonus");
+    if (settingOrdinaryBonus) settingOrdinaryBonus.checked = inclusion.bonus !== false;
 
     
     // 급여 구성
@@ -11998,7 +12027,8 @@ if (payrollSettingsForm) {
             meal: document.querySelector("#setting-ordinary-meal")?.checked !== false,
             car: document.querySelector("#setting-ordinary-car")?.checked !== false,
             nontax1: document.querySelector("#setting-ordinary-nontax1")?.checked !== false,
-            nontax2: document.querySelector("#setting-ordinary-nontax2")?.checked !== false
+            nontax2: document.querySelector("#setting-ordinary-nontax2")?.checked !== false,
+            bonus: document.querySelector("#setting-ordinary-bonus")?.checked !== false
         };
 
         const index = settings.findIndex(function(item){
@@ -12454,7 +12484,8 @@ function getSelectedPayrollEmployeeRecord() {
 // ========================================
 // 통상임금(通常賃金) 계산
 // - "비과세 여부"와 "통상임금 포함 여부"는 서로 다른 개념이므로 절대 하나로 묶지 않는다.
-// - 통상임금 월액 = 기본급(항상 포함) + 통상임금 포함으로 설정된 정기·일률적 항목(식대/차량유지비/기타비과세1,2) 합계.
+// - 통상임금 월액 = 기본급(항상 포함) + 통상임금 포함으로 설정된 정기·일률적 항목(식대/차량유지비/기타비과세1,2) 합계
+//   + 별도 지급 정기상여금의 월 환산액(÷12).
 // - 월급제/연봉제만 "월액 ÷ 209시간"으로 통상시급을 구한다. 시급제/일급제는 이 월액 개념을 쓰지 않는다.
 // - 아래 *For() 버전은 (employee, setting)을 직접 받는 범용 버전으로, 급여관리 화면뿐 아니라
 //   급여대장(전 직원 일람표)처럼 "현재 선택된 직원"이 아닌 임의의 직원을 계산할 때도 동일한 규칙을 쓴다.
@@ -12471,7 +12502,24 @@ function computeOrdinaryWageMonthlyFor(basic, meal, car, setting) {
     if (inclusion.nontax1 !== false) total += nontax1;
     if (inclusion.nontax2 !== false) total += nontax2;
 
-    return total;
+    return total + getOrdinaryBonusMonthly(setting);
+}
+
+// 통상임금에 넣는 정기상여금의 월 환산액 (연간 정기상여금 ÷ 12).
+// - 급여와 별도로 지급하는 상여금만 더한다. "연봉에 포함"이면 이미 월 급여에 들어 있다.
+// - 대법원 2024.12.19. 선고 2020다247190 전원합의체: 재직 조건 등이 붙은 정기상여금도 통상임금이다.
+// - 이 계산을 넣기 전에 저장한 달(ordinaryBonusOff)은 저장 당시 금액 그대로 보여준다.
+function getOrdinaryBonusMonthly(setting) {
+    if (!setting || setting.ordinaryBonusOff || setting.bonusIncluded !== "excluded") return 0;
+    if (setting.ordinaryWageInclusion && setting.ordinaryWageInclusion.bonus === false) return 0;
+    return Math.max(0, Number(setting.bonusAmount) || 0) / 12;
+}
+
+// 시급제·일급제의 시간당 정기상여금. 단시간 근로자는 월 소정근로시간을 비례해서 줄인다.
+function getOrdinaryBonusHourly(employee, setting) {
+    const weekly = Number(employee && employee.weeklyHours) || 0;
+    const hours = weekly >= 15 && weekly < 40 ? MONTHLY_STANDARD_HOURS * weekly / 40 : MONTHLY_STANDARD_HOURS;
+    return getOrdinaryBonusMonthly(setting) / hours;
 }
 
 // 직원의 급여방식(시급제/일급제/월급제·연봉제)에 따라 서로 다른 기준으로 통상시급을 구한다.
@@ -12481,7 +12529,7 @@ function computeOrdinaryWageMonthlyFor(basic, meal, car, setting) {
 function computeOrdinaryHourlyWageFor(employee, setting, basic, meal, car) {
 
     if (employee && employee.payType === "시급제") {
-        return Math.ceil(Number(employee.salary) || 0);
+        return Math.ceil((Number(employee.salary) || 0) + getOrdinaryBonusHourly(employee, setting));
     }
 
     if (employee && employee.payType === "일급제") {
@@ -12493,7 +12541,7 @@ function computeOrdinaryHourlyWageFor(employee, setting, basic, meal, car) {
         if (dailyHours <= 0 && typeof getWeeklyHolidayReferenceDailyHours === "function") {
             dailyHours = getWeeklyHolidayReferenceDailyHours();
         }
-        return dailyHours > 0 ? Math.ceil(dailyWage / dailyHours) : 0;
+        return dailyHours > 0 ? Math.ceil(dailyWage / dailyHours + getOrdinaryBonusHourly(employee, setting)) : 0;
     }
 
     const ordinaryMonthly = computeOrdinaryWageMonthlyFor(basic, meal, car, setting);
@@ -13483,6 +13531,19 @@ function recalculateFixedOtBasic() {
     setText("#fixed-ot-hourly-wage", won(hourlyWage));
     setText("#fixed-ot-allowance", won(allowance));
 
+    // 별도 지급 정기상여금이 통상임금에 들어가면 고정 O/T 수당이 법정 기준보다 적을 수 있다.
+    // 기본급과 고정 O/T 수당은 계약으로 정한 금액이라 자동으로 바꾸지 않고, 부족한 금액만 알려준다.
+    const bonusNoticeEl = document.querySelector("#fixed-ot-bonus-notice");
+    if (bonusNoticeEl) {
+        const bonusMonthly = getOrdinaryBonusMonthly(getEmployeePayrollSetting(employee.id));
+        const legalHourly = Math.ceil((basic + nontaxSum + bonusMonthly) / MONTHLY_STANDARD_HOURS);
+        const shortage = Math.max(0, Math.ceil(legalHourly * 1.5 * otHours) - allowance);
+        bonusNoticeEl.style.display = bonusMonthly > 0 && shortage > 0 ? "" : "none";
+        bonusNoticeEl.textContent = "정기상여금을 넣은 통상시급은 " + won(legalHourly) + "입니다. 이 기준이면 고정 O/T " + otHours +
+            "시간의 수당은 " + won(legalHourly * 1.5 * otHours) + "이고, 지금 금액보다 월 " + won(shortage) +
+            " 많습니다. 기본급과 고정 O/T 수당은 계약 금액이라 자동으로 바꾸지 않았습니다.";
+    }
+
     // 최저임금 경고 (단정하지 않고 "가능성" 수준으로만 안내)
     const minWage = (typeof getInsuranceRateSetting === "function")
         ? Number(getInsuranceRateSetting().minimumWage) || 10320
@@ -13590,6 +13651,14 @@ function setLeaveUsedDays(employeeId, days) {
 }
 
 
+// 날짜 문자열을 그날 0시로 읽는다.
+function parseLeaveDate(str) {
+    if (!str) return null;
+    const m = String(str).trim().match(/^(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})/);
+    const d = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(str);
+    return isNaN(d.getTime()) ? null : d;
+}
+
 function pad2(n) { return String(n).padStart(2, "0"); }
 
 function fmtDate(d) {
@@ -13603,14 +13672,24 @@ function addYears(d, n) {
     return r;
 }
 
-function addMonths(d, n) {
-    const r = new Date(d.getTime());
-    r.setMonth(r.getMonth() + n);
-    return r;
+// n달 전 같은 날. 그 달에 같은 날이 없으면 말일로 본다. (예: 5/31의 3개월 전 = 2월 말일)
+function monthsBefore(d, n) {
+    const first = new Date(d.getFullYear(), d.getMonth() - n, 1);
+    const last = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    return new Date(first.getFullYear(), first.getMonth(), Math.min(d.getDate(), last));
 }
 
 function addDays(d, n) {
-    return new Date(d.getTime() + n * MS_PER_DAY);
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+}
+
+function startOfDay(d) {
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+}
+
+// 1년 이상 근속자의 연차 일수 (만 근속연수 기준, 최대 25일)
+function annualLeaveDays(years) {
+    return Math.min(25, 15 + Math.floor((years - 1) / 2));
 }
 
 function isLeapYear(y) {
@@ -13636,8 +13715,8 @@ function fullMonthsSinceHire(hire, asOf) {
 
 // -------------------- 입사일 기준 산정 --------------------
 function calcLeaveByHireDate(hireStr, asOf) {
-    const hire = new Date(hireStr);
-    if (!hireStr || isNaN(hire.getTime())) return null;
+    const hire = parseLeaveDate(hireStr);
+    if (!hire) return null;
 
     const { years } = fullYearsAndMonths(hire, asOf);
 
@@ -13653,7 +13732,7 @@ function calcLeaveByHireDate(hireStr, asOf) {
         };
     }
 
-    const days = Math.min(25, 15 + Math.floor((years - 1) / 2));
+    const days = annualLeaveDays(years);
     const lastGrant = addYears(hire, years);
     const nextGrant = addYears(hire, years + 1);
     return {
@@ -13668,8 +13747,8 @@ function calcLeaveByHireDate(hireStr, asOf) {
 
 // -------------------- 회계연도 기준 산정 (매년 1/1 부여) --------------------
 function calcLeaveByAccountingYear(hireStr, asOf) {
-    const hire = new Date(hireStr);
-    if (!hireStr || isNaN(hire.getTime())) return null;
+    const hire = parseLeaveDate(hireStr);
+    if (!hire) return null;
 
     const hireYear = hire.getFullYear();
     const curYear = asOf.getFullYear();
@@ -13706,8 +13785,9 @@ function calcLeaveByAccountingYear(hireStr, asOf) {
     }
 
     // 그 다음해 1/1 이후: 정상 부여 (회계연도 기준 근속연수 적용)
-    const accountingYears = curYear - (hireYear + 1);
-    const days = Math.min(25, 15 + Math.floor((accountingYears - 1) / 2));
+    // 그해 1/1에 이미 채운 만 근속연수로 가산일수를 정한다. (1/1 입사자도 입사일 기준과 같아진다)
+    const accountingYears = fullYearsAndMonths(hire, new Date(curYear, 0, 1)).years;
+    const days = annualLeaveDays(accountingYears);
     return {
         stage: "normal",
         days: days,
@@ -13718,46 +13798,104 @@ function calcLeaveByAccountingYear(hireStr, asOf) {
     };
 }
 
-// -------------------- 사용촉진 일정 --------------------
-// 1년 이상(회계연도 기준, 매년 동일 일정)
-function promotionScheduleOver1Year(year) {
-    const firstUrgeStart = new Date(year, 6, 1);   // 7/1
-    const firstUrgeEnd = new Date(year, 6, 10);    // 7/10
-    const secondNoticeDeadline = new Date(year, 9, 31); // 10/31
-    const expireDate = new Date(year, 11, 31);     // 12/31
+// -------------------- 입사일부터 지금까지 발생한 연차 전체 (퇴사 정산 비교용) --------------------
+// 퇴사할 때는 올해 일수만이 아니라 재직 기간 전체의 발생일수를 두 기준으로 비교한다.
+// asOf는 재직 중인 마지막 날이다. (매년 80% 이상 출근, 1년 미만 기간은 매월 개근한 것으로 본다)
+function calcTotalLeaveGranted(hireStr, asOf) {
+    const hire = parseLeaveDate(hireStr);
+    if (!hire || asOf < hire) return { hire: 0, accounting: 0 };
+
+    const years = fullYearsAndMonths(hire, asOf).years;
+    const monthly = years >= 1 ? 11 : fullMonthsSinceHire(hire, asOf);
+
+    let byHire = monthly;
+    for (let y = 1; y <= years; y++) byHire += annualLeaveDays(y);
+
+    let byAccounting = monthly;
+    for (let y = hire.getFullYear() + 1; y <= asOf.getFullYear(); y++) {
+        byAccounting += calcLeaveByAccountingYear(hireStr, new Date(y, 0, 1)).days;
+    }
+    return { hire: byHire, accounting: byAccounting };
+}
+
+// 퇴직할 때 수당으로 정산할 연차. lastWorkDay는 마지막 근무일(퇴직일 전날).
+// - 현재 기간의 남은 연차에, 회계연도로 관리한 회사는 전체 기간에서 입사일 기준보다 모자란 일수를 더한다.
+function calcRetirementLeave(employeeId, hireStr, lastWorkDay) {
+    const basis = getLeaveBasis();
+    const info = calcLeaveByBasis(hireStr, lastWorkDay, basis);
+    if (!info) return { days: 0, granted: 0, used: 0, shortage: 0, basis: basis, totals: { hire: 0, accounting: 0 } };
+
+    let granted = info.days;
+    if (info.stage === "prorated" && calcLeaveByHireDate(hireStr, lastWorkDay).stage === "under1y") {
+        granted += fullMonthsSinceHire(parseLeaveDate(hireStr), lastWorkDay); // 아직 소멸 전인 월 단위 연차
+    }
+    const used = getLeaveUsedDays(employeeId);
+    const totals = calcTotalLeaveGranted(hireStr, lastWorkDay);
+    const shortage = basis === "accounting" ? Math.max(0, totals.hire - totals.accounting) : 0;
+    return {
+        days: Math.max(0, granted - used) + shortage,
+        granted: granted, used: used, shortage: shortage, basis: basis, totals: totals
+    };
+}
+
+// -------------------- 사용촉진 일정 (근로기준법 제61조) --------------------
+// endExclusive = 연차 사용기간이 끝난 다음 날. 사용기간이 1/1~12/31이면 다음 해 1/1이다.
+// 1년 이상: 1차는 끝나기 6개월 전을 기준으로 10일 이내, 2차는 끝나기 2개월 전까지.
+function promotionScheduleOver1Year(endExclusive) {
+    const firstUrgeStart = monthsBefore(endExclusive, 6);
+    const firstUrgeEnd = addDays(firstUrgeStart, 9);
+    const secondNoticeDeadline = addDays(monthsBefore(endExclusive, 2), -1);
+    const expireDate = addDays(endExclusive, -1);
     return [
         { label: "1차 촉구 (서면)", start: firstUrgeStart, end: firstUrgeEnd, deadline: firstUrgeEnd },
         { label: "2차 통보 (서면 지정)", start: null, end: secondNoticeDeadline, deadline: secondNoticeDeadline },
-        { label: "연차 소멸일", start: null, end: expireDate, deadline: expireDate }
+        { label: "연차 소멸일", start: null, end: expireDate, deadline: expireDate, isExpiry: true }
     ];
 }
 
 // 1년 미만(입사일 기준 개별 일정)
+// - 먼저 생긴 9일: 1차는 최초 1년이 끝나기 3개월 전부터 10일 이내, 2차는 1개월 전까지
+// - 나중에 생긴 2일: 1차는 1개월 전부터 5일 이내, 2차는 10일 전까지
 function promotionScheduleUnder1Year(hireStr) {
-    const hire = new Date(hireStr);
-    const oneYearMark = addYears(hire, 1);
+    const oneYearMark = addYears(parseLeaveDate(hireStr), 1);
+    const expireDate = addDays(oneYearMark, -1);
 
-    // 최초 9일분
-    const nineFirstStart = addMonths(oneYearMark, -3);
-    const nineFirstEnd = addDays(nineFirstStart, 10);
-    const nineSecondDeadline = addMonths(oneYearMark, -1);
-
-    // 이후 2일분
-    const twoFirstStart = addMonths(oneYearMark, -1);
-    const twoFirstEnd = addDays(twoFirstStart, 5);
-    const twoSecondDeadline = addDays(oneYearMark, -10);
+    const nineFirstStart = monthsBefore(oneYearMark, 3);
+    const nineFirstEnd = addDays(nineFirstStart, 9);
+    const twoFirstStart = monthsBefore(oneYearMark, 1);
+    const nineSecondDeadline = addDays(twoFirstStart, -1);
+    const twoFirstEnd = addDays(twoFirstStart, 4);
+    const twoSecondDeadline = addDays(expireDate, -10);
 
     return [
         { label: "최초 9일분 · 1차 촉구", start: nineFirstStart, end: nineFirstEnd, deadline: nineFirstEnd },
         { label: "최초 9일분 · 2차 통보", start: null, end: nineSecondDeadline, deadline: nineSecondDeadline },
         { label: "이후 2일분 · 1차 촉구", start: twoFirstStart, end: twoFirstEnd, deadline: twoFirstEnd },
         { label: "이후 2일분 · 2차 통보", start: null, end: twoSecondDeadline, deadline: twoSecondDeadline },
-        { label: "만 1년 도래(소멸 기준일)", start: null, end: oneYearMark, deadline: oneYearMark }
+        { label: "1년 미만 연차 소멸일", start: null, end: expireDate, deadline: expireDate, isExpiry: true }
     ];
+}
+
+// 직원에게 지금 해당하는 촉진 일정. 1년 이상은 [연차 산정기준]에서 고른 기준의 사용기간을 따른다.
+function promotionScheduleFor(emp, today, hireInfo) {
+    const byAccounting = getLeaveBasis() === "accounting";
+    const yearEnd = new Date(today.getFullYear() + 1, 0, 1);
+
+    if (hireInfo.stage === "under1y") {
+        const monthly = promotionScheduleUnder1Year(emp.hireDate);
+        const acct = byAccounting ? calcLeaveByAccountingYear(emp.hireDate, today) : null;
+        if (!acct || acct.stage !== "prorated") return monthly;
+        // 회계연도 기준으로 1/1에 비례연차를 받은 직원은 그 연차의 일정도 함께 본다.
+        return monthly.concat(promotionScheduleOver1Year(yearEnd).map(function (item) {
+            return Object.assign({}, item, { label: "비례연차 · " + item.label });
+        }));
+    }
+    return promotionScheduleOver1Year(byAccounting ? yearEnd : hireInfo.usableUntil);
 }
 
 // 오늘 기준 진행상태 뱃지 판정: 촉구기간 진행중 / 임박(D-14 이내) / 완료(지남) / 예정
 function itemStatus(item, today) {
+    today = startOfDay(today);
     if (item.start && today >= item.start && today <= item.end) {
         return { key: "due", text: "진행중" };
     }
@@ -13768,15 +13906,14 @@ function itemStatus(item, today) {
 }
 
 function overallPromotionStatus(emp, today) {
+    today = startOfDay(today);
     if (emp.status && emp.status !== "재직") {
         return { key: "muted", text: "대상 아님" };
     }
     const hireInfo = calcLeaveByHireDate(emp.hireDate, today);
     if (!hireInfo) return { key: "muted", text: "-" };
 
-    const schedule = hireInfo.stage === "under1y"
-        ? promotionScheduleUnder1Year(emp.hireDate)
-        : promotionScheduleOver1Year(today.getFullYear());
+    const schedule = promotionScheduleFor(emp, today, hireInfo);
 
     // 1) 현재 촉구/통보 기간에 딱 걸쳐 있는 항목이 있으면 최우선으로 표시
     for (let i = 0; i < schedule.length; i++) {
@@ -13788,7 +13925,7 @@ function overallPromotionStatus(emp, today) {
 
     // 2) 아직 지나지 않은 항목 중 마감일이 가장 빠른 "다음 단계"를 표시
     //    (마지막 항목인 "연차 소멸일/만1년 도래"는 절차 자체가 아니라 종료 시점이므로 제외)
-    const actionable = schedule.slice(0, -1);
+    const actionable = schedule.filter(function (item) { return !item.isExpiry; });
     let next = null;
     actionable.forEach(function (item) {
         if (item.deadline >= today && (!next || item.deadline < next.deadline)) {
@@ -13815,7 +13952,20 @@ const SALARY_SANITY_MONTHLY_MAX = 15000000; // 월급제 기준 월 1,500만원
 const SALARY_SANITY_HOURLY_MAX = 100000;    // 시급제 기준 시급 10만원
 const SALARY_SANITY_DAILY_MAX = 800000;     // 일급제 기준 일급 80만원
 
+// 1일 통상임금 = 계약급여로 구한 금액 + 별도 지급 정기상여금(연간 ÷ 12 ÷ 209시간 × 8시간)
 function estimateDailyOrdinaryWage(emp) {
+    const base = estimateDailyContractWage(emp);
+    const setting = typeof getEmployeePayrollSetting === "function" ? getEmployeePayrollSetting(emp.id) : null;
+    const bonusDaily = Math.round(getOrdinaryBonusHourly(emp, setting) * 8);
+    if (!base.daily || !bonusDaily) return base;
+    return {
+        daily: base.daily + bonusDaily,
+        hint: base.hint + "\n+ 정기상여금 연 " + Number(setting.bonusAmount).toLocaleString("ko-KR") +
+            "원의 1일분 " + bonusDaily.toLocaleString("ko-KR") + "원 포함 (급여설정에서 뺄 수 있습니다)"
+    };
+}
+
+function estimateDailyContractWage(emp) {
     const salary = Number(emp.salary) || 0;
     if (!salary) return { daily: 0, hint: "직원 급여 정보가 없어 0원으로 표시됩니다. 값을 직접 입력해 주세요." };
 
@@ -14100,9 +14250,7 @@ function renderPromotionSchedule(emp, today, hireInfo) {
         return;
     }
 
-    const schedule = hireInfo.stage === "under1y"
-        ? promotionScheduleUnder1Year(emp.hireDate)
-        : promotionScheduleOver1Year(today.getFullYear());
+    const schedule = promotionScheduleFor(emp, today, hireInfo);
 
     container.innerHTML = schedule.map(function (item) {
         const s = itemStatus(item, today);
@@ -14155,14 +14303,16 @@ function openLeaveDetail(employeeId) {
     document.querySelector("#leave-detail-accounting-desc").textContent = acctInfo.desc;
 
     const noteEl = document.querySelector("#leave-detail-compare-note");
-    if (hireInfo.days > acctInfo.days) {
-        noteEl.textContent = "⚠ 퇴사 시 정산 안내: 입사일 기준(" + hireInfo.days + "일)이 회계연도 기준(" + acctInfo.days +
-            "일)보다 많습니다. 퇴직 시 부족분을 연차유급휴가 미사용수당으로 추가 정산해야 합니다.";
-    } else if (acctInfo.days > hireInfo.days) {
-        noteEl.textContent = "ℹ 퇴사 시 정산 안내: 회계연도 기준(" + acctInfo.days + "일)이 입사일 기준(" + hireInfo.days +
-            "일)보다 많습니다. 별도 환수 규정이 없다면 근로자에게 유리한 회계연도 기준으로 정산하는 것이 원칙입니다.";
+    const totals = calcTotalLeaveGranted(emp.hireDate, today);
+    const totalText = "입사일부터 오늘까지 전체 발생일수는 입사일 기준 " + totals.hire + "일, 회계연도 기준 " + totals.accounting + "일입니다. ";
+    if (totals.hire > totals.accounting) {
+        noteEl.textContent = "⚠ 퇴사 시 정산 안내: " + totalText + "회계연도 기준으로 관리했다면 모자란 " + (totals.hire - totals.accounting) +
+            "일을 퇴사할 때 미사용수당으로 더 정산해야 합니다. 그동안 따로 더 주거나 정산한 날이 있으면 그만큼 빼세요.";
+    } else if (totals.accounting > totals.hire) {
+        noteEl.textContent = "ℹ 퇴사 시 정산 안내: " + totalText +
+            "회계연도 기준이 " + (totals.accounting - totals.hire) + "일 더 많습니다. 퇴사할 때 입사일 기준으로 다시 정산한다는 규정이 없다면 회계연도 기준으로 정산합니다.";
     } else {
-        noteEl.textContent = "두 기준의 발생 일수가 동일합니다.";
+        noteEl.textContent = "퇴사 시 정산 안내: " + totalText + "두 기준이 같습니다.";
     }
 
     renderPromotionSchedule(emp, today, hireInfo);
@@ -14335,6 +14485,8 @@ window.printLeaveStatusReport = printLeaveStatusReport;
 window.estimateAverageWage = estimateAverageWage;
 window.estimateDailyOrdinaryWage = estimateDailyOrdinaryWage;
 window.calcLeaveByHireDate = calcLeaveByHireDate;
+window.calcRetirementLeave = calcRetirementLeave;
+window.calcLeaveBySelectedBasis = function (hireStr, asOf) { return calcLeaveByBasis(hireStr, asOf, getLeaveBasis()); };
 window.getLeaveUsedDays = getLeaveUsedDays;
 window.daysInMonth = daysInMonth;
 
@@ -15406,6 +15558,20 @@ function daysBetween(startStr, endStr) {
     return Math.round((e - s) / 86400000);
 }
 
+function shiftISODate(str, days) {
+    const d = parseDateOnly(str);
+    if (!d) return "";
+    d.setDate(d.getDate() + days);
+    return fmtISODate(d);
+}
+
+// 입사일부터 퇴직일 전날까지 만 1년을 채웠는지
+function hasCompletedOneYear(hireStr, retireStr) {
+    const hire = parseDateOnly(hireStr), retire = parseDateOnly(retireStr);
+    if (!hire || !retire) return false;
+    return retire >= new Date(hire.getFullYear() + 1, hire.getMonth(), hire.getDate());
+}
+
 // 근속기간을 "N년 M개월" 형태의 사람이 읽기 쉬운 문자열로 표시 (계산 자체는 계속근로일수 기준을 그대로 사용)
 function formatServicePeriod(hireStr, retireStr) {
     const hire = parseDateOnly(hireStr), retire = parseDateOnly(retireStr);
@@ -15613,6 +15779,10 @@ function recalcRetirement() {
     const emp = currentRetireEmployee;
     const retireDate = document.querySelector("#ret-retire-date").value || emp.retireDate || "";
     const hireDate = emp.hireDate || "";
+    const lastWorkEl = document.querySelector("#ret-last-work-date");
+    if (lastWorkEl) lastWorkEl.value = retireDate ? shiftISODate(retireDate, -1) : "";
+    const lastDayCheck = document.querySelector("#ret-last-day-check");
+    if (lastDayCheck) lastDayCheck.style.display = "none";
 
     // 상여금 3/12
     const bonuses = collectBonusRows();
@@ -15710,7 +15880,17 @@ function recalcRetirement() {
     // 근로자퇴직급여 보장법 제4조 제1항: 계속근로기간 1년 미만인 근로자는 퇴직금 정산 대상이 아니다.
     // 평균임금·통상임금은 참고용으로 계속 계산해 보여주되, 퇴직금(최종 지급액)만은 계산하지 않는다.
     // (퇴직일이 실제로 입력된 상태에서만 이 판정을 내린다 — 위에서 미입력 상태는 이미 걸러졌다.)
-    const eligibleForSeverance = continuousDays >= 365;
+    // 날수(365일)가 아니라 달력으로 1년을 채웠는지 본다. (윤년이 끼면 365일이어도 1년에 하루 모자란다)
+    const eligibleForSeverance = hasCompletedOneYear(hireDate, retireDate);
+    const lastDayCheckEl = document.querySelector("#ret-last-day-check");
+    if (lastDayCheckEl) {
+        // 퇴직일 칸에 마지막 근무일을 넣어 하루 차이로 1년이 안 되는 경우를 잡아준다.
+        const oneDayShort = !eligibleForSeverance && hasCompletedOneYear(hireDate, shiftISODate(retireDate, 1));
+        lastDayCheckEl.style.display = oneDayShort ? "block" : "none";
+        document.querySelector("#ret-last-day-check-text").textContent =
+            "하루 차이로 1년이 안 됩니다. " + retireDate + "이(가) 마지막으로 근무한 날이면 퇴직일은 " +
+            shiftISODate(retireDate, 1) + "이고, 퇴직금이 발생합니다.";
+    }
     if (eligibilityNotice) {
         eligibilityNotice.style.background = "#fef2f2";
         eligibilityNotice.style.color = "#b91c1c";
@@ -15838,8 +16018,48 @@ document.querySelector("#ret-retire-date")?.addEventListener("change", function 
         }
         setAvgHint(est);
     }
+    if (retireLeaveAuto) fillRetirementLeaveDays(currentRetireEmployee, retireDate);
     recalcRetirement();
 });
+
+// 마지막 근무일을 넣으면 퇴직일을 다음 날로 채운다.
+function setRetireDateFromLastWork(lastWorkDate) {
+    const el = document.querySelector("#ret-retire-date");
+    el.value = lastWorkDate ? shiftISODate(lastWorkDate, 1) : "";
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+}
+document.querySelector("#ret-last-work-date")?.addEventListener("change", function () {
+    if (this.value) setRetireDateFromLastWork(this.value);
+});
+document.querySelector("#ret-last-day-fix")?.addEventListener("click", function () {
+    setRetireDateFromLastWork(document.querySelector("#ret-retire-date").value || (currentRetireEmployee && currentRetireEmployee.retireDate));
+});
+
+// 남은 연차 일수는 퇴직일이 바뀌면 다시 불러온다. 사용자가 직접 고치면 그 값을 그대로 둔다.
+let retireLeaveAuto = false;
+document.querySelector("#ret-leave-current-days")?.addEventListener("input", function () { retireLeaveAuto = false; });
+
+function fillRetirementLeaveDays(emp, retireDate) {
+    const input = document.querySelector("#ret-leave-current-days");
+    const hintEl = document.querySelector("#ret-leave-current-days-hint");
+    if (!emp.hireDate || typeof window.calcRetirementLeave !== "function") {
+        input.value = 0;
+        hintEl.textContent = "입사일이 없어 연차를 불러오지 못했습니다.";
+        return;
+    }
+    // 연차는 마지막 근무일까지 발생한 것만 센다. (꼭 1년만 일하고 퇴직하면 15일은 생기지 않는다)
+    const lastWorkDay = retireDate ? parseDateOnly(shiftISODate(retireDate, -1)) : parseDateOnly(fmtISODate(new Date()));
+    const leave = window.calcRetirementLeave(emp.id, emp.hireDate, lastWorkDay);
+    input.value = leave.days;
+    hintEl.textContent = (leave.basis === "accounting" ? "회계연도" : "입사일") + " 기준 현재 발생 " + leave.granted + "일 - 사용 " + leave.used + "일" +
+        (leave.shortage > 0
+            ? " + 전체 기간 부족분 " + leave.shortage + "일(입사일 기준 " + leave.totals.hire + "일, 회계연도 기준 " + leave.totals.accounting + "일)"
+            : "") +
+        " = " + leave.days + "일" +
+        (leave.shortage > 0 ? ". 그동안 따로 더 주거나 정산한 날이 있으면 빼세요." : "") +
+        " 전년도분은 왼쪽 칸에 나눠 입력하세요.";
+}
 
 // -------------------- 다이얼로그 열기 --------------------
 function openRetirementDialog(employeeId, existingSettlementId) {
@@ -15860,6 +16080,7 @@ function openRetirementDialog(employeeId, existingSettlementId) {
         : null;
 
     document.querySelector("#ret-bonus-rows").innerHTML = "";
+    retireLeaveAuto = !existing;
 
     if (existing) {
         document.querySelector("#ret-retire-date").value = existing.retireDate || emp.retireDate || "";
@@ -15914,17 +16135,7 @@ function openRetirementDialog(employeeId, existingSettlementId) {
         // 채워두고 전년도분은 0으로 둔다. 실제 구성이 다르면 두 칸을 나누어 직접 입력하세요.
         document.querySelector("#ret-leave-prior-days").value = "0";
 
-        let remainDays = 0;
-        if (emp.hireDate && typeof window.calcLeaveByHireDate === "function") {
-            const asOf = retireDate ? new Date(retireDate) : new Date();
-            const info = window.calcLeaveByHireDate(emp.hireDate, asOf);
-            const granted = info ? info.days : 0;
-            const used = (typeof window.getLeaveUsedDays === "function") ? window.getLeaveUsedDays(emp.id) : 0;
-            remainDays = Math.max(0, granted - used);
-        }
-        document.querySelector("#ret-leave-current-days").value = remainDays;
-        document.querySelector("#ret-leave-current-days-hint").textContent =
-            "연차관리 기준 잔여연차 " + remainDays + "일을 불러왔습니다 (전년도분/금년분 구분은 직접 나눠 입력하세요).";
+        fillRetirementLeaveDays(emp, retireDate);
         document.querySelector("#ret-interim-paid").value = "0";
     }
 
@@ -16425,8 +16636,8 @@ const AI_SEARCH_FIELDS = [
         keywords: ["연차 미사용일수", "연차미사용일수", "연차 잔여", "잔여연차", "남은연차", "연차잔여"],
         label: "연차 잔여일수",
         resolve: function (emp) {
-            if (typeof window.calcLeaveByHireDate !== "function" || !emp.hireDate) return "계산 불가(연차관리 화면에서 확인해 주세요)";
-            const granted = window.calcLeaveByHireDate(emp.hireDate, new Date());
+            if (typeof window.calcLeaveBySelectedBasis !== "function" || !emp.hireDate) return "계산 불가(연차관리 화면에서 확인해 주세요)";
+            const granted = window.calcLeaveBySelectedBasis(emp.hireDate, new Date());
             if (!granted) return "계산 불가";
             const used = (typeof window.getLeaveUsageMap === "function") ? (window.getLeaveUsageMap()[emp.id] || 0) : 0;
             const remain = (granted.days || 0) - used;
