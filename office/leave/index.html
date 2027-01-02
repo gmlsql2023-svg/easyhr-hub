@@ -135,6 +135,8 @@ function calc() {
   var nextTxt;
   if (months < 11) {
     var nd = new Date(start.getFullYear(), start.getMonth() + months + 1, start.getDate());
+    // 그 달에 같은 날이 없으면 말일에 한 달이 차므로 다음 달 1일에 생긴다 (민법 제160조)
+    if (nd.getDate() !== start.getDate()) nd = new Date(nd.getFullYear(), nd.getMonth(), 1);
     nextTxt = fmtDate(nd) + ' (1일 추가, 개근 시)';
   } else {
     var ny = new Date(start.getFullYear() + years + 1, start.getMonth(), start.getDate());
