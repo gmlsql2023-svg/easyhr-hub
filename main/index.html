@@ -3960,6 +3960,14 @@ placeholder="사번 / 이름 / 부서 검색">
             <input id="pay-basic" type="text" value="0">
         </label>
 
+        <div class="form-span-3 form-notice" id="pay-proration-notice" style="display:none;">
+            <span id="pay-proration-text"></span>
+            <select id="pay-proration-mode" aria-label="일할 계산 방법" style="margin-top:6px;">
+                <option value="prorate">일한 날만큼 계산</option>
+                <option value="full">한 달 치 그대로</option>
+            </select>
+        </div>
+
         <label id="pay-worked-hours-wrap" style="display:none;">
             <span id="pay-worked-hours-label">이번달 실근로시간(시간)</span>
             <input id="pay-worked-hours" type="text" inputmode="numeric" value="0">
@@ -3970,6 +3978,7 @@ placeholder="사번 / 이름 / 부서 검색">
         <label>
             식대
             <input id="pay-meal" type="text" value="200000">
+            <span class="field-hint">식대와 차량유지비는 각각 월 20만 원까지 비과세입니다. 넘는 금액은 과세급여에 더합니다.</span>
         </label>
 
         <label>
@@ -4179,7 +4188,7 @@ placeholder="사번 / 이름 / 부서 검색">
                 <td id="net-result-ordinary-monthly">-</td>
             </tr>
             <tr>
-                <th>통상시급 <span class="muted" style="font-weight:400;">(통상임금 월액 ÷ 209시간)</span></th>
+                <th>통상시급 <span class="muted" style="font-weight:400;">(통상임금 월액 ÷ 월 소정근로시간)</span></th>
                 <td id="net-result-ordinary-hourly">-</td>
             </tr>
             <tr class="payroll-result-net">
@@ -4212,9 +4221,10 @@ placeholder="사번 / 이름 / 부서 검색">
     <div id="ot-entry-body" style="display:none;">
 
     <p class="muted insurance-settings-note">
-        통상시급 = 통상임금 월액(기본급 + 통상임금 포함 항목 + 별도 지급 정기상여금 ÷ 12) ÷ 209시간(월소정근로시간). 아래에 근무일자와 시작~종료 시각을 입력하면
-        연장·휴일은 통상시급×1.5, 22:00~06:00 사이 야간근무 시간은 통상시급×0.5가 가산되어 자동 계산됩니다.
+        통상시급 = 통상임금 월액(기본급 + 통상임금 포함 항목 + 별도 지급 정기상여금 ÷ 12) ÷ 월 소정근로시간(주 40시간이면 209시간). 아래에 근무일자와 시작~종료 시각을 입력하면
+        연장은 통상시급×1.5, 휴일은 하루 8시간까지 ×1.5·초과분 ×2, 22:00~06:00 사이 야간근무 시간은 통상시급×0.5가 가산되어 자동 계산됩니다.
         (연장+야간, 휴일+야간처럼 겹치는 경우 각각 중복 지급됩니다.) 계산금액은 원단위 절상됩니다.
+        휴게시간은 빼고, 실제 일한 시간대만 나누어 입력하세요.
     </p>
 
     <div class="form-grid">
@@ -5614,7 +5624,7 @@ type="number"
 min="0"
 step="0.5"
 placeholder="예 : 20">
-<span class="field-hint">15시간 이상 40시간 미만이면 주휴수당을 비례 계산합니다 ((주소정근로시간÷40)×8시간).</span>
+<span class="field-hint">시급제·일급제는 15시간 이상 40시간 미만이면 주휴수당을 비례 계산합니다 ((주소정근로시간÷40)×8시간). 월급제·연봉제는 주 40시간 미만일 때 입력하면 통상시급에 반영합니다. 비워 두면 주 40시간(월 209시간)으로 계산합니다.</span>
 </label>
 
 <label id="monthly-hours-wrap" style="display:none;">
@@ -6691,6 +6701,55 @@ let employeeAttachments = [];
 //  치명적 버그가 있었다. 이 상수를 앞으로 옮겨 원천적으로 재발하지 않도록 한다.)
 const MONTHLY_STANDARD_HOURS = 209;
 
+// 식대와 차량유지비(자가운전보조금)는 각각 월 20만원까지만 비과세다 (소득세법 시행령 제12조·제17조의2).
+const NONTAX_MONTHLY_LIMIT = 200000;
+function getNontaxExcess(meal, car) {
+    return Math.max(0, (Number(meal) || 0) - NONTAX_MONTHLY_LIMIT) + Math.max(0, (Number(car) || 0) - NONTAX_MONTHLY_LIMIT);
+}
+
+// 통상시급을 구할 때 나누는 월 소정근로시간. 주 40시간 미만이면 (주 소정 + 주휴) × 365 ÷ 7 ÷ 12로 구한다.
+function getOrdinaryMonthlyHours(employee) {
+    const weekly = Number(employee && employee.weeklyHours) || 0;
+    if (weekly <= 0 || weekly >= 40) return MONTHLY_STANDARD_HOURS;
+    return (weekly >= 15 ? weekly * 1.2 : weekly) * 365 / 7 / 12;
+}
+
+// 월 중간에 입사하거나 퇴사한 달의 일할 계산 정보. 해당 없으면 null.
+// retireDate는 마지막 근무일의 다음 날이다.
+function getMonthProration(employee, yearMonth) {
+    if (!employee || (employee.payType !== "월급제" && employee.payType !== "연봉제")) return null;
+    const ym = String(yearMonth || "");
+    if (!/^\d{4}-\d{2}$/.test(ym)) return null;
+    const split = function (v) {
+        const m = String(v || "").trim().match(/^(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})/);
+        return m ? { ym: m[1] + "-" + m[2].padStart(2, "0"), day: Number(m[3]) } : null;
+    };
+    const monthDays = new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0).getDate();
+    const hire = split(employee.hireDate);
+    const retire = employee.status === "퇴사" ? split(employee.retireDate) : null;
+    const from = hire && hire.ym === ym ? hire.day : 1;
+    const to = retire && retire.ym === ym ? retire.day - 1 : monthDays;
+    const days = to - from + 1;
+    if (days <= 0 || days >= monthDays) return null;
+    return { ym: ym, days: days, monthDays: monthDays, from: from, to: to };
+}
+function applyProration(monthly, proration) {
+    return proration ? Math.round(monthly * proration.days / proration.monthDays) : monthly;
+}
+// 일할 계산한 기본급을 한 달 치 기본급으로 되돌린다. (통상시급은 한 달 치 급여로 구해야 한다)
+function getFullMonthBasic(basic, nontaxSum, proration) {
+    return proration ? Math.max(0, (basic + nontaxSum) * proration.monthDays / proration.days - nontaxSum) : basic;
+}
+
+// 계약급여 안에 들어 있는 고정 O/T 수당 = 월 계약급여 - 기본급 - 비과세.
+function getFixedOtAllowance(employee, structure, hours, basic, nontaxSum, proration) {
+    if (structure !== "fixed-ot" || !(Number(hours) > 0) || !employee) return 0;
+    if (employee.payType !== "연봉제" && employee.payType !== "월급제") return 0;
+    const salary = Number(employee.salary) || 0;
+    const monthly = employee.payType === "연봉제" ? Math.round(salary / 12) : salary;
+    return Math.max(0, applyProration(monthly, proration) - basic - nontaxSum);
+}
+
 const navItems=document.querySelectorAll('[data-view]');
 const views=document.querySelectorAll('.view');
 const viewTitle=document.querySelector('#view-title');
@@ -6748,10 +6807,11 @@ function getSelectedBusinessTaxRate() {
     return document.querySelector("#business-tax-rate")?.value || "auto";
 }
 
-// 사업소득세 - 원단위 절사
-function calculateBusinessIncomeTax(taxable, mode, yearMonth) {
+// 사업소득세 - 10원 미만 버림
+function calculateBusinessIncomeTax(taxable, mode, yearMonth, beforeV4) {
     const amount = Math.max(0, Number(taxable) || 0);
-    return Math.floor(getBusinessTaxRate(mode, yearMonth) === 2 ? amount * 2 / 100 : amount * 0.03);
+    const tax = getBusinessTaxRate(mode, yearMonth) === 2 ? amount * 2 / 100 : amount * 0.03;
+    return beforeV4 ? Math.floor(tax) : Math.floor(tax / 10 + 0.000001) * 10;
 }
 // 참고: 사업소득자의 지방소득세(=소득세의 10%, 즉 과세대상의 0.3%)는 근로소득과 동일하게
 // 기존 calculateLocalTax(incomeTax)를 그대로 재사용한다 (수식이 완전히 같으므로 별도 함수 불필요).
@@ -7003,7 +7063,7 @@ function upsertPayrollMonthlySnapshot(employeeId, yearMonth, setting){
         employeeId: employeeId,
         yearMonth: yearMonth,
         setting: JSON.parse(JSON.stringify(setting)),
-        calcVersion: 3, // 2 = 국민연금 상한·소득세 계산을 고친 뒤, 3 = 통상시급에 정기상여금을 넣은 뒤 저장한 달
+        calcVersion: 4, // 2 = 국민연금 상한·소득세, 3 = 통상시급에 정기상여금, 4 = 끝수·휴일 8시간 초과·식대 한도·상여 세금을 고친 뒤 저장한 달
         savedAt: new Date().toISOString()
     };
     if (index >= 0) {
@@ -7025,8 +7085,9 @@ function getPayrollMonthlySnapshot(employeeId, yearMonth){
     // 고치기 전에 저장한 달은 이미 지급한 명세서와 금액이 달라지지 않도록 예전 방식으로 보여준다.
     // (그 달을 다시 계산해 저장하면 새 방식으로 바뀐다)
     const version = Number(found.calcVersion) || 1;
-    if (version >= 3) return found.setting;
-    return Object.assign({}, found.setting, { ordinaryBonusOff: true }, version < 2 ? { legacyCalc: true } : {});
+    if (version >= 4) return found.setting;
+    return Object.assign({}, found.setting, { beforeV4: true },
+        version < 3 ? { ordinaryBonusOff: true } : {}, version < 2 ? { legacyCalc: true } : {});
 }
 
 // 급여대장/급여명세서에서 "그 달 실제 값"을 구할 때 쓰는 공용 함수.
@@ -7450,6 +7511,41 @@ recalculatePayrollBasic();
 //   완전한 스코프 격리를 만들어주지는 않습니다 (그건 다음 단계 작업).
 // ============================================================
 
+// 월 중간 입사·퇴사 달의 일할 계산 상태. "한 달 치 그대로"를 고르면 그 달은 일할하지 않는다.
+let prorationOffMonth = "";
+let prorationShown = false; // 일할 안내가 화면에 떠 있는지
+function getScreenProration() {
+    if (!payrollEmployee || !payrollEmployee.value || !payrollMonth || payrollMonth.value === prorationOffMonth) return null;
+    return getMonthProration(getEmployees().find(function (e) { return e.id === payrollEmployee.value; }), payrollMonth.value);
+}
+function updateProrationNotice(employee, fullMonthlySalary, nontaxSum) {
+    const box = document.querySelector("#pay-proration-notice");
+    const applied = getScreenProration();
+    const possible = getMonthProration(employee, payrollMonth?.value);
+    prorationShown = !!possible;
+    if (!box) return;
+    box.style.display = possible ? "" : "none";
+    if (!possible) return;
+    const won0 = function (n) { return n.toLocaleString("ko-KR") + "원"; };
+    const prorated = applyProration(fullMonthlySalary, possible);
+    document.querySelector("#pay-proration-mode").value = applied ? "prorate" : "full";
+    document.querySelector("#pay-proration-text").textContent =
+        "이 달은 " + possible.from + "일부터 " + possible.to + "일까지 " + possible.days + "일 근무했습니다. " +
+        (payrollType?.value === "net" ? "실수령 보장액도 같은 비율로 계산합니다. "
+            : "월급 " + won0(fullMonthlySalary) + " × " + possible.days + "/" + possible.monthDays + "일 = " + won0(prorated) + " (식대 등 포함). ") +
+        "회사 규정의 계산 방법이 다르면 기본급을 직접 고치세요." +
+        (applied && prorated < nontaxSum ? " ⚠ 식대 등이 일할한 급여보다 많습니다. 식대도 일한 만큼 줄여 주세요." : "") +
+        (possible.from > 1 ? " 1일이 아닌 날 입사하면 국민연금과 건강보험은 보통 다음 달부터 뗍니다. 해당하면 아래 4대보험에서 이번 달만 적용을 끄고, 다음 달에 다시 켜세요." : "");
+}
+document.querySelector("#pay-proration-mode")?.addEventListener("change", function () {
+    prorationOffMonth = this.value === "full" ? payrollMonth.value : "";
+    recalculatePayrollBasic();
+    recalculateFixedOtBasic();
+    autoApplyNetBasicIfNeeded();
+    renderOtEntryTable();
+    updatePayrollTaxableDisplay();
+});
+
 function recalculatePayrollBasic() {
 
     if (!payrollEmployee || !payrollEmployee.value) return;
@@ -7471,9 +7567,11 @@ function recalculatePayrollBasic() {
     } else if (employee.payType === "월급제") {
         monthlySalary = contractSalary;
     } else {
+        updateProrationNotice(employee, 0);
         return;
     }
-   
+    const fullMonthlySalary = monthlySalary;
+    monthlySalary = applyProration(monthlySalary, getScreenProration());
 
     const payMeal = document.querySelector("#pay-meal");
     const payCar = document.querySelector("#pay-car");
@@ -7485,6 +7583,7 @@ function recalculatePayrollBasic() {
     const nontax = Number((payNontax?.value || "0").replace(/,/g, "")) || 0;
 
     const basicSalary = monthlySalary - meal - car - nontax;
+    updateProrationNotice(employee, fullMonthlySalary, meal + car + nontax);
 
     if (payBasic) {
         payBasic.value =
@@ -7625,6 +7724,10 @@ function savePayrollCalculation(){
         payrollStructure: document.querySelector("#payroll-structure").value,
 
         fixedOtHours: Number(document.querySelector("#fixed-ot-hours")?.value) || 0,
+
+        proration: getScreenProration(),
+
+        prorationOff: prorationOffMonth,
 
         netAnnual: Number(
             (document.querySelector("#pay-net-annual")?.value || "0").replace(/,/g, "")
@@ -7826,14 +7929,15 @@ function getPensionBaseLimits(yearMonth) {
     return PENSION_BASE_LIMITS.find(function (item) { return ym >= item.from; });
 }
 
+// 보험료는 10원 미만을 버린다 (국민건강보험법 제107조, 국고금관리법 제47조).
 // 항목별 계산 규칙 (기준 금액 / 절사 단위) - 새 보험 항목을 추가할 때도 이 설정만 늘리면 된다.
 const INSURANCE_CONFIG = {
     nationalPension: { base: "taxable", roundTo: 10 },
-    healthInsurance: { base: "taxable", roundTo: 1 },
-    longTermCare: { base: "healthInsurance", roundTo: 1 },
-    employmentInsurance: { base: "taxable", roundTo: 1 },
-    employmentInsuranceEmployer: { base: "taxable", roundTo: 1 },
-    industrialAccident: { base: "taxable", roundTo: 1 }
+    healthInsurance: { base: "taxable", roundTo: 10 },
+    longTermCare: { base: "healthInsurance", roundTo: 10 },
+    employmentInsurance: { base: "taxable", roundTo: 10 },
+    employmentInsuranceEmployer: { base: "taxable", roundTo: 10 },
+    industrialAccident: { base: "taxable", roundTo: 10 }
 };
 
 // 환경설정에 저장된 요율(%) → 소수 요율로 변환해서 반환 (없으면 기본값)
@@ -7919,16 +8023,22 @@ function calculateInsurance(type, taxable, context) {
             : calculateInsurance("healthInsurance", taxable, context);
     }
 
-    if (legacy) return Math.floor((base * rate) / config.roundTo) * config.roundTo;
+    // 끝수 처리를 고치기 전에 저장한 달은 국민연금만 10원 단위로 버렸다.
+    const beforeV4 = legacy || !!(context && context.beforeV4);
+    const roundTo = beforeV4 && type !== "nationalPension" ? 1 : config.roundTo;
+
+    if (legacy) return Math.floor((base * rate) / roundTo) * roundTo;
 
     // 국민연금은 기준소득월액 상한·하한 안에서만 계산한다.
     if (type === "nationalPension" && base > 0) {
         const limits = getPensionBaseLimits(yearMonth);
+        // 기준소득월액은 천원 미만을 버린다.
+        if (!beforeV4) base = Math.floor(base / 1000) * 1000;
         base = Math.min(limits.max, Math.max(limits.min, base));
     }
 
     // 0.000001: 3,000,000 × 0.9%가 컴퓨터 계산 오차로 26,999원이 되는 것을 막는다.
-    return Math.floor((base * rate) / config.roundTo + 0.000001) * config.roundTo;
+    return Math.floor((base * rate) / roundTo + 0.000001) * roundTo;
 }
 
 // ========================================
@@ -8098,6 +8208,27 @@ function calculateIncomeTax(monthlyTaxable, familyCount, childCount, monthlyPens
     const tax = calculateTaxTableBase(taxTableMidpoint(monthly), familyCount) + taxTableExcess(monthly);
 
     return Math.floor(Math.max(0, tax - childMonthlyTaxCredit(childCount)) / 10 + 0.000001) * 10;
+}
+
+// 별도 상여금을 준 달의 소득세 (소득세법 제136조제1항제2호, 지급대상기간이 없는 상여).
+// 그해 1월(직전 상여가 있으면 그다음 달, 올해 입사했으면 입사한 달)부터 지급한 달까지를 기간으로 보고,
+// 상여를 그 기간에 고르게 나눈 월급의 세액에서 이미 뗀 세액을 뺀다. 그 기간의 월급은 이번 달과 같다고 본다.
+function getBonusTaxMonths(employee, setting, yearMonth) {
+    const ym = resolveRateYearMonth(yearMonth);
+    const month = Number(ym.slice(5, 7));
+    const previous = ((setting && setting.bonusMonths) || []).map(Number).filter(function (m) { return m > 0 && m < month; });
+    let start = previous.length ? Math.max.apply(null, previous) + 1 : 1;
+    const hire = String((employee && employee.hireDate) || "").match(/^(\d{4})[.\-\/](\d{1,2})/);
+    if (hire && hire[1] === ym.slice(0, 4)) start = Math.max(start, Number(hire[2]));
+    return Math.max(1, month - start + 1);
+}
+
+function calculateIncomeTaxWithBonus(taxable, bonus, months, familyCount, childCount, monthlyPension) {
+    if (!(bonus > 0) || months <= 1) return calculateIncomeTax(taxable, familyCount, childCount, monthlyPension);
+    const regular = Math.max(0, taxable - bonus);
+    const regularTax = calculateIncomeTax(regular, familyCount, childCount, monthlyPension);
+    const averageTax = calculateIncomeTax(regular + bonus / months, familyCount, childCount, monthlyPension);
+    return Math.max(0, averageTax * months - regularTax * (months - 1));
 }
 
 // 계산식을 고치기 전(2026년 12월까지)의 방식. 그때 저장한 급여를 "저장 당시 값 그대로" 다시 보여줄 때만 쓴다.
@@ -8510,7 +8641,7 @@ function recalculateAutoInsuranceAmounts() {
     if (incomeTaxEl && incomeTaxEl.disabled) {
         incomeTaxEl.value = businessIncome
             ? calculateBusinessIncomeTax(taxable, getSelectedBusinessTaxRate()).toLocaleString("ko-KR")
-            : calculateIncomeTax(taxable, familyCount, childCount, pensionForTax).toLocaleString("ko-KR");
+            : calculateIncomeTaxWithBonus(taxable, getScreenSeparateBonus(), getBonusTaxMonths(currentEmployee, getScreenPayrollSetting(), payrollMonth?.value), familyCount, childCount, pensionForTax).toLocaleString("ko-KR");
     }
 
     if (localTaxEl && localTaxEl.disabled) {
@@ -8611,7 +8742,8 @@ function updatePayrollResultDisplay() {
     const otherPayTotal = (otherPay.pay1.amount || 0) + (otherPay.pay2.amount || 0);
 
     // 이번달 총지급액 = 과세급여(기본급 + 필요 시 상여 + 연장/야간/휴일수당) + 비과세 항목 + 기타지급
-    const grossPay = taxable + meal + car + nontax + otherPayTotal;
+    // (식대·차량유지비의 월 20만원 초과분은 이미 과세급여에 들어 있다)
+    const grossPay = taxable + meal + car - getNontaxExcess(meal, car) + nontax + otherPayTotal;
     const netPay = Math.max(0, grossPay - totalDeduction);
 
     const totalDeductionEl = document.querySelector("#result-total-deduction");
@@ -8892,6 +9024,9 @@ document.addEventListener("input", function (event) {
 
 // 급여연월이 바뀌면 이번달 상여금 대상 여부가 달라질 수 있으므로 다시 계산한다.
 payrollMonth?.addEventListener("change", function () {
+    // 입사·퇴사한 달을 드나들면 기본급을 다시 구한다.
+    const prorationMonth = getMonthProration(getSelectedPayrollEmployeeRecord(), payrollMonth.value);
+    if (payrollEmployee.value && (prorationShown || prorationMonth)) recalculatePayrollBasic();
     if (typeof updatePayrollTaxableDisplay === "function") {
         updatePayrollTaxableDisplay();
     }
@@ -9122,7 +9257,7 @@ if (hireType === "프리랜서") {
 const payTypeNow = document.querySelector("#employee-pay-type")?.value;
 const needsHourFields = (payTypeNow === "시급제" || payTypeNow === "일급제");
 document.querySelector("#daily-hours-wrap").style.display = needsHourFields ? "block" : "none";
-document.querySelector("#weekly-hours-wrap").style.display = needsHourFields ? "block" : "none";
+document.querySelector("#weekly-hours-wrap").style.display = "block"; // 주 40시간 미만 월급제의 통상시급에도 쓴다
 document.querySelector("#monthly-hours-wrap").style.display = needsHourFields ? "block" : "none";
 document.querySelector("#weekly-holiday-included-wrap").style.display = needsHourFields ? "block" : "none";
 
@@ -9657,6 +9792,11 @@ renderDashboard();
 function loadEmployeeIntoPayrollScreen(employeeId) {
 
     const savedSetting = getEmployeePayrollSetting(employeeId);
+    prorationOffMonth = (savedSetting && savedSetting.prorationOff) || "";
+
+    // 앞 직원의 주휴수당이 남지 않도록 먼저 비운다.
+    const payWeeklyHolidayEl = document.querySelector("#pay-weekly-holiday");
+    if (payWeeklyHolidayEl) payWeeklyHolidayEl.value = "0";
 
     // 0) 연장·야간·휴일근로 입력내역은 "직원별 저장정보"가 아니라 "화면의 임시 계산값"이다.
     //    직원을 바꾸면 이전 직원이 입력하던 값이 새 직원 화면에 남아있으면 안 되므로 항상 비운다.
@@ -9765,24 +9905,9 @@ function buildPayslipData() {
     // (기본급은 순수 기본급만 남기고, 고정 O/T로 역산해서 빠진 만큼은 여기서 별도 항목으로 되돌려 지급총액에 반영한다.
     //  실제 근로시간이 이 시간을 초과하면 차액은 회사 책임이므로, 급여설정 화면의 최저임금 경고와 별개로
     //  명세서에서도 "몇 시간 포함" 여부가 분명히 보이도록 한다.)
-    let fixedOtHoursForPayslip = 0;
-    let fixedOtAllowance = 0;
-    if (
-        document.querySelector("#payroll-structure")?.value === "fixed-ot" &&
-        (employee.payType === "연봉제" || employee.payType === "월급제")
-    ) {
-        fixedOtHoursForPayslip = Number(document.querySelector("#fixed-ot-hours")?.value) || 0;
-        if (fixedOtHoursForPayslip > 0) {
-            const contractSalary = Number(employee.salary || 0);
-            const monthlyContract = (employee.payType === "연봉제")
-                ? Math.round(contractSalary / 12)
-                : contractSalary;
-            const nontaxSumForOt = meal + car + nontax;
-            // basic(기본급)은 이미 recalculateFixedOtBasic()에서 "월계약급여 - 고정O/T수당 - 비과세"로 역산되어
-            // #pay-basic에 채워져 있으므로, 거꾸로 월계약급여에서 기본급·비과세를 빼면 고정 O/T 수당만 남는다.
-            fixedOtAllowance = Math.max(0, monthlyContract - basic - nontaxSumForOt);
-        }
-    }
+    const fixedOtHoursForPayslip = document.querySelector("#payroll-structure")?.value === "fixed-ot"
+        ? Number(document.querySelector("#fixed-ot-hours")?.value) || 0 : 0;
+    const fixedOtAllowance = getScreenFixedOtAllowance(basic);
 
     const overtime = {
         hourlyWage: val("ot-hourly-wage"),
@@ -9792,9 +9917,7 @@ function buildPayslipData() {
         extraPay: val("ot-extra-pay"),
         nightPay: val("ot-night-pay"),
         holidayPay: val("ot-holiday-pay"),
-        entries: currentOtEntries.map(function (e) {
-            return Object.assign({}, e, computeOtEntry(e, val("ot-hourly-wage")));
-        })
+        entries: computeOtEntries(currentOtEntries, val("ot-hourly-wage"))
     };
 
     const isEnabled = function (prefix) {
@@ -9850,15 +9973,15 @@ function renderPayslipBodyHtml(d) {
     const isBusiness = d.incomeType === "business";
     const businessRate = d.businessTaxRate || 3;
 
-    const otTypeLabel = function (type) {
+    const otTypeLabel = function (type, entry) {
         if (type === "extra") return "연장근로(1.5배)";
-        if (type === "holiday") return "휴일근로(1.5배)";
+        if (type === "holiday") return entry.holidayOverHours > 0 ? "휴일근로(8시간까지 1.5배, 초과 2배)" : "휴일근로(1.5배)";
         return "야간전용(가산 0.5배만)";
     };
 
     const otRows = (ot.entries && ot.entries.length)
         ? ot.entries.map(function (entry) {
-            const typeLabel = otTypeLabel(entry.type);
+            const typeLabel = otTypeLabel(entry.type, entry);
             const rows = [];
             const isExtraOrHoliday = (entry.type === "extra" || entry.type === "holiday");
             if (isExtraOrHoliday && entry.durationHours > 0) {
@@ -9933,8 +10056,9 @@ function renderPayslipBodyHtml(d) {
     <tr class="total-row"><th colspan="5">가산수당 합계</th><td class="num">${won(ot.extraPay + ot.nightPay + ot.holidayPay)}</td></tr>
 </table>
 
-<p class="memo">※ 월소정근로시간 209시간 기준 통상시급으로 계산한 값이며, 실제 취업규칙·근로계약과 다를 경우 확인이 필요합니다. 계산금액은 원단위 절상됩니다.<br>
-※ 소득세는 근로소득 간이세액표(2026.2.27. 개정) 기준으로 계산한 값입니다. 확정 전 국세청 홈택스 간이세액표로 대조 확인을 권장합니다.${d.fixedOtAllowance > 0 ? `<br>
+<p class="memo">※ 월소정근로시간(주 40시간이면 209시간) 기준 통상시급으로 계산한 값이며, 실제 취업규칙·근로계약과 다를 경우 확인이 필요합니다. 계산금액은 원단위 절상됩니다.<br>
+※ 소득세는 근로소득 간이세액표(2026.2.27. 개정) 기준으로 계산한 값입니다. 확정 전 국세청 홈택스 간이세액표로 대조 확인을 권장합니다.${d.addBonus && d.bonus > 0 && !isBusiness ? `<br>
+※ 상여금이 있는 달의 소득세는 상여금을 지급 기간에 나누어 계산했습니다(소득세법 제136조).` : ""}${d.fixedOtAllowance > 0 ? `<br>
 ※ 고정 O/T 수당은 월 ${d.fixedOtHours}시간분의 연장·야간·휴일근로를 미리 포함해 지급하는 금액입니다. 실제 근로시간이 이를 초과하면 그 차액은 별도로 지급해야 합니다.` : ""}</p>
 
 <p class="signoff">귀하의 노고에 감사합니다.</p>
@@ -10000,9 +10124,7 @@ function buildPayslipDataFromSnapshot(employee, setting, yearMonth) {
         nightHours: (setting.overtime && setting.overtime.nightHours) || 0,
         holidayHours: (setting.overtime && setting.overtime.holidayHours) || 0,
         extraPay: row.extraPay, nightPay: row.nightPay, holidayPay: row.holidayPay,
-        entries: otEntries.map(function (e) {
-            return Object.assign({}, e, computeOtEntry(e, hourlyWage));
-        })
+        entries: computeOtEntries(otEntries, hourlyWage, setting.beforeV4)
     };
 
     const otherPay = setting.otherPay || { pay1: { amount: 0, memo: "" }, pay2: { amount: 0, memo: "" } };
@@ -10249,6 +10371,16 @@ smsPayslipButton?.addEventListener("click", function () {
 
 function buildLedgerRow(employee, setting, monthOverride) {
 
+    // 일할 계산한 달의 설정으로 다른 달을 어림할 때는 한 달 치로 되돌린다.
+    const ledgerMonth = monthOverride || (payrollMonth && payrollMonth.value);
+    if (setting.proration && setting.proration.ym !== ledgerMonth) {
+        const fixedSum = (setting.meal || 0) + (setting.car || 0) +
+            Number((setting.nontax1 && setting.nontax1.amount) || 0) + Number((setting.nontax2 && setting.nontax2.amount) || 0);
+        setting = Object.assign({}, setting, {
+            basic: Math.round(getFullMonthBasic(setting.basic || 0, fixedSum, setting.proration)), proration: null
+        });
+    }
+
     const basic = setting.basic || 0;
     const meal = setting.meal || 0;
     const car = setting.car || 0;
@@ -10263,7 +10395,7 @@ function buildLedgerRow(employee, setting, monthOverride) {
 
     let extraPay, nightPay, holidayPay;
     if (Array.isArray(setting.otEntries) && setting.otEntries.length) {
-        const totals = sumOtEntries(setting.otEntries, hourlyWage);
+        const totals = sumOtEntries(setting.otEntries, hourlyWage, setting.beforeV4);
         extraPay = totals.extraPay; nightPay = totals.nightPay; holidayPay = totals.holidayPay;
     } else {
         const overtime = setting.overtime || { extraHours: 0, nightHours: 0, holidayHours: 0 };
@@ -10282,23 +10414,14 @@ function buildLedgerRow(employee, setting, monthOverride) {
     // 저장된 fixedOtHours·payrollStructure·직원 계약급여를 근거로 다시 계산한다.
     // (setting.basic 은 이미 "고정O/T수당만큼 줄어든" 기본급이므로, 여기서 그 수당을 별도 항목으로 되돌려
     //  과세대상·지급총액에 반영하지 않으면 대장 합계가 실제 계약급여보다 적게 집계된다.)
-    let fixedOtAllowance = 0;
-    let fixedOtHours = 0;
-    if (
-        setting.payrollStructure === "fixed-ot" &&
-        (employee.payType === "연봉제" || employee.payType === "월급제")
-    ) {
-        fixedOtHours = Number(setting.fixedOtHours) || 0;
-        if (fixedOtHours > 0) {
-            const contractSalary = Number(employee.salary || 0);
-            const monthlyContract = (employee.payType === "연봉제")
-                ? Math.round(contractSalary / 12)
-                : contractSalary;
-            fixedOtAllowance = Math.max(0, monthlyContract - basic - (meal + car + nontax));
-        }
-    }
+    // 실수령 보장(Net) 급여는 역산한 기본급이 전체 급여이므로 따로 더하지 않는다.
+    const fixedOtHours = setting.payrollStructure === "fixed-ot" &&
+        (employee.payType === "연봉제" || employee.payType === "월급제") ? Number(setting.fixedOtHours) || 0 : 0;
+    const fixedOtAllowance = setting.payrollType === "net" && !setting.beforeV4 ? 0
+        : getFixedOtAllowance(employee, setting.payrollStructure, fixedOtHours, basic, meal + car + nontax, setting.proration);
+    const nontaxExcess = setting.beforeV4 ? 0 : getNontaxExcess(meal, car);
 
-    const taxable = basic + fixedOtAllowance + (addBonus ? bonus : 0) + extraPay + nightPay + holidayPay + weeklyHolidayPay;
+    const taxable = basic + fixedOtAllowance + (addBonus ? bonus : 0) + extraPay + nightPay + holidayPay + weeklyHolidayPay + nontaxExcess;
 
     // 사업소득(3.3%) 방식이면 4대보험은 전부 미적용, 소득세는 단일세율(2026년 3%, 2027년부터 2%)로 계산한다.
     const isBusinessIncome = setting.incomeType === "business";
@@ -10308,7 +10431,8 @@ function buildLedgerRow(employee, setting, monthOverride) {
     // 이 급여가 어느 달 것인지에 따라 요율이 정해진다.
     const calcContext = {
         yearMonth: monthOverride || (payrollMonth && payrollMonth.value),
-        legacy: !!setting.legacyCalc
+        legacy: !!setting.legacyCalc,
+        beforeV4: !!setting.beforeV4
     };
 
     function insValue(key, calcType, ctx) {
@@ -10350,12 +10474,16 @@ function buildLedgerRow(employee, setting, monthOverride) {
 
     const tax = setting.tax || getDefaultTaxSetting();
     const incomeTax = isBusinessIncome
-        ? calculateBusinessIncomeTax(taxable, setting.businessTaxRate, calcContext.yearMonth)
+        ? calculateBusinessIncomeTax(taxable, setting.businessTaxRate, calcContext.yearMonth, setting.beforeV4)
         : (tax.incomeTax?.enabled === false
             ? 0
             : (tax.incomeTax?.auto === false
                 ? Number(tax.incomeTax.amount) || 0
-                : calculateIncomeTax(taxable, familyCount, childCount, pension, calcContext.legacy)));
+                : (setting.beforeV4
+                    ? calculateIncomeTax(taxable, familyCount, childCount, pension, calcContext.legacy)
+                    : calculateIncomeTaxWithBonus(taxable, addBonus ? bonus : 0,
+                        getBonusTaxMonths(employee, getEmployeePayrollSetting(employee.id), calcContext.yearMonth),
+                        familyCount, childCount, pension))));
     const localTax = isBusinessIncome
         ? calculateLocalTax(incomeTax)
         : (tax.localTax?.enabled === false
@@ -10366,7 +10494,7 @@ function buildLedgerRow(employee, setting, monthOverride) {
     const otherPay = setting.otherPay || { pay1: { amount: 0, memo: "" }, pay2: { amount: 0, memo: "" } };
     const otherPayTotal = (otherPay.pay1?.amount || 0) + (otherPay.pay2?.amount || 0);
 
-    const totalPay = taxable + meal + car + nontax + otherPayTotal;
+    const totalPay = taxable + meal + car - nontaxExcess + nontax + otherPayTotal;
     const socialTotal = pension + health + longTerm + employment;
     const otherTotal = (other.deduction1?.amount || 0) + (other.deduction2?.amount || 0);
     const totalDeduction = socialTotal + incomeTax + localTax + otherTotal;
@@ -10702,9 +10830,9 @@ function buildPayslipHtmlString(employeeId, ym){
 }
 function printPayslipReturnString(d){
     const e = d.employee; const ot = d.overtime; const company = d.company || {};
-    const otTypeLabel = function(type){
+    const otTypeLabel = function(type, entry){
         if(type === "extra")   return "연장근로(1.5배)";
-        if(type === "holiday") return "휴일근로(1.5배)";
+        if(type === "holiday") return entry.holidayOverHours > 0 ? "휴일근로(8시간까지 1.5배, 초과 2배)" : "휴일근로(1.5배)";
         return "야간전용(가산 0.5배만)";
     };
     const otRows = (ot.entries && ot.entries.length)
@@ -10712,7 +10840,7 @@ function printPayslipReturnString(d){
             const rows = [];
             const isExtraOrHoliday = (entry.type === "extra" || entry.type === "holiday");
             if(isExtraOrHoliday && entry.durationHours > 0){
-                rows.push(`<tr><td>${escapeHtml(entry.date || "-")}</td><td>${otTypeLabel(entry.type)}</td><td class="num">${escapeHtml(entry.start || "-")} ~ ${escapeHtml(entry.end || "-")}</td><td class="num">${entry.durationHours.toFixed(2)}시간</td><td class="num">${won(ot.hourlyWage)}</td><td class="num">${won(entry.basePay)}</td></tr>`);
+                rows.push(`<tr><td>${escapeHtml(entry.date || "-")}</td><td>${otTypeLabel(entry.type, entry)}</td><td class="num">${escapeHtml(entry.start || "-")} ~ ${escapeHtml(entry.end || "-")}</td><td class="num">${entry.durationHours.toFixed(2)}시간</td><td class="num">${won(ot.hourlyWage)}</td><td class="num">${won(entry.basePay)}</td></tr>`);
             }
             if(entry.nightPay > 0){
                 rows.push(`<tr><td>${escapeHtml(entry.date || "-")}</td><td>야간근로 가산(0.5배, 22:00~06:00)</td><td class="num">${escapeHtml(entry.start || "-")} ~ ${escapeHtml(entry.end || "-")}</td><td class="num">${entry.nightHours.toFixed(2)}시간</td><td class="num">${won(ot.hourlyWage)}</td><td class="num">${won(entry.nightPay)}</td></tr>`);
@@ -12178,8 +12306,8 @@ function isBonusAddedToTaxable(employeeId) {
 
 // ========================================
 // 연장·야간·휴일 근로수당 자동계산
-// - 월소정근로시간 209시간 기준 통상시급 = 기본급 ÷ 209
-// - 연장근로 1.5배, 휴일근로 1.5배(8시간 이내 가정), 야간근로는 가산분 0.5배만 추가
+// - 통상시급 = 통상임금 월액 ÷ 월 소정근로시간(주 40시간이면 209시간)
+// - 연장근로 1.5배, 휴일근로 8시간까지 1.5배·초과분 2배(근로기준법 제56조제2항), 야간근로는 가산분 0.5배만 추가
 // - 세 수당의 합계를 반환해 과세급여에 더한다. (급여명세서 "연장·야간·휴일근로 산정내역"에도 그대로 쓰인다)
 // ========================================
 
@@ -12200,13 +12328,14 @@ function timeStrToMinutes(str) {
 }
 
 // 근로내역 한 건을 계산한다: 총 근무시간, 그 중 야간(22~06시) 시간, 지급액(가산수당분만)
-function computeOtEntry(entry, hourlyWage) {
+// priorHolidayHours: 같은 날 앞 행에 적은 휴일근로 시간 (8시간은 하루 전체로 센다)
+function computeOtEntry(entry, hourlyWage, priorHolidayHours) {
 
     const startMin = timeStrToMinutes(entry.start);
     let endMin = timeStrToMinutes(entry.end);
 
     if (startMin === null || endMin === null) {
-        return { durationHours: 0, nightHours: 0, basePay: 0, nightPay: 0, pay: 0 };
+        return { durationHours: 0, nightHours: 0, holidayOverHours: 0, basePay: 0, nightPay: 0, pay: 0 };
     }
 
     if (endMin <= startMin) endMin += 1440; // 자정을 넘기는 근무
@@ -12217,26 +12346,43 @@ function computeOtEntry(entry, hourlyWage) {
     // 연장·휴일근로는 통상시급의 1.5배, 그 외(야간전용 등)는 가산 없이 기본 지급으로 간주(0배 - 이미 기본급에 포함)
     const baseMultiplier = (entry.type === "extra" || entry.type === "holiday") ? 1.5 : 0;
 
-    const basePay = baseMultiplier > 0 ? Math.ceil(hourlyWage * baseMultiplier * durationHours) : 0;
+    const prior = Number(priorHolidayHours) || 0;
+    const holidayOverHours = entry.type === "holiday"
+        ? Math.max(0, prior + durationHours - 8) - Math.max(0, prior - 8) : 0;
+    const basePay = baseMultiplier > 0
+        ? Math.ceil(hourlyWage * (baseMultiplier * durationHours + 0.5 * holidayOverHours)) : 0;
     const nightPay = nightHours > 0 ? Math.ceil(hourlyWage * 0.5 * nightHours) : 0;
 
     return {
         durationHours: durationHours,
         nightHours: nightHours,
+        holidayOverHours: holidayOverHours,
         basePay: basePay,
         nightPay: nightPay,
         pay: basePay + nightPay
     };
 }
 
+// 근로내역 목록을 한 건씩 계산한다. beforeV4: 휴일 8시간 초과를 나누기 전에 저장한 달
+function computeOtEntries(entries, hourlyWage, beforeV4) {
+    const holidayByDate = {};
+    return (entries || []).map(function (entry) {
+        const key = entry.date || "";
+        const prior = beforeV4 ? -Infinity : (key && holidayByDate[key]) || 0;
+        const c = computeOtEntry(entry, hourlyWage, prior);
+        if (entry.type === "holiday" && key) holidayByDate[key] = (holidayByDate[key] || 0) + c.durationHours;
+        return Object.assign({}, entry, c);
+    });
+}
+
 // 근로내역 목록 전체를 합산한다 (급여명세서/급여대장에서 공통 사용)
-function sumOtEntries(entries, hourlyWage) {
+function sumOtEntries(entries, hourlyWage, beforeV4) {
 
     let extraHours = 0, holidayHours = 0, nightHours = 0;
     let extraPay = 0, holidayPay = 0, nightPay = 0;
 
-    (entries || []).forEach(function (entry) {
-        const c = computeOtEntry(entry, hourlyWage);
+    computeOtEntries(entries, hourlyWage, beforeV4).forEach(function (entry) {
+        const c = entry;
         if (entry.type === "extra") {
             extraHours += c.durationHours;
             extraPay += c.basePay;
@@ -12315,9 +12461,9 @@ function renderOtEntryTable() {
         otEntryListEl.innerHTML = '<tr class="ot-entry-empty"><td colspan="8">등록된 근로내역이 없습니다. [+ 근로내역 추가]를 눌러 입력하세요.</td></tr>';
     } else {
 
-        otEntryListEl.innerHTML = currentOtEntries.map(function (entry) {
+        otEntryListEl.innerHTML = computeOtEntries(currentOtEntries, hourlyWage).map(function (entry) {
 
-            const c = computeOtEntry(entry, hourlyWage);
+            const c = entry;
 
             return `
 <tr data-ot-id="${entry.id}">
@@ -12392,15 +12538,13 @@ otEntryListEl?.addEventListener("input", function (event) {
     // 한 글자만 입력해도 커서가 빠져나가는 문제가 생긴다.
     // 따라서 이 행의 계산결과(총시간/야간시간/지급액) 칸만 값만 바꿔준다.
     const hourlyWage = (typeof getOrdinaryHourlyWage === "function") ? getOrdinaryHourlyWage() : 0;
-    const c = computeOtEntry(entry, hourlyWage);
-
-    if (row) {
-        const cells = row.querySelectorAll("td");
+    computeOtEntries(currentOtEntries, hourlyWage).forEach(function (c) {
+        const cells = otEntryListEl.querySelectorAll('[data-ot-id="' + c.id + '"] td');
         // <td> 순서: 일자 / 구분 / 시작 / 종료 / 총시간 / 야간시간 / 지급액 / 삭제
         if (cells[4]) cells[4].textContent = c.durationHours ? c.durationHours.toFixed(2) + "시간" : "-";
         if (cells[5]) cells[5].textContent = c.nightHours ? c.nightHours.toFixed(2) + "시간" : "-";
         if (cells[6]) cells[6].textContent = won(c.pay);
-    }
+    });
 
     updateOvertimePay();
     updatePayrollTaxableDisplay();
@@ -12503,7 +12647,7 @@ function computeOrdinaryWageMonthlyFor(basic, meal, car, setting) {
     const nontax1 = Number((setting && setting.nontax1 && setting.nontax1.amount) || 0);
     const nontax2 = Number((setting && setting.nontax2 && setting.nontax2.amount) || 0);
 
-    let total = Number(basic) || 0;
+    let total = getFullMonthBasic(Number(basic) || 0, (Number(meal) || 0) + (Number(car) || 0) + nontax1 + nontax2, setting && setting.proration);
     if (inclusion.meal !== false) total += Number(meal) || 0;
     if (inclusion.car !== false) total += Number(car) || 0;
     if (inclusion.nontax1 !== false) total += nontax1;
@@ -12525,14 +12669,15 @@ function getOrdinaryBonusMonthly(setting) {
 // 시급제·일급제의 시간당 정기상여금. 단시간 근로자는 월 소정근로시간을 비례해서 줄인다.
 function getOrdinaryBonusHourly(employee, setting) {
     const weekly = Number(employee && employee.weeklyHours) || 0;
-    const hours = weekly >= 15 && weekly < 40 ? MONTHLY_STANDARD_HOURS * weekly / 40 : MONTHLY_STANDARD_HOURS;
+    const hours = !(setting && setting.beforeV4) ? getOrdinaryMonthlyHours(employee)
+        : (weekly >= 15 && weekly < 40 ? MONTHLY_STANDARD_HOURS * weekly / 40 : MONTHLY_STANDARD_HOURS);
     return getOrdinaryBonusMonthly(setting) / hours;
 }
 
 // 직원의 급여방식(시급제/일급제/월급제·연봉제)에 따라 서로 다른 기준으로 통상시급을 구한다.
 // - 시급제: 계약시급 자체가 통상시급이다 (209시간으로 나누지 않는다).
 // - 일급제: 일급 ÷ 1일 소정근로시간 (209시간을 쓰지 않는다).
-// - 월급제/연봉제: 통상임금 월액(위 computeOrdinaryWageMonthlyFor) ÷ 209시간(월소정근로시간).
+// - 월급제/연봉제: 통상임금 월액(위 computeOrdinaryWageMonthlyFor) ÷ 월 소정근로시간(주 40시간이면 209시간).
 function computeOrdinaryHourlyWageFor(employee, setting, basic, meal, car) {
 
     if (employee && employee.payType === "시급제") {
@@ -12552,7 +12697,24 @@ function computeOrdinaryHourlyWageFor(employee, setting, basic, meal, car) {
     }
 
     const ordinaryMonthly = computeOrdinaryWageMonthlyFor(basic, meal, car, setting);
-    return ordinaryMonthly > 0 ? Math.ceil(ordinaryMonthly / MONTHLY_STANDARD_HOURS) : 0;
+    const hours = setting && setting.beforeV4 ? MONTHLY_STANDARD_HOURS : getOrdinaryMonthlyHours(employee);
+    return ordinaryMonthly > 0 ? Math.ceil(ordinaryMonthly / hours) : 0;
+}
+
+// 급여관리 화면에 보이는 달 기준의 급여설정. 저장해 둔 다른 달의 일할 정보는 쓰지 않는다.
+function getScreenPayrollSetting() {
+    const saved = payrollEmployee?.value ? getEmployeePayrollSetting(payrollEmployee.value) : null;
+    return Object.assign({}, saved || {}, { proration: getScreenProration() });
+}
+function getScreenSeparateBonus() {
+    return payrollEmployee?.value && isBonusAddedToTaxable(payrollEmployee.value)
+        ? getCurrentMonthBonus(payrollEmployee.value, payrollMonth?.value) : 0;
+}
+function getScreenFixedOtAllowance(basic) {
+    if (payrollType?.value === "net") return 0;
+    const val = function (sel) { return Number((document.querySelector(sel)?.value || "0").replace(/,/g, "")) || 0; };
+    return getFixedOtAllowance(getSelectedPayrollEmployeeRecord(), document.querySelector("#payroll-structure")?.value,
+        val("#fixed-ot-hours"), basic, val("#pay-meal") + val("#pay-car") + val("#pay-nontax"), getScreenProration());
 }
 
 // 급여관리 화면(현재 선택된 직원) 전용 얇은 래퍼 - 화면의 입력값을 그대로 읽어 위 범용 함수에 전달한다.
@@ -12563,9 +12725,7 @@ function computeOrdinaryWageMonthly() {
     const car = Number((document.querySelector("#pay-car")?.value || "0").replace(/,/g, "")) || 0;
 
     const employeeId = payrollEmployee?.value;
-    const setting = employeeId && typeof getEmployeePayrollSetting === "function"
-        ? getEmployeePayrollSetting(employeeId)
-        : null;
+    const setting = getScreenPayrollSetting();
 
     return computeOrdinaryWageMonthlyFor(basic, meal, car, setting);
 }
@@ -12578,9 +12738,7 @@ function getOrdinaryHourlyWage() {
     const car = Number((document.querySelector("#pay-car")?.value || "0").replace(/,/g, "")) || 0;
 
     const employeeId = payrollEmployee?.value;
-    const setting = employeeId && typeof getEmployeePayrollSetting === "function"
-        ? getEmployeePayrollSetting(employeeId)
-        : null;
+    const setting = getScreenPayrollSetting();
 
     return computeOrdinaryHourlyWageFor(employee, setting, basic, meal, car);
 }
@@ -12592,7 +12750,9 @@ function getWeeklyHolidayReferenceHourlyWage() {
 
 function getWeeklyHolidayReferenceDailyHours() {
     const employee = getSelectedPayrollEmployeeRecord();
-    const weeklyStd = Number(employee?.weeklyHours || 0);
+    // 월급제·연봉제는 월급에 주휴수당이 들어 있으므로 등록된 근로시간으로 주휴수당을 만들지 않는다.
+    const monthlyPaid = employee?.payType === "월급제" || employee?.payType === "연봉제";
+    const weeklyStd = monthlyPaid ? 0 : Number(employee?.weeklyHours || 0);
 
     // ① 근로계약서상 1주 소정근로시간이 15~40시간(단시간근로자)이면 비례계산식을 우선 적용한다.
     //    1일 소정근로시간(비례) = (1주 소정근로시간 ÷ 40시간) × 8시간
@@ -12614,7 +12774,7 @@ function getWeeklyHolidayReferenceDailyHours() {
     }
 
     // ④ 그것도 없으면 계약서상 1일 소정근로시간을 최후 fallback으로 쓴다.
-    const dailyHours = Number(employee?.dailyHours || 0);
+    const dailyHours = monthlyPaid ? 0 : Number(employee?.dailyHours || 0);
     if (dailyHours > 0) return dailyHours;
     return 0;
 }
@@ -12631,7 +12791,8 @@ function newWeeklyHolidayWeek(index) {
         label: (index + 1) + "주차",
         // 주 소정근로시간이 15시간 이상인지 여부, 그 주 만근(개근) 여부 — 둘 다 참이면 주휴수당 발생,
         // 하나라도 아니면 무조건 미발생. (소정근로일수·실제출근일수 별도 입력은 받지 않는다 — 이 두 체크로 충분.)
-        fifteenPlus: true,
+        // 직원등록의 주 소정근로시간이 15시간 미만이면 처음부터 미발생으로 둔다.
+        fifteenPlus: !(Number(getContractedWeeklyHoursDefault()) > 0 && Number(getContractedWeeklyHoursDefault()) < 15),
         fullAttendance: true
     };
 }
@@ -12894,7 +13055,7 @@ weeklyHolidayToggle?.addEventListener("click", function () {
 
 // ========================================
 // 연장·야간·휴일 근로수당 자동계산
-// - 월소정근로시간 209시간 기준 통상시급 = 기본급 ÷ 209 (원단위 절상)
+// - 통상시급은 getOrdinaryHourlyWage()로 구한다 (원단위 절상)
 // - currentOtEntries(근로내역 목록)를 합산해 화면에 표시한다.
 // ========================================
 function updateOvertimePay() {
@@ -12963,7 +13124,10 @@ function updatePayrollTaxableDisplay() {
 
     // 주휴수당은 근로 제공 없이 지급되는 정기임금이므로 과세급여(=4대보험·소득세 산정 기준)에는
     // 포함하되, 통상임금(computeOrdinaryWageMonthlyFor/computeOrdinaryHourlyWageFor)에는 넣지 않는다.
-    const taxable = basic + (addBonus ? bonus : 0) + overtime.total + weeklyHolidayPay;
+    // 고정 O/T 수당과 식대·차량유지비의 비과세 한도 초과분도 과세급여다.
+    const moneyOf = function (sel) { return Number((document.querySelector(sel)?.value || "0").replace(/,/g, "")) || 0; };
+    const taxable = basic + getScreenFixedOtAllowance(basic) + (addBonus ? bonus : 0) + overtime.total + weeklyHolidayPay +
+        getNontaxExcess(moneyOf("#pay-meal"), moneyOf("#pay-car"));
 
     if (payBonus) {
         payBonus.value = bonus.toLocaleString("ko-KR");
@@ -13132,7 +13296,8 @@ function solveNetTargetBasic(targetTotalTakeHome) {
     const netSolveEmployee = getSelectedPayrollEmployeeRecord ? getSelectedPayrollEmployeeRecord() : null;
     const netSolveMeal = Number((document.querySelector("#pay-meal")?.value || "0").replace(/,/g, "")) || 0;
     const netSolveCar = Number((document.querySelector("#pay-car")?.value || "0").replace(/,/g, "")) || 0;
-    const netSolveSetting = payrollEmployee?.value ? getEmployeePayrollSetting(payrollEmployee.value) : null;
+    const netSolveSetting = getScreenPayrollSetting();
+    const bonusTaxMonths = getBonusTaxMonths(employee, netSolveSetting, payrollMonth?.value);
 
     function computeForBasic(basicCandidate) {
 
@@ -13142,7 +13307,7 @@ function solveNetTargetBasic(targetTotalTakeHome) {
         const otTotals = sumOtEntries(currentOtEntries, hourlyWage);
         const overtimeTotal = otTotals.total;
 
-        const taxable = basicCandidate + bonusForTaxable + overtimeTotal + weeklyHolidayPay;
+        const taxable = basicCandidate + bonusForTaxable + overtimeTotal + weeklyHolidayPay + getNontaxExcess(meal, car);
 
         const health = healthEnabled
             ? (healthManual ? val("insurance-health-amount") : calculateInsurance("healthInsurance", taxable))
@@ -13160,7 +13325,7 @@ function solveNetTargetBasic(targetTotalTakeHome) {
         const incomeTax = isBusinessIncomeType()
             ? calculateBusinessIncomeTax(taxable, getSelectedBusinessTaxRate())
             : (incomeTaxEnabled
-                ? (incomeTaxManual ? val("tax-income-amount") : calculateIncomeTax(taxable, familyCount, childCount, pension))
+                ? (incomeTaxManual ? val("tax-income-amount") : calculateIncomeTaxWithBonus(taxable, bonusForTaxable, bonusTaxMonths, familyCount, childCount, pension))
                 : 0);
         const localTax = isBusinessIncomeType()
             ? calculateLocalTax(incomeTax)
@@ -13325,7 +13490,7 @@ function autoApplyNetBasicIfNeeded() {
 
     if (typeof updateNetMonthlyDisplay === "function") updateNetMonthlyDisplay();
 
-    const targetMonthly = Math.round(annual / 12);
+    const targetMonthly = applyProration(Math.round(annual / 12), getScreenProration());
 
     // 실제 실수령액이 목표(연봉÷12)와 정확히 같아지도록 기본급을 그로스업하여 역산한다.
     // (computeNetBasicByDecomposition의 단순 뺄셈은 더 이상 쓰지 않음 - 위 주석 참고.)
@@ -13524,11 +13689,14 @@ function recalculateFixedOtBasic() {
     const nontax = Number((document.querySelector("#pay-nontax")?.value || "0").replace(/,/g, "")) || 0;
     const nontaxSum = meal + car + nontax;
 
-    const k = (1.5 * otHours) / MONTHLY_STANDARD_HOURS;
-    const basicPlusNontax = monthlyContract / (1 + k);
+    const monthHours = getOrdinaryMonthlyHours(employee);
+    const proration = getScreenProration();
+    const k = (1.5 * otHours) / monthHours;
+    const basicPlusNontax = applyProration(monthlyContract, proration) / (1 + k);
     const basic = Math.max(0, Math.round(basicPlusNontax - nontaxSum));
-    const allowance = Math.max(0, monthlyContract - basic - nontaxSum);
-    const hourlyWage = Math.ceil((basic + nontaxSum) / MONTHLY_STANDARD_HOURS);
+    const allowance = Math.max(0, applyProration(monthlyContract, proration) - basic - nontaxSum);
+    const fullBasic = getFullMonthBasic(basic, nontaxSum, proration);
+    const hourlyWage = Math.ceil((fullBasic + nontaxSum) / monthHours);
 
     const payBasic = document.querySelector("#pay-basic");
     if (payBasic) payBasic.value = basic.toLocaleString("ko-KR");
@@ -13543,8 +13711,8 @@ function recalculateFixedOtBasic() {
     const bonusNoticeEl = document.querySelector("#fixed-ot-bonus-notice");
     if (bonusNoticeEl) {
         const bonusMonthly = getOrdinaryBonusMonthly(getEmployeePayrollSetting(employee.id));
-        const legalHourly = Math.ceil((basic + nontaxSum + bonusMonthly) / MONTHLY_STANDARD_HOURS);
-        const shortage = Math.max(0, Math.ceil(legalHourly * 1.5 * otHours) - allowance);
+        const legalHourly = Math.ceil((fullBasic + nontaxSum + bonusMonthly) / monthHours);
+        const shortage = Math.max(0, Math.ceil(legalHourly * 1.5 * otHours * (proration ? proration.days / proration.monthDays : 1)) - allowance);
         bonusNoticeEl.style.display = bonusMonthly > 0 && shortage > 0 ? "" : "none";
         bonusNoticeEl.textContent = "정기상여금을 넣은 통상시급은 " + won(legalHourly) + "입니다. 이 기준이면 고정 O/T " + otHours +
             "시간의 수당은 " + won(legalHourly * 1.5 * otHours) + "이고, 지금 금액보다 월 " + won(shortage) +
@@ -13959,20 +14127,28 @@ const SALARY_SANITY_MONTHLY_MAX = 15000000; // 월급제 기준 월 1,500만원
 const SALARY_SANITY_HOURLY_MAX = 100000;    // 시급제 기준 시급 10만원
 const SALARY_SANITY_DAILY_MAX = 800000;     // 일급제 기준 일급 80만원
 
-// 1일 통상임금 = 계약급여로 구한 금액 + 별도 지급 정기상여금(연간 ÷ 12 ÷ 209시간 × 8시간)
+// 1일 소정근로시간. 주 40시간 미만이면 주 소정근로시간 ÷ 5일(근로기준법 시행령 별표 2), 그 밖에는 등록한 시간(최대 8시간).
+function getOrdinaryDailyHours(emp) {
+    const weekly = Number(emp.weeklyHours) || 0;
+    if (weekly > 0 && weekly < 40) return weekly / 5;
+    const daily = emp.payType === "시급제" ? Number(emp.dailyHours) || 0 : 0;
+    return daily > 0 ? Math.min(8, daily) : 8;
+}
+
+// 1일 통상임금 = 계약급여로 구한 금액 + 별도 지급 정기상여금의 1일분. 원 미만은 올린다.
 function estimateDailyOrdinaryWage(emp) {
-    const base = estimateDailyContractWage(emp);
     const setting = typeof getEmployeePayrollSetting === "function" ? getEmployeePayrollSetting(emp.id) : null;
-    const bonusDaily = Math.round(getOrdinaryBonusHourly(emp, setting) * 8);
-    if (!base.daily || !bonusDaily) return base;
+    const base = estimateDailyContractWage(emp, setting);
+    const bonusDaily = getOrdinaryBonusHourly(emp, setting) * getOrdinaryDailyHours(emp);
+    if (!base.daily) return base;
     return {
-        daily: base.daily + bonusDaily,
-        hint: base.hint + "\n+ 정기상여금 연 " + Number(setting.bonusAmount).toLocaleString("ko-KR") +
-            "원의 1일분 " + bonusDaily.toLocaleString("ko-KR") + "원 포함 (급여설정에서 뺄 수 있습니다)"
+        daily: Math.ceil(base.daily + bonusDaily - 0.000001),
+        hint: base.hint + (bonusDaily ? "\n+ 정기상여금 연 " + Number(setting.bonusAmount).toLocaleString("ko-KR") +
+            "원의 1일분 " + Math.round(bonusDaily).toLocaleString("ko-KR") + "원 포함 (급여설정에서 뺄 수 있습니다)" : "")
     };
 }
 
-function estimateDailyContractWage(emp) {
+function estimateDailyContractWage(emp, setting) {
     const salary = Number(emp.salary) || 0;
     if (!salary) return { daily: 0, hint: "직원 급여 정보가 없어 0원으로 표시됩니다. 값을 직접 입력해 주세요." };
 
@@ -13988,20 +14164,26 @@ function estimateDailyContractWage(emp) {
 
     if (emp.payType === "시급제") {
         const warn = salary > SALARY_SANITY_HOURLY_MAX ? sanityWarnWithSuggestion : "";
-        return { daily: Math.round(salary * 8), hint: "시급 " + salary.toLocaleString("ko-KR") + "원 × 8시간" + warn };
+        return { daily: salary * getOrdinaryDailyHours(emp), hint: "시급 " + salary.toLocaleString("ko-KR") + "원 × 1일 " + getOrdinaryDailyHours(emp) + "시간" + warn };
     }
     if (emp.payType === "일급제") {
         const warn = salary > SALARY_SANITY_DAILY_MAX ? sanityWarnWithSuggestion : "";
-        return { daily: Math.round(salary), hint: "일급 " + salary.toLocaleString("ko-KR") + "원 그대로 적용" + warn };
+        return { daily: salary, hint: "일급 " + salary.toLocaleString("ko-KR") + "원 그대로 적용" + warn };
     }
-    if (emp.payType === "연봉제") {
-        const hourly = salary / 12 / 209;
-        return { daily: Math.round(hourly * 8), hint: "연봉 " + salary.toLocaleString("ko-KR") + "원 ÷ 12 ÷ 209시간 × 8시간 (통상임금 개산액)" };
-    }
-    // 월급제 등 기본
-    const warn = salary > SALARY_SANITY_MONTHLY_MAX ? sanityWarnWithSuggestion : "";
-    const hourly = salary / 209;
-    return { daily: Math.round(hourly * 8), hint: "월급 " + salary.toLocaleString("ko-KR") + "원 ÷ 209시간 × 8시간 (통상임금 개산액)" + warn };
+    // 월급제·연봉제: 계약급여 안의 고정 O/T 수당은 소정근로의 대가가 아니므로 통상임금에서 뺀다.
+    const annual = emp.payType === "연봉제";
+    const warn = !annual && salary > SALARY_SANITY_MONTHLY_MAX ? sanityWarnWithSuggestion : "";
+    const monthHours = getOrdinaryMonthlyHours(emp);
+    const dailyHours = getOrdinaryDailyHours(emp);
+    const fixedHours = setting && setting.payrollStructure === "fixed-ot" && setting.payrollType !== "net"
+        ? Number(setting.fixedOtHours) || 0 : 0;
+    const monthly = (annual ? salary / 12 : salary) / (1 + 1.5 * fixedHours / monthHours);
+    return {
+        daily: monthly / monthHours * dailyHours,
+        hint: (annual ? "연봉 " + salary.toLocaleString("ko-KR") + "원 ÷ 12" : "월급 " + salary.toLocaleString("ko-KR") + "원") +
+            (fixedHours ? " 중 고정 O/T " + fixedHours + "시간분을 뺀 " + Math.round(monthly).toLocaleString("ko-KR") + "원" : "") +
+            " ÷ " + Math.round(monthHours * 100) / 100 + "시간 × " + dailyHours + "시간 (통상임금 개산액)" + warn
+    };
 }
 
 // -------------------- 평균임금 자동계산 (최근 3개월 급여 저장 이력 기반) --------------------
@@ -15262,11 +15444,11 @@ document.querySelector("#hr-doc-probation-end")?.addEventListener("input", recal
 
 // 고정 O/T(포괄임금) 역산 공식 — 급여관리의 recalculateFixedOtBasic()과 동일한 공식을 사용해
 // "월 계약 총액 = 기본급 + 고정연장근로수당 + 비과세합계"가 항상 성립하도록 한다.
-function calcInclusiveWage(monthlyTotal, otHours, nontaxSum) {
+function calcInclusiveWage(monthlyTotal, otHours, nontaxSum, monthHours) {
     if (!monthlyTotal || !otHours) {
         return { basic: Math.max(0, monthlyTotal - nontaxSum), otAllowance: 0 };
     }
-    const k = (1.5 * otHours) / MONTHLY_STANDARD_HOURS;
+    const k = (1.5 * otHours) / (monthHours || MONTHLY_STANDARD_HOURS);
     const basicPlusNontax = monthlyTotal / (1 + k);
     const basic = Math.max(0, Math.round(basicPlusNontax - nontaxSum));
     const otAllowance = Math.max(0, monthlyTotal - basic - nontaxSum);
@@ -15282,7 +15464,7 @@ function recalcInclusiveWage() {
     const nontax2 = hrDocParseMoney(document.querySelector("#hr-doc-wage-nontax2-amount"));
     const nontaxSum = meal + car + nontax1 + nontax2;
 
-    const result = calcInclusiveWage(total, otHours, nontaxSum);
+    const result = calcInclusiveWage(total, otHours, nontaxSum, getOrdinaryMonthlyHours(currentHrDocEmployee));
     lastInclusiveWageCalc = result;
 
     document.querySelector("#hr-doc-computed-basic").textContent = won(result.basic);
@@ -15702,8 +15884,9 @@ function estimateRetirementAverageWage(employeeId, retireDateStr, lastMonthMode)
         if (partial) {
             let worked = false;
             if (leftMidMonth) {
-                worked = lastMonthMode === "worked" || (lastMonthMode !== "full" && prevBase !== null &&
-                    split.base < prevBase * (1 + days / monthDays) / 2);
+                const saved = getPayrollMonthlySnapshot(employeeId, ym);
+                worked = lastMonthMode === "worked" || (lastMonthMode !== "full" && (!!(saved && saved.proration) ||
+                    (prevBase !== null && split.base < prevBase * (1 + days / monthDays) / 2)));
                 lastMonthUsed = worked ? "worked" : "full";
             }
             if (!worked) amount = Math.round(split.base * days / monthDays) + split.otInRange;
@@ -15831,8 +16014,9 @@ function calcRetirementTax(grossPay, hireStr, retireStr) {
     const deductionB = calcConvertedIncomeDeduction(convertedIncome);
     const taxBase = Math.max(0, convertedIncome - deductionB);
     const convertedTax = calcConvertedTax(taxBase);
-    const finalTax = Math.floor(serviceYears > 0 ? (convertedTax / 12 * serviceYears) : 0);
-    const localTax = Math.floor(finalTax * 0.1);
+    // 원천징수세액은 10원 미만을 버린다.
+    const finalTax = Math.floor((serviceYears > 0 ? convertedTax / 12 * serviceYears : 0) / 10 + 0.000001) * 10;
+    const localTax = Math.floor(finalTax / 100) * 10;
     const totalTax = finalTax + localTax;
 
     return {
@@ -15940,9 +16124,10 @@ function recalcRetirement() {
     const totalDays = Math.max(0, Number(document.querySelector("#ret-avg-total-days").value) || 0);
     const threeMonthWage = parseMoney(document.querySelector("#ret-avg-wage-total"));
     const avgWageBaseSum = threeMonthWage + bonus312 + leavePrior312;
-    const averageDaily = totalDays > 0 ? Math.round(avgWageBaseSum / totalDays) : 0;
+    // 1일 평균임금은 전(0.01원) 단위까지 쓴다. 원 단위로 반올림하면 근속이 길수록 퇴직금이 어긋난다.
+    const averageDaily = totalDays > 0 ? Math.ceil(avgWageBaseSum / totalDays * 100 - 0.000001) / 100 : 0;
     document.querySelector("#ret-average-daily").textContent = won(averageDaily);
-    document.querySelector("#ret-average-30days").textContent = won(averageDaily * 30);
+    document.querySelector("#ret-average-30days").textContent = won(Math.round(averageDaily * 30));
 
     // 통상임금
     const ordinaryDaily = parseMoney(document.querySelector("#ret-ordinary-daily"));
@@ -15950,7 +16135,7 @@ function recalcRetirement() {
 
     const appliedDaily = Math.max(averageDaily, ordinaryDaily);
     document.querySelector("#ret-applied-daily").textContent = won(appliedDaily);
-    document.querySelector("#ret-applied-30days").textContent = won(appliedDaily * 30);
+    document.querySelector("#ret-applied-30days").textContent = won(Math.round(appliedDaily * 30));
 
     // 근속기간/퇴직금 — 화면에는 "N년 M개월"로 보기 쉽게 표시하되, 실제 계산은 계속근로일수(÷365) 기준을 그대로 사용한다.
     const continuousDays = daysBetween(hireDate, retireDate);
@@ -16451,9 +16636,9 @@ ${bonusRows || '<tr><td colspan="5" style="text-align:center;">해당 상여금 
 
 <p class="doc-clause"><b>[퇴직금]</b></p>
 <table class="doc-table doc-table-compact">
-<tr><th>1일 평균임금</th><td class="num">${won(s.averageDaily)}</td><th>평균임금 30일분</th><td class="num">${won((s.averageDaily || 0) * 30)}</td></tr>
+<tr><th>1일 평균임금</th><td class="num">${won(s.averageDaily)}</td><th>평균임금 30일분</th><td class="num">${won(Math.round((s.averageDaily || 0) * 30))}</td></tr>
 <tr><th>1일 통상임금</th><td class="num">${won(s.ordinaryDaily)}</td><th>적용 1일 금액</th><td class="num">${won(s.appliedDaily)}</td></tr>
-<tr><th>적용금액 30일분</th><td class="num">${won((s.appliedDaily || 0) * 30)}</td><th>근속기간</th><td class="num">${orDash(s.servicePeriodLabel)} (총 ${s.continuousDays || 0}일)</td></tr>
+<tr><th>적용금액 30일분</th><td class="num">${won(Math.round((s.appliedDaily || 0) * 30))}</td><th>근속기간</th><td class="num">${orDash(s.servicePeriodLabel)} (총 ${s.continuousDays || 0}일)</td></tr>
 <tr><th>퇴직금</th><td class="num" colspan="3"><strong>${won(s.severancePay)}</strong></td></tr>
 </table>
 
